@@ -1,2 +1,5 @@
-// Firebase initialization — to be implemented in feature/firebase-services
-export {};
+import firebase from '@react-native-firebase/app';
+import auth from '@react-native-firebase/auth';
+import firestore from '@react-native-firebase/firestore';
+
+export { firebase, auth, firestore };

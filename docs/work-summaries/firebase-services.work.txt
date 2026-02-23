@@ -1,0 +1,25 @@
+# Firebase Services Feature - Work Summary
+
+## What was implemented
+All Firebase service wrappers and notification/analytics services.
+
+## Files created/modified
+- src/services/firebase/config.ts - Firebase app/auth/firestore exports
+- src/services/firebase/authService.ts - Auth (signUp, signIn, signOut, resetPassword, onAuthStateChanged)
+- src/services/firebase/userService.ts - User profile CRUD (users/{uid} collection)
+- src/services/firebase/familyService.ts - Family member CRUD + real-time listener (users/{uid}/familyMembers subcollection)
+- src/services/firebase/eventService.ts - Event CRUD, date-range queries, conflict-window queries, real-time listener (events collection)
+- src/services/analyticsService.ts - Firebase Analytics wrapper with domain events
+- src/services/notificationService.ts - expo-notifications: push registration, daily summary, event reminders
+
+## Firestore structure
+- users/{uid} - user profile
+- users/{uid}/familyMembers/{memberId} - family members
+- events/{eventId} - events (indexed by userId, familyMemberId, startTime)
+
+## Integration notes
+- authService.signUp auto-creates user profile in Firestore
+- eventService.deleteEvent does soft delete (sets status to cancelled)
+- All queries filter out cancelled events
+- notificationService creates Android channels: default, daily-summary, event-reminder
+- Real-time listeners return unsubscribe functions
