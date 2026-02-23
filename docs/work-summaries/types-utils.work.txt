@@ -1,0 +1,25 @@
+# Types & Utils Feature - Work Summary
+
+## What was implemented
+All TypeScript type definitions and utility functions for the Family Hub app.
+
+## Files created/modified
+- src/types/user.ts - User interface
+- src/types/family.ts - FamilyMember interface, Relationship enum
+- src/types/event.ts - FamilyEvent, RecurrenceRule, ConflictInfo, EventLabel, enums
+- src/types/calendar.ts - CalendarViewType, CalendarFilter, DayEvents
+- src/types/notification.ts - NotificationPreference, ThemePreference, UserPreferences
+- src/types/index.ts - Re-exports all types
+- src/utils/constants.ts - App constants
+- src/utils/dateTime.ts - Date formatting, conflict window calculation
+- src/utils/validation.ts - Form validation
+- src/utils/conflictDetection.ts - Conflict detection algorithm
+
+## Dependencies used
+- date-fns (already in package.json)
+
+## Integration notes
+- Import types with '@/types'
+- conflictDetection.detectConflicts() needs: proposed event, FamilyEvent[], member name map
+- Conflict window is [startTime - 1hr, endTime + 1hr]
+- Validation functions return null on success, error message on failure

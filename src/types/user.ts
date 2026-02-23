@@ -1,2 +1,8 @@
-// User and authentication types — to be implemented in feature/types-utils
-export {};
+export interface User {
+  id: string;
+  email: string;
+  displayName: string;
+  photoURL?: string;
+  createdAt: string;
+  updatedAt: string;
+}
