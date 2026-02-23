@@ -1,41 +1,18 @@
 import React from 'react';
 import { View, Text, ActivityIndicator, StyleSheet } from 'react-native';
-import { colors } from '../../theme/colors';
-import { typography } from '../../theme/typography';
-import { spacing } from '../../theme/spacing';
 
-interface LoadingIndicatorProps {
-  size?: 'small' | 'large';
-  color?: string;
-  message?: string;
-}
+interface Props { size?: 'small' | 'large'; color?: string; message?: string }
 
-const LoadingIndicator: React.FC<LoadingIndicatorProps> = ({
-  size = 'large',
-  color = colors.primary,
-  message,
-}) => {
+export default function LoadingIndicator({ size = 'large', color = '#1976D2', message }: Props) {
   return (
-    <View style={styles.container} accessibilityRole="progressbar">
+    <View style={styles.container}>
       <ActivityIndicator size={size} color={color} />
-      {message ? <Text style={styles.message}>{message}</Text> : null}
+      {message && <Text style={styles.message}>{message}</Text>}
     </View>
   );
-};
+}
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: spacing.lg,
-  },
-  message: {
-    ...typography.body2,
-    color: colors.textSecondary,
-    marginTop: spacing.md,
-    textAlign: 'center',
-  },
+  container: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 24 },
+  message: { marginTop: 16, fontSize: 14, color: '#757575' },
 });
-
-export default LoadingIndicator;

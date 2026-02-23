@@ -1,116 +1,39 @@
 import React, { useState } from 'react';
-import {
-  View,
-  Text,
-  TextInput as RNTextInput,
-  StyleSheet,
-  TextInputProps as RNTextInputProps,
-} from 'react-native';
+import { View, Text, TextInput as RNTextInput, StyleSheet, TextInputProps as RNTextInputProps } from 'react-native';
 import { colors } from '../../theme/colors';
-import { typography } from '../../theme/typography';
-import { spacing, borderRadius } from '../../theme/spacing';
+import { spacing } from '../../theme/spacing';
 
-interface TextInputProps {
-  label?: string;
-  value: string;
-  onChangeText: (text: string) => void;
-  error?: string;
-  placeholder?: string;
-  secureTextEntry?: boolean;
-  keyboardType?: RNTextInputProps['keyboardType'];
-  autoCapitalize?: RNTextInputProps['autoCapitalize'];
+interface TextInputProps extends Omit<RNTextInputProps, 'style'> {
+  label: string;
+  error?: string | null;
   accessibilityLabel?: string;
-  multiline?: boolean;
 }
 
-const TextInput: React.FC<TextInputProps> = ({
-  label,
-  value,
-  onChangeText,
-  error,
-  placeholder,
-  secureTextEntry,
-  keyboardType,
-  autoCapitalize,
-  accessibilityLabel,
-  multiline = false,
-}) => {
+function TextInput({ label, error, accessibilityLabel, ...props }: TextInputProps) {
   const [focused, setFocused] = useState(false);
-
-  const inputBorderColor = error
-    ? colors.error
-    : focused
-      ? colors.primary
-      : colors.border;
-
-  const labelColor = error
-    ? colors.error
-    : focused
-      ? colors.primary
-      : colors.textSecondary;
+  const borderColor = error ? colors.error : focused ? colors.primary : colors.border;
 
   return (
     <View style={styles.container}>
-      {label ? (
-        <Text style={[styles.label, { color: labelColor }]}>{label}</Text>
-      ) : null}
+      <Text style={[styles.label, { color: focused ? colors.primary : colors.textSecondary }]}>{label}</Text>
       <RNTextInput
-        style={[
-          styles.input,
-          { borderColor: inputBorderColor },
-          focused && styles.inputFocused,
-          multiline && styles.multiline,
-        ]}
-        value={value}
-        onChangeText={onChangeText}
-        placeholder={placeholder}
+        style={[styles.input, { borderColor }]}
         placeholderTextColor={colors.textDisabled}
-        secureTextEntry={secureTextEntry}
-        keyboardType={keyboardType}
-        autoCapitalize={autoCapitalize}
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}
-        multiline={multiline}
-        textAlignVertical={multiline ? 'top' : 'center'}
         accessibilityLabel={accessibilityLabel || label}
+        {...props}
       />
-      {error ? <Text style={styles.errorText}>{error}</Text> : null}
+      {error && <Text style={styles.error}>{error}</Text>}
     </View>
   );
-};
+}
+
+export default React.memo(TextInput);
 
 const styles = StyleSheet.create({
-  container: {
-    marginBottom: spacing.md,
-  },
-  label: {
-    ...typography.caption,
-    marginBottom: spacing.xs,
-    color: colors.textSecondary,
-  },
-  input: {
-    ...typography.body1,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: borderRadius.md,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm + 2,
-    backgroundColor: colors.surface,
-    color: colors.text,
-    minHeight: 48,
-  },
-  inputFocused: {
-    borderWidth: 2,
-  },
-  multiline: {
-    minHeight: 100,
-    paddingTop: spacing.sm + 2,
-  },
-  errorText: {
-    ...typography.caption,
-    color: colors.error,
-    marginTop: spacing.xs,
-  },
+  container: { marginBottom: spacing.md },
+  label: { fontSize: 12, fontWeight: '500', marginBottom: spacing.xs },
+  input: { borderWidth: 1, borderRadius: 8, paddingHorizontal: spacing.md, paddingVertical: spacing.sm, fontSize: 16, color: colors.text, backgroundColor: colors.surface, minHeight: 48 },
+  error: { fontSize: 12, color: colors.error, marginTop: spacing.xs },
 });
-
-export default TextInput;

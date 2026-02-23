@@ -1,96 +1,21 @@
 import React from 'react';
-import {
-  ScrollView,
-  TouchableOpacity,
-  Text,
-  StyleSheet,
-  View,
-} from 'react-native';
+import { ScrollView, StyleSheet } from 'react-native';
 import MemberAvatar from '../MemberAvatar';
-import { colors } from '../../theme/colors';
-import { typography } from '../../theme/typography';
-import { spacing, touchTargetSize } from '../../theme/spacing';
 
-interface FamilyMember {
-  id: string;
-  name: string;
-  color: string;
-}
+interface Member { id: string; name: string; color: string }
+interface Props { members: Member[]; selectedIds: string[]; onToggle: (id: string) => void }
 
-interface FamilyMemberFilterProps {
-  members: FamilyMember[];
-  selectedIds: string[];
-  onToggle: (id: string) => void;
-}
-
-const FamilyMemberFilter: React.FC<FamilyMemberFilterProps> = ({
-  members,
-  selectedIds,
-  onToggle,
-}) => {
+export default function FamilyMemberFilter({ members, selectedIds, onToggle }: Props) {
   return (
-    <ScrollView
-      horizontal
-      showsHorizontalScrollIndicator={false}
-      contentContainerStyle={styles.container}
-      accessibilityRole="toolbar"
-      accessibilityLabel="Family member filter"
-    >
-      {members.map((member) => {
-        const isSelected = selectedIds.includes(member.id);
-        return (
-          <TouchableOpacity
-            key={member.id}
-            style={styles.item}
-            onPress={() => onToggle(member.id)}
-            accessibilityLabel={`Filter by ${member.name}${isSelected ? ', selected' : ''}`}
-            accessibilityRole="button"
-            accessibilityState={{ selected: isSelected }}
-          >
-            <MemberAvatar
-              name={member.name}
-              color={member.color}
-              size="medium"
-              selected={isSelected}
-            />
-            <Text
-              style={[
-                styles.name,
-                isSelected && styles.nameSelected,
-              ]}
-              numberOfLines={1}
-            >
-              {member.name}
-            </Text>
-          </TouchableOpacity>
-        );
-      })}
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.container} contentContainerStyle={styles.content}>
+      {members.map((m) => (
+        <MemberAvatar key={m.id} name={m.name} color={m.color} size="small" selected={selectedIds.includes(m.id)} onPress={() => onToggle(m.id)} />
+      ))}
     </ScrollView>
   );
-};
+}
 
 const styles = StyleSheet.create({
-  container: {
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-  },
-  item: {
-    alignItems: 'center',
-    marginRight: spacing.md,
-    minWidth: touchTargetSize,
-    minHeight: touchTargetSize,
-  },
-  name: {
-    ...typography.caption,
-    color: colors.textSecondary,
-    marginTop: spacing.xs,
-    maxWidth: 56,
-    textAlign: 'center',
-  },
-  nameSelected: {
-    color: colors.primary,
-    fontWeight: '600',
-  },
+  container: { maxHeight: 56 },
+  content: { paddingHorizontal: 16, gap: 8, alignItems: 'center' },
 });
-
-export default FamilyMemberFilter;

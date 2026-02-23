@@ -1,67 +1,24 @@
 import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
-import { colors } from '../../theme/colors';
+import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 
-interface MemberAvatarProps {
-  name: string;
-  color: string;
-  size?: 'small' | 'medium' | 'large';
-  selected?: boolean;
+interface MemberAvatarProps { name: string; color: string; size?: 'small' | 'medium' | 'large'; selected?: boolean; onPress?: () => void }
+const dims = { small: 32, medium: 40, large: 56 };
+
+function MemberAvatar({ name, color, size = 'medium', selected = false, onPress }: MemberAvatarProps) {
+  const d = dims[size];
+  const avatar = (
+    <View style={[styles.avatar, { width: d, height: d, borderRadius: d / 2, backgroundColor: color }, selected && styles.selected]}>
+      <Text style={[styles.letter, { fontSize: d * 0.4 }]}>{name.charAt(0).toUpperCase()}</Text>
+    </View>
+  );
+  if (onPress) return <TouchableOpacity onPress={onPress} style={{ minWidth: 48, minHeight: 48, justifyContent: 'center', alignItems: 'center' }}>{avatar}</TouchableOpacity>;
+  return avatar;
 }
 
-const sizeMap = {
-  small: { container: 32, fontSize: 14, borderWidth: 2 },
-  medium: { container: 44, fontSize: 18, borderWidth: 3 },
-  large: { container: 56, fontSize: 24, borderWidth: 3 },
-};
-
-const MemberAvatar: React.FC<MemberAvatarProps> = React.memo(
-  ({ name, color, size = 'medium', selected = false }) => {
-    const initial = name.charAt(0).toUpperCase();
-    const dimensions = sizeMap[size];
-
-    return (
-      <View
-        style={[
-          styles.container,
-          {
-            width: dimensions.container,
-            height: dimensions.container,
-            borderRadius: dimensions.container / 2,
-            backgroundColor: color,
-          },
-          selected && {
-            borderWidth: dimensions.borderWidth,
-            borderColor: colors.primary,
-          },
-        ]}
-        accessibilityLabel={`${name}${selected ? ', selected' : ''}`}
-        accessibilityRole="image"
-      >
-        <Text
-          style={[
-            styles.initial,
-            { fontSize: dimensions.fontSize },
-          ]}
-        >
-          {initial}
-        </Text>
-      </View>
-    );
-  },
-);
-
-MemberAvatar.displayName = 'MemberAvatar';
+export default React.memo(MemberAvatar);
 
 const styles = StyleSheet.create({
-  container: {
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  initial: {
-    color: colors.textOnPrimary,
-    fontWeight: '700',
-  },
+  avatar: { justifyContent: 'center', alignItems: 'center' },
+  letter: { color: '#FFF', fontWeight: '600' },
+  selected: { borderWidth: 3, borderColor: '#1976D2' },
 });
-
-export default MemberAvatar;

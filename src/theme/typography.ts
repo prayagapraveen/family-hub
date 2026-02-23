@@ -9,17 +9,6 @@ export const typography = StyleSheet.create({
   body1: { fontSize: 16, fontWeight: '400', lineHeight: 24 },
   body2: { fontSize: 14, fontWeight: '400', lineHeight: 20 },
   caption: { fontSize: 12, fontWeight: '400', lineHeight: 16 },
-  button: {
-    fontSize: 14,
-    fontWeight: '600',
-    lineHeight: 20,
-    textTransform: 'uppercase' as const,
-  },
-  overline: {
-    fontSize: 10,
-    fontWeight: '500',
-    lineHeight: 14,
-    textTransform: 'uppercase' as const,
-    letterSpacing: 1.5,
-  },
+  button: { fontSize: 14, fontWeight: '600', lineHeight: 20, textTransform: 'uppercase' as const },
+  overline: { fontSize: 10, fontWeight: '500', lineHeight: 14, textTransform: 'uppercase' as const, letterSpacing: 1.5 },
 });

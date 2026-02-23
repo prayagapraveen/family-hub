@@ -1,149 +1,46 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
-import { colors } from '../../theme/colors';
-import { typography } from '../../theme/typography';
-import { spacing, borderRadius, touchTargetSize } from '../../theme/spacing';
-
-// Local type definition (types branch is separate)
-interface FamilyEvent {
-  id: string;
-  title: string;
-  startTime: Date;
-  endTime: Date;
-  location?: string;
-  notes?: string;
-}
 
 interface EventCardProps {
-  event: FamilyEvent;
+  event: { id: string; title: string; startTime: string; endTime: string; location?: string };
   memberName: string;
   memberColor: string;
-  onPress?: () => void;
+  onPress: () => void;
   showConflict?: boolean;
 }
 
-const formatTime = (date: Date): string => {
-  const hours = date.getHours();
-  const minutes = date.getMinutes();
-  const ampm = hours >= 12 ? 'PM' : 'AM';
-  const displayHours = hours % 12 || 12;
-  const displayMinutes = minutes.toString().padStart(2, '0');
-  return `${displayHours}:${displayMinutes} ${ampm}`;
-};
+function EventCard({ event, memberName, memberColor, onPress, showConflict = false }: EventCardProps) {
+  const start = new Date(event.startTime);
+  const end = new Date(event.endTime);
+  const fmt = (d: Date) => d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 
-const EventCard: React.FC<EventCardProps> = React.memo(
-  ({ event, memberName, memberColor, onPress, showConflict = false }) => {
-    const timeRange = `${formatTime(event.startTime)} - ${formatTime(event.endTime)}`;
+  return (
+    <TouchableOpacity
+      style={[styles.card, { borderLeftColor: memberColor }]}
+      onPress={onPress}
+      accessibilityLabel={`${event.title} by ${memberName}`}
+      accessibilityRole="button"
+    >
+      <View style={styles.header}>
+        <Text style={styles.title} numberOfLines={1}>{event.title}</Text>
+        {showConflict && <View style={styles.badge}><Text style={styles.badgeText}>!</Text></View>}
+      </View>
+      <Text style={styles.time}>{fmt(start)} - {fmt(end)}</Text>
+      {event.location && <Text style={styles.location} numberOfLines={1}>{event.location}</Text>}
+      <Text style={[styles.member, { color: memberColor }]}>{memberName}</Text>
+    </TouchableOpacity>
+  );
+}
 
-    const accessLabel = [
-      event.title,
-      `by ${memberName}`,
-      timeRange,
-      event.location ? `at ${event.location}` : '',
-      showConflict ? 'has scheduling conflict' : '',
-    ]
-      .filter(Boolean)
-      .join(', ');
-
-    return (
-      <TouchableOpacity
-        style={[
-          styles.container,
-          { borderLeftColor: memberColor },
-          showConflict && styles.conflictContainer,
-        ]}
-        onPress={onPress}
-        activeOpacity={onPress ? 0.7 : 1}
-        disabled={!onPress}
-        accessibilityLabel={accessLabel}
-        accessibilityRole="button"
-      >
-        <View style={styles.content}>
-          <View style={styles.header}>
-            <Text style={styles.title} numberOfLines={1}>
-              {event.title}
-            </Text>
-            {showConflict && (
-              <View style={styles.conflictBadge}>
-                <Text style={styles.conflictBadgeText}>!</Text>
-              </View>
-            )}
-          </View>
-          <Text style={styles.time}>{timeRange}</Text>
-          <Text style={[styles.member, { color: memberColor }]}>
-            {memberName}
-          </Text>
-          {event.location ? (
-            <Text style={styles.location} numberOfLines={1}>
-              {event.location}
-            </Text>
-          ) : null}
-        </View>
-      </TouchableOpacity>
-    );
-  },
-);
-
-EventCard.displayName = 'EventCard';
+export default React.memo(EventCard);
 
 const styles = StyleSheet.create({
-  container: {
-    backgroundColor: colors.surface,
-    borderLeftWidth: 4,
-    borderRadius: borderRadius.md,
-    marginVertical: spacing.xs,
-    minHeight: touchTargetSize,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.1,
-    shadowRadius: 2,
-    elevation: 1,
-  },
-  conflictContainer: {
-    backgroundColor: colors.conflictBackground,
-  },
-  content: {
-    padding: spacing.sm + 4,
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  title: {
-    ...typography.subtitle1,
-    color: colors.text,
-    flex: 1,
-  },
-  time: {
-    ...typography.body2,
-    color: colors.textSecondary,
-    marginTop: spacing.xs,
-  },
-  member: {
-    ...typography.caption,
-    marginTop: spacing.xs,
-    fontWeight: '600',
-  },
-  location: {
-    ...typography.caption,
-    color: colors.textSecondary,
-    marginTop: spacing.xs,
-  },
-  conflictBadge: {
-    width: 22,
-    height: 22,
-    borderRadius: 11,
-    backgroundColor: colors.conflict,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginLeft: spacing.sm,
-  },
-  conflictBadgeText: {
-    color: colors.textOnPrimary,
-    fontSize: 12,
-    fontWeight: '700',
-  },
+  card: { backgroundColor: '#FFF', borderRadius: 8, borderLeftWidth: 4, padding: 16, marginBottom: 8, elevation: 2, shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.1, shadowRadius: 2 },
+  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  title: { fontSize: 16, fontWeight: '600', color: '#212121', flex: 1 },
+  time: { fontSize: 14, color: '#757575', marginTop: 2 },
+  location: { fontSize: 13, color: '#757575', marginTop: 2 },
+  member: { fontSize: 12, fontWeight: '500', marginTop: 4 },
+  badge: { width: 20, height: 20, borderRadius: 10, backgroundColor: '#FF5252', justifyContent: 'center', alignItems: 'center' },
+  badgeText: { color: '#FFF', fontSize: 12, fontWeight: '700' },
 });
-
-export default EventCard;

@@ -1,64 +1,20 @@
 import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
-import { colors } from '../../theme/colors';
-import { typography } from '../../theme/typography';
-import { spacing } from '../../theme/spacing';
-import Button from '../common/Button';
+import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 
-interface ErrorStateProps {
-  message: string;
-  onRetry?: () => void;
-}
+interface Props { message: string; onRetry?: () => void }
 
-const ErrorState: React.FC<ErrorStateProps> = ({ message, onRetry }) => {
+export default function ErrorState({ message, onRetry }: Props) {
   return (
-    <View style={styles.container} accessibilityRole="alert">
-      <Text style={styles.icon}>!</Text>
+    <View style={styles.container}>
       <Text style={styles.message}>{message}</Text>
-      {onRetry ? (
-        <View style={styles.buttonWrapper}>
-          <Button
-            title="Retry"
-            onPress={onRetry}
-            variant="outline"
-            accessibilityLabel="Retry"
-          />
-        </View>
-      ) : null}
+      {onRetry && <TouchableOpacity onPress={onRetry} style={styles.button}><Text style={styles.buttonText}>Retry</Text></TouchableOpacity>}
     </View>
   );
-};
+}
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: spacing.lg,
-  },
-  icon: {
-    fontSize: 48,
-    fontWeight: '700',
-    color: colors.error,
-    width: 64,
-    height: 64,
-    borderRadius: 32,
-    borderWidth: 3,
-    borderColor: colors.error,
-    textAlign: 'center',
-    lineHeight: 58,
-    marginBottom: spacing.md,
-    overflow: 'hidden',
-  },
-  message: {
-    ...typography.body1,
-    color: colors.textSecondary,
-    textAlign: 'center',
-    marginBottom: spacing.md,
-  },
-  buttonWrapper: {
-    marginTop: spacing.sm,
-  },
+  container: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 24 },
+  message: { fontSize: 16, color: '#757575', textAlign: 'center', marginBottom: 24 },
+  button: { paddingHorizontal: 24, paddingVertical: 12, borderRadius: 8, borderWidth: 1, borderColor: '#1976D2' },
+  buttonText: { color: '#1976D2', fontWeight: '600' },
 });
-
-export default ErrorState;

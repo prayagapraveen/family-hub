@@ -1,120 +1,52 @@
 import React from 'react';
-import {
-  TouchableOpacity,
-  Text,
-  ActivityIndicator,
-  StyleSheet,
-  ViewStyle,
-  TextStyle,
-} from 'react-native';
+import { TouchableOpacity, Text, StyleSheet, ActivityIndicator, ViewStyle } from 'react-native';
 import { colors } from '../../theme/colors';
-import { typography } from '../../theme/typography';
-import { spacing, borderRadius, touchTargetSize } from '../../theme/spacing';
-
-type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'text';
+import { spacing, touchTargetSize } from '../../theme/spacing';
 
 interface ButtonProps {
   title: string;
   onPress: () => void;
-  variant?: ButtonVariant;
+  variant?: 'primary' | 'secondary' | 'outline' | 'text';
   disabled?: boolean;
   loading?: boolean;
   fullWidth?: boolean;
   accessibilityLabel?: string;
 }
 
-const Button: React.FC<ButtonProps> = ({
-  title,
-  onPress,
-  variant = 'primary',
-  disabled = false,
-  loading = false,
-  fullWidth = false,
-  accessibilityLabel,
-}) => {
-  const containerStyle: ViewStyle[] = [
-    styles.base,
-    styles[variant],
-    fullWidth && styles.fullWidth,
-    disabled && styles.disabled,
-  ].filter(Boolean) as ViewStyle[];
+function Button({ title, onPress, variant = 'primary', disabled = false, loading = false, fullWidth = false, accessibilityLabel }: ButtonProps) {
+  const buttonStyle: ViewStyle[] = [styles.base, styles[variant]];
+  if (fullWidth) buttonStyle.push(styles.fullWidth);
+  if (disabled) buttonStyle.push(styles.disabled);
 
-  const textStyle: TextStyle[] = [
-    typography.button,
-    styles[`${variant}Text` as keyof typeof styles] as TextStyle,
-    disabled && (styles.disabledText as TextStyle),
-  ].filter(Boolean) as TextStyle[];
-
-  const indicatorColor =
-    variant === 'outline' || variant === 'text'
-      ? colors.primary
-      : colors.textOnPrimary;
+  const textColor = variant === 'outline' || variant === 'text' ? colors.primary : colors.textOnPrimary;
 
   return (
     <TouchableOpacity
-      style={containerStyle}
+      style={buttonStyle}
       onPress={onPress}
       disabled={disabled || loading}
-      activeOpacity={0.7}
       accessibilityLabel={accessibilityLabel || title}
       accessibilityRole="button"
-      accessibilityState={{ disabled: disabled || loading }}
     >
       {loading ? (
-        <ActivityIndicator size="small" color={indicatorColor} />
+        <ActivityIndicator color={textColor} size="small" />
       ) : (
-        <Text style={textStyle}>{title}</Text>
+        <Text style={[styles.text, { color: textColor }]}>{title}</Text>
       )}
     </TouchableOpacity>
   );
-};
+}
+
+export default React.memo(Button);
 
 const styles = StyleSheet.create({
-  base: {
-    minHeight: touchTargetSize,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    borderRadius: borderRadius.md,
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexDirection: 'row',
-  },
-  fullWidth: {
-    width: '100%',
-  },
-  primary: {
-    backgroundColor: colors.primary,
-  },
-  primaryText: {
-    color: colors.textOnPrimary,
-  },
-  secondary: {
-    backgroundColor: colors.secondary,
-  },
-  secondaryText: {
-    color: colors.textOnPrimary,
-  },
-  outline: {
-    backgroundColor: 'transparent',
-    borderWidth: 1,
-    borderColor: colors.primary,
-  },
-  outlineText: {
-    color: colors.primary,
-  },
-  text: {
-    backgroundColor: 'transparent',
-  },
-  textText: {
-    color: colors.primary,
-  },
-  disabled: {
-    backgroundColor: colors.surfaceVariant,
-    borderColor: colors.border,
-  },
-  disabledText: {
-    color: colors.textDisabled,
-  },
+  base: { minHeight: touchTargetSize, paddingHorizontal: spacing.lg, paddingVertical: spacing.sm, borderRadius: 8, alignItems: 'center', justifyContent: 'center', flexDirection: 'row' },
+  primary: { backgroundColor: colors.primary },
+  secondary: { backgroundColor: colors.secondary },
+  outline: { backgroundColor: 'transparent', borderWidth: 1, borderColor: colors.primary },
+  text: { backgroundColor: 'transparent' },
+  fullWidth: { width: '100%' },
+  disabled: { opacity: 0.5 },
+  // @ts-ignore
+  text: { fontSize: 14, fontWeight: '600', textTransform: 'uppercase' },
 });
-
-export default Button;
