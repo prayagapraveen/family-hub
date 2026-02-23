@@ -1,0 +1,23 @@
+# Theme & Components Feature - Work Summary
+
+## What was implemented
+Material Design 3 theme system and all shared UI components.
+
+## Files created/modified
+- src/theme/colors.ts, typography.ts, spacing.ts, index.ts
+- src/components/common/Button.tsx, TextInput.tsx, Card.tsx, Header.tsx
+- src/components/EventCard/index.tsx
+- src/components/ConflictBadge/index.tsx
+- src/components/MemberAvatar/index.tsx
+- src/components/LoadingIndicator/index.tsx
+- src/components/ErrorState/index.tsx
+- src/components/EmptyState/index.tsx
+- src/components/LabelChip/index.tsx
+- src/components/FamilyMemberFilter/index.tsx
+
+## Integration notes
+- Import theme: import { colors, typography, spacing } from '@/theme'
+- All interactive elements have min 48dp touch targets
+- Components use React.memo for list items
+- Button supports variants: primary, secondary, outline, text
+- MemberAvatar, LabelChip, EventCard accept onPress for interactivity
