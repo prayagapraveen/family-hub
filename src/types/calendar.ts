@@ -1,2 +1,17 @@
-// Calendar view types — to be implemented in feature/types-utils
-export {};
+import { FamilyEvent } from './event';
+
+export enum CalendarViewType {
+  DAY = 'day',
+  WEEK = 'week',
+  MONTH = 'month',
+}
+
+export interface CalendarFilter {
+  memberIds: string[];
+  labelIds: string[];
+}
+
+export interface DayEvents {
+  date: string;
+  events: FamilyEvent[];
+}
