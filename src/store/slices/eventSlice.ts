@@ -1,4 +1,5 @@
 import { createSlice, createAsyncThunk, PayloadAction, createSelector } from '@reduxjs/toolkit';
+import { eventService } from '../../services/firebase/eventService';
 
 interface FamilyEvent {
   id: string;
@@ -45,12 +46,13 @@ function groupByDate(events: Record<string, FamilyEvent>): Record<string, string
 export const fetchEventsForDateRange = createAsyncThunk(
   'events/fetchForDateRange',
   async (
-    _: { userId: string; startDate: string; endDate: string },
-    { rejectWithValue },
+    { userId, startDate, endDate }: { userId: string; startDate: string; endDate: string },
+    { dispatch, rejectWithValue },
   ) => {
     try {
-      // TODO: Wire to eventService.getEventsForDateRange
-      throw new Error('Not implemented');
+      const events = await eventService.getEventsForDateRange(userId, startDate, endDate);
+      dispatch(setEvents(events as FamilyEvent[]));
+      return events;
     } catch (e: any) {
       return rejectWithValue(e.message);
     }
@@ -59,10 +61,10 @@ export const fetchEventsForDateRange = createAsyncThunk(
 
 export const createEvent = createAsyncThunk(
   'events/create',
-  async (_: any, { rejectWithValue }) => {
+  async (eventData: any, { rejectWithValue }) => {
     try {
-      // TODO: Wire to eventService.createEvent
-      throw new Error('Not implemented');
+      const id = await eventService.createEvent(eventData);
+      return { id, ...eventData };
     } catch (e: any) {
       return rejectWithValue(e.message);
     }
@@ -71,10 +73,10 @@ export const createEvent = createAsyncThunk(
 
 export const updateEvent = createAsyncThunk(
   'events/update',
-  async (_: { eventId: string; data: Partial<FamilyEvent> }, { rejectWithValue }) => {
+  async ({ eventId, data }: { eventId: string; data: Partial<FamilyEvent> }, { rejectWithValue }) => {
     try {
-      // TODO: Wire to eventService.updateEvent
-      throw new Error('Not implemented');
+      await eventService.updateEvent(eventId, data);
+      return { eventId, data };
     } catch (e: any) {
       return rejectWithValue(e.message);
     }
@@ -83,10 +85,10 @@ export const updateEvent = createAsyncThunk(
 
 export const deleteEvent = createAsyncThunk(
   'events/delete',
-  async (_: string, { rejectWithValue }) => {
+  async (eventId: string, { rejectWithValue }) => {
     try {
-      // TODO: Wire to eventService.deleteEvent
-      throw new Error('Not implemented');
+      await eventService.deleteEvent(eventId);
+      return eventId;
     } catch (e: any) {
       return rejectWithValue(e.message);
     }
@@ -105,8 +107,8 @@ const eventSlice = createSlice({
       action.payload.forEach((e) => {
         eventsMap[e.id] = e;
       });
-      state.events = eventsMap;
-      state.eventsByDate = groupByDate(eventsMap);
+      state.events = { ...state.events, ...eventsMap };
+      state.eventsByDate = groupByDate(state.events);
     },
   },
   extraReducers: (builder) => {
@@ -125,15 +127,25 @@ const eventSlice = createSlice({
       .addCase(createEvent.pending, (state) => {
         state.isLoading = true;
       })
-      .addCase(createEvent.fulfilled, (state) => {
+      .addCase(createEvent.fulfilled, (state, action) => {
         state.isLoading = false;
+        const event = action.payload as FamilyEvent;
+        state.events[event.id] = event;
+        state.eventsByDate = groupByDate(state.events);
       })
       .addCase(createEvent.rejected, (state, action) => {
         state.isLoading = false;
         state.error = action.payload as string;
       })
+      .addCase(updateEvent.fulfilled, (state, action) => {
+        const { eventId, data } = action.payload;
+        if (state.events[eventId]) {
+          state.events[eventId] = { ...state.events[eventId], ...data };
+          state.eventsByDate = groupByDate(state.events);
+        }
+      })
       .addCase(deleteEvent.fulfilled, (state, action) => {
-        const id = action.meta.arg;
+        const id = action.payload;
         if (state.events[id]) {
           state.events[id].status = 'cancelled';
           state.eventsByDate = groupByDate(state.events);

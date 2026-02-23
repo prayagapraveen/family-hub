@@ -1,4 +1,5 @@
 import { createSlice, createAsyncThunk, PayloadAction, createSelector } from '@reduxjs/toolkit';
+import { familyService } from '../../services/firebase/familyService';
 
 interface FamilyMember {
   id: string;
@@ -22,10 +23,11 @@ const initialState: FamilyState = { members: [], isLoading: false, error: null }
 
 export const fetchFamilyMembers = createAsyncThunk(
   'family/fetch',
-  async (_: string, { rejectWithValue }) => {
+  async (userId: string, { dispatch, rejectWithValue }) => {
     try {
-      // TODO: Wire to familyService.getFamilyMembers
-      throw new Error('Not implemented');
+      const members = await familyService.getFamilyMembers(userId);
+      dispatch(setMembers(members as FamilyMember[]));
+      return members;
     } catch (e: any) {
       return rejectWithValue(e.message);
     }
@@ -34,10 +36,11 @@ export const fetchFamilyMembers = createAsyncThunk(
 
 export const addFamilyMember = createAsyncThunk(
   'family/add',
-  async (_: { userId: string; data: any }, { rejectWithValue }) => {
+  async ({ userId, data }: { userId: string; data: any }, { dispatch, rejectWithValue }) => {
     try {
-      // TODO: Wire to familyService.addFamilyMember
-      throw new Error('Not implemented');
+      const id = await familyService.addFamilyMember(userId, data);
+      dispatch(fetchFamilyMembers(userId));
+      return id;
     } catch (e: any) {
       return rejectWithValue(e.message);
     }
@@ -46,10 +49,10 @@ export const addFamilyMember = createAsyncThunk(
 
 export const removeFamilyMember = createAsyncThunk(
   'family/remove',
-  async (_: { userId: string; memberId: string }, { rejectWithValue }) => {
+  async ({ userId, memberId }: { userId: string; memberId: string }, { rejectWithValue }) => {
     try {
-      // TODO: Wire to familyService.deleteFamilyMember
-      throw new Error('Not implemented');
+      await familyService.deleteFamilyMember(userId, memberId);
+      return { memberId };
     } catch (e: any) {
       return rejectWithValue(e.message);
     }
@@ -88,7 +91,7 @@ const familySlice = createSlice({
         state.error = action.payload as string;
       })
       .addCase(removeFamilyMember.fulfilled, (state, action) => {
-        state.members = state.members.filter((m) => m.id !== action.meta.arg.memberId);
+        state.members = state.members.filter((m) => m.id !== action.payload.memberId);
       });
   },
 });
