@@ -1,0 +1,116 @@
+Om Sriganeshya Namha:
+-------------------------
+------------------------------
+
+Family Hub is an Android  all-in-one mobile app for families. 
+
+APPLICATION OVERVIEW:
+In this Family Hub  want to start with section managing Appointments for entire family
+under Day Planner. Later will add other sections
+
+
+CORE FEATURES:
+- Family Hub  User registration with Primary email, He should be able to add Spouse, Kids , Parents etc
+- Event/Appointment Creation
+  Users can create, edit, and delete events or appointments.
+  Specify details: title, location, start/end time, recurrence, notes. 
+  when scheduling event , user should also see appointments of other family memebers eg 1 hour before , during or after the event--  
+- Scheduling & Conflict Management
+- Reminders & Notifications  
+   Every night arround 8:30 Pm send a notification of events for tommorrow and next day
+   Before 1 hr send the notification
+- Allow users to see his calendar, others calendars , with appropriate filters
+- Cancellation & Rescheduling
+- Allow user to customise the features , add his labels for events , set notification times etc
+- Should be simple to enter event he should not be bogged down with entering a lot of data
+- Analytics & Reporting
+
+TECHNICAL REQUIREMENTS:
+- Secure Application
+- User Authentication & Security
+
+UI & Accessibility
+Material Design: Follow Material Design guidelines for UI consistency.
+Responsive Layouts: Use ConstraintLayout and adaptive UI for various screen sizes and orientations.
+Accessibility: Support screen readers, high contrast, and large touch targets.
+
+6. Testing & Quality Assurance
+
+Automated Testing: Use JUnit for unit tests and Espresso for UI tests.
+Manual Testing: Test across multiple Android devices and versions.
+
+7. Performance & Reliability
+
+Optimised Code: Efficient memory and battery usage.
+Error Handling: Robust error and exception management.
+High Availability: Ensure reliable reminders and data sync.
+
+8. Analytics & Monitoring
+
+Usage Analytics: Integrate Firebase Analytics to track feature usage and engagement.
+Crash Reporting: Use Firebase Crashlytics for monitoring app stability.
+
+DESIGN REQUIREMENTS:
+User Interface (UI)
+
+Material Design:
+Follow Google’s Material Design guidelines for consistency, intuitive navigation, and modern aesthetics.
+Responsive Layouts:
+Ensure layouts adapt to various screen sizes, orientations, and resolutions.
+Clear Visual Hierarchy:
+Use colour, typography, and spacing to highlight important information and actions.
+Easy Navigation:
+Provide simple, predictable navigation (bottom navigation, hamburger menu, or tabs).
+
+2. User Experience (UX)
+
+Simplicity:
+Minimise steps for creating, editing, and viewing appointments.
+Feedback:
+Offer immediate feedback for user actions (e.g., confirmation messages, error alerts).
+Accessibility:
+Support screen readers, high contrast, large touch targets, and accessible fonts.
+Personalisation:
+Allow users to customise views (day, week, month), colour-code events, and set preferences.
+
+3. Functional Design
+
+Event Creation & Editing:
+Easy-to-use forms for adding/editing appointments, with fields for title, time, location, notes, and recurrence.
+Reminders & Notifications:
+Clear options for setting reminders and notification preferences.
+Calendar Views:
+Provide daily, weekly, and monthly calendar views with smooth transitions.
+Conflict Detection:
+Visually indicate overlapping or conflicting appointments.
+
+4. Visual Design
+
+Consistent Branding:
+Use app colours, icons, and fonts consistently throughout the feature.
+Iconography:
+Use clear, meaningful icons for actions (add, edit, delete, notify).
+Animations:
+Subtle animations for transitions and feedback, enhancing user engagement.
+
+5. Data Visualisation
+
+Event Indicators:
+Use dots, highlights, or badges to indicate days with appointments.
+Summary Widgets:
+Provide quick summaries (e.g., today’s appointments, upcoming events).
+
+6. Error Handling & Help
+
+Error States:
+Display clear error messages and recovery options for failed actions.
+Help & Tooltips:
+Offer tooltips or help screens for new users.
+
+
+
+SPECIFIC FUNCTIONALITY
+- Validate forms 
+
+
+Please create a dir structure , make Task list which can be implemented parllelly. Do not start to code yet just make a plan
