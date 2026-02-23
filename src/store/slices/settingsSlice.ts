@@ -1,0 +1,92 @@
+import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
+interface SettingsState {
+  notifications: {
+    dailySummaryEnabled: boolean;
+    dailySummaryTime: string;
+    eventReminderMinutes: number;
+    pushEnabled: boolean;
+  };
+  theme: {
+    mode: 'light' | 'dark' | 'system';
+    accentColor: string;
+  };
+  defaultCalendarView: 'day' | 'week' | 'month';
+  isLoading: boolean;
+}
+
+const initialState: SettingsState = {
+  notifications: {
+    dailySummaryEnabled: true,
+    dailySummaryTime: '20:30',
+    eventReminderMinutes: 60,
+    pushEnabled: true,
+  },
+  theme: { mode: 'system', accentColor: '#1976D2' },
+  defaultCalendarView: 'month',
+  isLoading: false,
+};
+
+const SETTINGS_KEY = '@family_hub_settings';
+
+export const loadPreferences = createAsyncThunk('settings/load', async () => {
+  const raw = await AsyncStorage.getItem(SETTINGS_KEY);
+  return raw ? JSON.parse(raw) : null;
+});
+
+export const updateNotificationPrefs = createAsyncThunk(
+  'settings/updateNotifications',
+  async (prefs: Partial<SettingsState['notifications']>, { getState }) => {
+    const state = (getState() as any).settings as SettingsState;
+    const updated = { ...state.notifications, ...prefs };
+    const full = { ...state, notifications: updated };
+    await AsyncStorage.setItem(SETTINGS_KEY, JSON.stringify(full));
+    return updated;
+  },
+);
+
+export const updateTheme = createAsyncThunk(
+  'settings/updateTheme',
+  async (theme: Partial<SettingsState['theme']>, { getState }) => {
+    const state = (getState() as any).settings as SettingsState;
+    const updated = { ...state.theme, ...theme };
+    const full = { ...state, theme: updated };
+    await AsyncStorage.setItem(SETTINGS_KEY, JSON.stringify(full));
+    return updated;
+  },
+);
+
+const settingsSlice = createSlice({
+  name: 'settings',
+  initialState,
+  reducers: {
+    updateDefaultView: (state, action: PayloadAction<'day' | 'week' | 'month'>) => {
+      state.defaultCalendarView = action.payload;
+    },
+  },
+  extraReducers: (builder) => {
+    builder
+      .addCase(loadPreferences.pending, (state) => {
+        state.isLoading = true;
+      })
+      .addCase(loadPreferences.fulfilled, (state, action) => {
+        state.isLoading = false;
+        if (action.payload) {
+          state.notifications = action.payload.notifications || state.notifications;
+          state.theme = action.payload.theme || state.theme;
+          state.defaultCalendarView =
+            action.payload.defaultCalendarView || state.defaultCalendarView;
+        }
+      })
+      .addCase(updateNotificationPrefs.fulfilled, (state, action) => {
+        state.notifications = action.payload;
+      })
+      .addCase(updateTheme.fulfilled, (state, action) => {
+        state.theme = action.payload;
+      });
+  },
+});
+
+export const { updateDefaultView } = settingsSlice.actions;
+export default settingsSlice.reducer;
