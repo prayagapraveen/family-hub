@@ -55,8 +55,8 @@ export const notificationService = {
       content: {
         title: "Tomorrow's Schedule",
         body,
-        channelId: 'daily-summary',
-      },
+        ...(Platform.OS === 'android' && { channelId: 'daily-summary' }),
+      } as Notifications.NotificationContentInput,
       trigger: {
         type: Notifications.SchedulableTriggerInputTypes.DAILY,
         hour: hours,
@@ -80,8 +80,8 @@ export const notificationService = {
         title: 'Event Reminder',
         body: `${eventTitle} starts in ${minutesBefore} minutes`,
         data: { eventId },
-        channelId: 'event-reminder',
-      },
+        ...(Platform.OS === 'android' && { channelId: 'event-reminder' }),
+      } as Notifications.NotificationContentInput,
       trigger: {
         type: Notifications.SchedulableTriggerInputTypes.DATE,
         date: triggerDate,

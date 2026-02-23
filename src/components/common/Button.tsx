@@ -31,7 +31,7 @@ function Button({ title, onPress, variant = 'primary', disabled = false, loading
       {loading ? (
         <ActivityIndicator color={textColor} size="small" />
       ) : (
-        <Text style={[styles.text, { color: textColor }]}>{title}</Text>
+        <Text style={[styles.buttonText, { color: textColor }]}>{title}</Text>
       )}
     </TouchableOpacity>
   );
@@ -47,6 +47,5 @@ const styles = StyleSheet.create({
   text: { backgroundColor: 'transparent' },
   fullWidth: { width: '100%' },
   disabled: { opacity: 0.5 },
-  // @ts-ignore
-  text: { fontSize: 14, fontWeight: '600', textTransform: 'uppercase' },
+  buttonText: { fontSize: 14, fontWeight: '600', textTransform: 'uppercase' },
 });

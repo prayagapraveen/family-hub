@@ -154,6 +154,7 @@ const RecurrencePicker: React.FC<RecurrencePickerProps> = ({
             <Text style={styles.intervalLabel}>Every</Text>
             <View style={styles.intervalInputWrapper}>
               <TextInput
+                label="Interval"
                 value={value.interval.toString()}
                 onChangeText={handleIntervalChange}
                 keyboardType="number-pad"
