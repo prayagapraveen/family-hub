@@ -119,7 +119,7 @@ export default function CreateEditEventScreen() {
         >
           {selectedMember ? (
             <View style={styles.selectedMember}>
-              <MemberAvatar name={selectedMember.name} color={selectedMember.avatarColor} size={28} />
+              <MemberAvatar name={selectedMember.name} color={selectedMember.avatarColor} size="small" />
               <Text style={styles.pickerText}>{selectedMember.name}</Text>
             </View>
           ) : (
@@ -139,7 +139,7 @@ export default function CreateEditEventScreen() {
                   style={[styles.memberOption, member.id === selectedMemberId && styles.memberSelected]}
                   onPress={() => { setSelectedMemberId(member.id); setShowMemberPicker(false); }}
                 >
-                  <MemberAvatar name={member.name} color={member.avatarColor} size={32} />
+                  <MemberAvatar name={member.name} color={member.avatarColor} size="small" />
                   <Text style={styles.memberOptionText}>{member.name}</Text>
                   <Text style={styles.memberRelation}>{member.relationship}</Text>
                 </TouchableOpacity>
@@ -170,7 +170,7 @@ export default function CreateEditEventScreen() {
                   onPress={() => setSelectedLabelId(selectedLabelId === label.id ? '' : label.id)}
                   style={styles.labelChipWrap}
                 >
-                  <LabelChip name={label.name} color={label.color} selected={selectedLabelId === label.id} />
+                  <LabelChip label={{ name: label.name, color: label.color }} selected={selectedLabelId === label.id} />
                 </TouchableOpacity>
               ))}
             </ScrollView>

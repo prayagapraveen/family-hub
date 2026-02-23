@@ -57,6 +57,7 @@ export default function FamilyListScreen() {
         refreshControl={<RefreshControl refreshing={isLoading} onRefresh={handleRefresh} colors={[colors.primary]} />}
         ListEmptyComponent={
           <EmptyState
+            title="No Members"
             message="No family members yet"
             actionLabel="Add Member"
             onAction={() => navigation.navigate('AddFamilyMember')}
@@ -64,7 +65,7 @@ export default function FamilyListScreen() {
         }
         renderItem={({ item }) => (
           <View style={styles.card}>
-            <MemberAvatar name={item.name} color={item.avatarColor} size={44} />
+            <MemberAvatar name={item.name} color={item.avatarColor} size="large" />
             <View style={styles.info}>
               <Text style={styles.name}>{item.name}</Text>
               <Text style={styles.relation}>{item.relationship}</Text>

@@ -42,7 +42,7 @@ export default function DayView() {
     return (
       <View style={styles.container}>
         <Text style={styles.dateHeader}>{format(dateObj, 'EEEE, MMMM d, yyyy')}</Text>
-        <EmptyState message="No events for this day" actionLabel="Add Event" onAction={() => navigation.navigate('CreateEvent', { date: selectedDate })} />
+        <EmptyState title="No Events" message="No events for this day" actionLabel="Add Event" onAction={() => navigation.navigate('CreateEvent', { date: selectedDate })} />
       </View>
     );
   }

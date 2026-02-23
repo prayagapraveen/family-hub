@@ -85,7 +85,7 @@ export default function EventDetailScreen() {
         <MemberAvatar
           name={memberName}
           color={member?.avatarColor || colors.primary}
-          size={36}
+          size="medium"
         />
         <View style={styles.rowText}>
           <Text style={styles.label}>Family Member</Text>

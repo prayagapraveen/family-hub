@@ -28,7 +28,7 @@ export default function ForgotPasswordScreen() {
     setEmailError(err);
     if (err) return;
     const result = await dispatch(resetPassword(email));
-    if (!result.meta.rejectedWithValue) setSent(true);
+    if (result.meta.requestStatus === 'fulfilled') setSent(true);
   };
 
   if (sent) {
