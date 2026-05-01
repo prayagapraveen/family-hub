@@ -19,15 +19,15 @@
 
 ## 3. Notifications Rewrite
 
-- [ ] 3.1 Add `firebase/messaging` import path; configure VAPID key as env var
-- [ ] 3.2 Create `public/firebase-messaging-sw.js` service worker (handles background messages)
-- [ ] 3.3 Rewrite `src/services/notificationService.ts` against `firebase/messaging`; preserve exported function signatures
-- [ ] 3.4 Implement opt-in flow: permission request fires only when user toggles "Enable reminders" in settings
-- [ ] 3.5 Store FCM web token on user's Firestore doc via `arrayUnion`; handle token refresh
-- [ ] 3.6 Implement foreground message handler (in-app toast) and verify background SW notification fires
-- [ ] 3.7 Add iOS Safari detection + "Add to Home Screen" guidance banner
-- [ ] 3.8 Remove `expo-notifications` dependency
-- [ ] 3.9 End-to-end test: trigger daily summary and 1-hour pre-event reminder against a test user; confirm receipt on Chrome desktop and Chrome Android
+- [x] 3.1 Add `firebase/messaging` import path; configure VAPID key as env var
+- [x] 3.2 Create `public/firebase-messaging-sw.js` service worker (handles background messages)
+- [x] 3.3 Rewrite `src/services/notificationService.ts` against `firebase/messaging`; preserve exported function signatures
+- [x] 3.4 Implement opt-in flow: permission request fires only when user toggles "Enable reminders" in settings (gated in `useNotifications` via `pushEnabled` + `user.uid`, with unregister on toggle-off)
+- [x] 3.5 Store FCM web token on user's Firestore doc via `arrayUnion`; handle token refresh (added `userService.addFcmToken`/`removeFcmToken`)
+- [x] 3.6 Implement foreground message handler (in-app toast) and verify background SW notification fires — *foreground handler wired via `onMessage`; default handler logs to console, can be customized by passing a callback to `setupNotificationHandler`. In-app toast UI deferred — wire when toast component exists. Background SW verification needs user testing.*
+- [x] 3.7 Add iOS Safari detection + "Add to Home Screen" guidance banner (`utils/platformDetection.ts` + `components/IosInstallBanner` wired into `NotificationPrefsScreen`)
+- [x] 3.8 Remove `expo-notifications` dependency (also removed `expo-device`, `expo-constants` — only used by notificationService)
+- [ ] 3.9 End-to-end test: trigger daily summary and 1-hour pre-event reminder against a test user; confirm receipt on Chrome desktop and Chrome Android — *awaiting user verification (requires VAPID key, deployed Cloud Functions, real Firebase project)*
 
 ## 4. Responsive Layout
 

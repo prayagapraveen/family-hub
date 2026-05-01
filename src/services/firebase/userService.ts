@@ -5,6 +5,8 @@ import {
   setDoc,
   updateDoc,
   serverTimestamp,
+  arrayUnion,
+  arrayRemove,
 } from 'firebase/firestore';
 import { db } from './app';
 
@@ -39,6 +41,20 @@ export const userService = {
   updateUserProfile: async (uid: string, data: Partial<UserProfile>): Promise<void> => {
     await updateDoc(doc(usersCollection(), uid), {
       ...data,
+      updatedAt: serverTimestamp(),
+    });
+  },
+
+  addFcmToken: async (uid: string, token: string): Promise<void> => {
+    await updateDoc(doc(usersCollection(), uid), {
+      fcmTokens: arrayUnion(token),
+      updatedAt: serverTimestamp(),
+    });
+  },
+
+  removeFcmToken: async (uid: string, token: string): Promise<void> => {
+    await updateDoc(doc(usersCollection(), uid), {
+      fcmTokens: arrayRemove(token),
       updatedAt: serverTimestamp(),
     });
   },

@@ -4,6 +4,7 @@ import { useAppDispatch, useAppSelector } from '../../store/hooks';
 import { updateNotificationPrefs } from '../../store/slices/settingsSlice';
 import { colors } from '../../theme/colors';
 import { spacing } from '../../theme/spacing';
+import { IosInstallBanner } from '../../components/IosInstallBanner';
 
 const REMINDER_OPTIONS = [
   { label: '15 min', value: 15 },
@@ -81,6 +82,8 @@ export default function NotificationPrefsScreen() {
         value={prefs.pushEnabled}
         onToggle={(v) => dispatch(updateNotificationPrefs({ pushEnabled: v }))}
       />
+
+      {prefs.pushEnabled && <IosInstallBanner />}
     </ScrollView>
   );
 }

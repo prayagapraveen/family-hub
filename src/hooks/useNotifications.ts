@@ -1,18 +1,26 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useAppSelector } from '../store/hooks';
 import { notificationService } from '../services/notificationService';
 
 export function useNotifications() {
-  const { isAuthenticated } = useAppSelector((state) => state.auth);
+  const { isAuthenticated, user } = useAppSelector((state) => state.auth);
   const { pushEnabled } = useAppSelector((state) => state.settings.notifications);
+  const lastEnabledFor = useRef<string | null>(null);
 
   useEffect(() => {
     notificationService.setupNotificationHandler();
   }, []);
 
   useEffect(() => {
-    if (isAuthenticated && pushEnabled) {
-      notificationService.registerForPushNotifications();
+    const uid = user?.uid;
+    if (isAuthenticated && pushEnabled && uid) {
+      if (lastEnabledFor.current !== uid) {
+        notificationService.registerForPushNotifications(uid);
+        lastEnabledFor.current = uid;
+      }
+    } else if (!pushEnabled && lastEnabledFor.current) {
+      notificationService.unregisterFromPushNotifications(lastEnabledFor.current);
+      lastEnabledFor.current = null;
     }
-  }, [isAuthenticated, pushEnabled]);
+  }, [isAuthenticated, pushEnabled, user?.uid]);
 }

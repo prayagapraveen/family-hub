@@ -33,15 +33,7 @@
       "themeColor": "#ffffff",
       "backgroundColor": "#ffffff"
     },
-    "plugins": [
-      [
-        "expo-notifications",
-        {
-          "icon": "./assets/icon.png",
-          "color": "#ffffff"
-        }
-      ]
-    ],
+    "plugins": [],
     "scheme": "familyhub"
   }
 }
