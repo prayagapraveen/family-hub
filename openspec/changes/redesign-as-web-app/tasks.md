@@ -1,10 +1,10 @@
 ## 1. Web Build Spike
 
-- [ ] 1.1 Add `react-native-web` and `react-dom` to dependencies
-- [ ] 1.2 Add `web` block to `app.json` (bundler: metro, output: single)
-- [ ] 1.3 Add `npm run web` script (`expo start --web`) and `npm run build:web` script (`expo export -p web`)
-- [ ] 1.4 Boot the app on web; render the login screen successfully in Chrome
-- [ ] 1.5 Verify `react-native-calendars` renders on web; document any breakage in design.md "Open Questions" if found
+- [x] 1.1 Add `react-native-web` and `react-dom` to dependencies
+- [x] 1.2 Add `web` block to `app.json` (bundler: metro, output: single)
+- [x] 1.3 Add `npm run web` script (`expo start --web`) and `npm run build:web` script (`expo export -p web`)
+- [ ] 1.4 Boot the app on web; render the login screen successfully in Chrome — *awaiting user verification (run `npm install` then `npm run web`)*
+- [ ] 1.5 Verify `react-native-calendars` renders on web; document any breakage in design.md "Open Questions" if found — *awaiting user verification*
 
 ## 2. Firebase JS SDK Migration
 
