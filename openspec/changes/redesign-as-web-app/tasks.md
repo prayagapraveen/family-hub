@@ -1,0 +1,65 @@
+## 1. Web Build Spike
+
+- [ ] 1.1 Add `react-native-web` and `react-dom` to dependencies
+- [ ] 1.2 Add `web` block to `app.json` (bundler: metro, output: single)
+- [ ] 1.3 Add `npm run web` script (`expo start --web`) and `npm run build:web` script (`expo export -p web`)
+- [ ] 1.4 Boot the app on web; render the login screen successfully in Chrome
+- [ ] 1.5 Verify `react-native-calendars` renders on web; document any breakage in design.md "Open Questions" if found
+
+## 2. Firebase JS SDK Migration
+
+- [ ] 2.1 Add `firebase` (v10+) to dependencies
+- [ ] 2.2 Create `src/services/firebase/app.ts` that calls `initializeApp()` once with env-driven config
+- [ ] 2.3 Add `EXPO_PUBLIC_FIREBASE_*` env vars and a `.env.example` documenting them
+- [ ] 2.4 Migrate `src/services/firebase/authService.ts` from `@react-native-firebase/auth` to `firebase/auth` (preserve exported signatures)
+- [ ] 2.5 Migrate `src/services/firebase/eventsService.ts` and any other Firestore services from `@react-native-firebase/firestore` to `firebase/firestore`
+- [ ] 2.6 Configure browser local persistence on Auth (`setPersistence(auth, browserLocalPersistence)`)
+- [ ] 2.7 Run unit tests; fix any service-layer test failures from the swap
+- [ ] 2.8 Remove all `@react-native-firebase/*` packages from `package.json`
+
+## 3. Notifications Rewrite
+
+- [ ] 3.1 Add `firebase/messaging` import path; configure VAPID key as env var
+- [ ] 3.2 Create `public/firebase-messaging-sw.js` service worker (handles background messages)
+- [ ] 3.3 Rewrite `src/services/notificationService.ts` against `firebase/messaging`; preserve exported function signatures
+- [ ] 3.4 Implement opt-in flow: permission request fires only when user toggles "Enable reminders" in settings
+- [ ] 3.5 Store FCM web token on user's Firestore doc via `arrayUnion`; handle token refresh
+- [ ] 3.6 Implement foreground message handler (in-app toast) and verify background SW notification fires
+- [ ] 3.7 Add iOS Safari detection + "Add to Home Screen" guidance banner
+- [ ] 3.8 Remove `expo-notifications` dependency
+- [ ] 3.9 End-to-end test: trigger daily summary and 1-hour pre-event reminder against a test user; confirm receipt on Chrome desktop and Chrome Android
+
+## 4. Responsive Layout
+
+- [ ] 4.1 Create `src/hooks/useBreakpoint.ts` returning `'mobile' | 'tablet' | 'desktop'` based on `useWindowDimensions()`
+- [ ] 4.2 Add unit tests for `useBreakpoint` covering boundaries (767, 768, 1023, 1024)
+- [ ] 4.3 Refactor primary navigator to render bottom tabs at `'mobile'` and a left side rail (~240px) at `'tablet'`/`'desktop'`
+- [ ] 4.4 Add a `ResponsiveContainer` component that constrains content to ~720px max-width on desktop
+- [ ] 4.5 Apply `ResponsiveContainer` to Settings, Profile, and other form-heavy screens
+- [ ] 4.6 Implement two-pane calendar layout on desktop (calendar + selected event detail); preserve current push-to-detail behavior on mobile
+- [ ] 4.7 Manual smoke test in Chrome desktop (1440px), Chrome desktop (768px), and Chrome Android (~390px)
+
+## 5. PWA & Web Assets
+
+- [ ] 5.1 Add `web/index.html` template with viewport meta and theme-color tags
+- [ ] 5.2 Add `web/manifest.json` (name, short_name, icons, start_url, display: standalone)
+- [ ] 5.3 Add web-sized favicon and PWA icons (192px, 512px) to `assets/`
+- [ ] 5.4 Verify "Add to Home Screen" works on iOS Safari and Chrome Android
+
+## 6. Hosting & Deployment
+
+- [ ] 6.1 Run `firebase init hosting`; set public directory to `dist/`, configure SPA rewrite (all routes → `/index.html`)
+- [ ] 6.2 Add `npm run deploy:web` script (build then `firebase deploy --only hosting`)
+- [ ] 6.3 Create `.github/workflows/web-deploy.yml`: on push to `main`, run lint + type-check + tests + build + deploy
+- [ ] 6.4 Create `.github/workflows/web-preview.yml`: on PR open/sync, build and deploy to a `pr-<number>` Firebase Hosting preview channel; comment URL on PR
+- [ ] 6.5 Add cleanup workflow: on PR close, delete the corresponding preview channel
+- [ ] 6.6 Manual deploy to verify the production URL serves the app
+
+## 7. Cleanup & Documentation
+
+- [ ] 7.1 Remove `npm run android` and `npm run ios` scripts (or mark deprecated with a console warning)
+- [ ] 7.2 Remove unused native assets (`adaptive-icon.png`, `splash.png`) once web equivalents are in place
+- [ ] 7.3 Update `CLAUDE.md`: tech stack section, build commands, mobile-specific standards → web-specific standards
+- [ ] 7.4 Update `docs/FamilyHubProjectPrompt.txt` to reflect web-first delivery
+- [ ] 7.5 Update README (if present) with web setup, env vars, and deploy instructions
+- [ ] 7.6 Final lint, type-check, and full test suite green
