@@ -5,6 +5,7 @@ import { updateNotificationPrefs } from '../../store/slices/settingsSlice';
 import { colors } from '../../theme/colors';
 import { spacing } from '../../theme/spacing';
 import { IosInstallBanner } from '../../components/IosInstallBanner';
+import { ResponsiveContainer } from '../../components/ResponsiveContainer';
 
 const REMINDER_OPTIONS = [
   { label: '15 min', value: 15 },
@@ -30,7 +31,8 @@ export default function NotificationPrefsScreen() {
   );
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+    <ResponsiveContainer style={styles.container}>
+    <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
       <ToggleRow
         label="Daily Summary"
         value={prefs.dailySummaryEnabled}
@@ -85,6 +87,7 @@ export default function NotificationPrefsScreen() {
 
       {prefs.pushEnabled && <IosInstallBanner />}
     </ScrollView>
+    </ResponsiveContainer>
   );
 }
 
@@ -97,6 +100,7 @@ function formatTime(time: string): string {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background },
+  scroll: { flex: 1 },
   content: { padding: spacing.lg },
   toggleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: spacing.md, minHeight: 48 },
   toggleLabel: { fontSize: 16, color: colors.text },

@@ -7,6 +7,7 @@ import { useAppDispatch, useAppSelector } from '../../store/hooks';
 import { signOut } from '../../store/slices/authSlice';
 import { updateDefaultView } from '../../store/slices/settingsSlice';
 import Button from '../../components/common/Button';
+import { ResponsiveContainer } from '../../components/ResponsiveContainer';
 import { colors } from '../../theme/colors';
 import { spacing } from '../../theme/spacing';
 
@@ -34,7 +35,8 @@ export default function SettingsScreen() {
   );
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+    <ResponsiveContainer style={styles.container}>
+    <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
       {/* Profile section */}
       <View style={styles.section}>
         <Text style={styles.sectionHeader}>Profile</Text>
@@ -82,11 +84,13 @@ export default function SettingsScreen() {
         <Button title="Sign Out" onPress={handleSignOut} variant="outline" fullWidth />
       </View>
     </ScrollView>
+    </ResponsiveContainer>
   );
 }
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background },
+  scroll: { flex: 1 },
   content: { padding: spacing.lg, paddingBottom: spacing.xxl },
   section: { marginBottom: spacing.xl },
   sectionHeader: { fontSize: 12, fontWeight: '600', color: colors.textSecondary, textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: spacing.sm },

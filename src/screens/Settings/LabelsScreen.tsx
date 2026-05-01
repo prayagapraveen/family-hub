@@ -4,6 +4,7 @@ import { useAppDispatch, useAppSelector } from '../../store/hooks';
 import { fetchLabels, createLabel, deleteLabel } from '../../store/slices/labelSlice';
 import TextInput from '../../components/common/TextInput';
 import Button from '../../components/common/Button';
+import { ResponsiveContainer } from '../../components/ResponsiveContainer';
 import { colors } from '../../theme/colors';
 import { spacing } from '../../theme/spacing';
 
@@ -45,7 +46,7 @@ export default function LabelsScreen() {
   };
 
   return (
-    <View style={styles.container}>
+    <ResponsiveContainer style={styles.container}>
       <FlatList
         data={labels}
         keyExtractor={(item) => item.id}
@@ -102,7 +103,7 @@ export default function LabelsScreen() {
           </View>
         }
       />
-    </View>
+    </ResponsiveContainer>
   );
 }
 

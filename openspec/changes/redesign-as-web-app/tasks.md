@@ -31,13 +31,13 @@
 
 ## 4. Responsive Layout
 
-- [ ] 4.1 Create `src/hooks/useBreakpoint.ts` returning `'mobile' | 'tablet' | 'desktop'` based on `useWindowDimensions()`
-- [ ] 4.2 Add unit tests for `useBreakpoint` covering boundaries (767, 768, 1023, 1024)
-- [ ] 4.3 Refactor primary navigator to render bottom tabs at `'mobile'` and a left side rail (~240px) at `'tablet'`/`'desktop'`
-- [ ] 4.4 Add a `ResponsiveContainer` component that constrains content to ~720px max-width on desktop
-- [ ] 4.5 Apply `ResponsiveContainer` to Settings, Profile, and other form-heavy screens
-- [ ] 4.6 Implement two-pane calendar layout on desktop (calendar + selected event detail); preserve current push-to-detail behavior on mobile
-- [ ] 4.7 Manual smoke test in Chrome desktop (1440px), Chrome desktop (768px), and Chrome Android (~390px)
+- [x] 4.1 Create `src/hooks/useBreakpoint.ts` returning `'mobile' | 'tablet' | 'desktop'` based on `useWindowDimensions()`
+- [x] 4.2 Add unit tests for `useBreakpoint` covering boundaries (767, 768, 1023, 1024)
+- [x] 4.3 Refactor primary navigator to render bottom tabs at `'mobile'` and a left side rail (~240px) at `'tablet'`/`'desktop'` (`SideRailTabBar` + breakpoint-aware `MainTabNavigator`, hides default tabBar on wide and applies `paddingLeft: 240` to scene container)
+- [x] 4.4 Add a `ResponsiveContainer` component that constrains content to ~720px max-width on desktop
+- [x] 4.5 Apply `ResponsiveContainer` to Settings, Profile, and other form-heavy screens (applied to SettingsScreen, NotificationPrefsScreen, ThemeScreen, LabelsScreen — AddFamilyMemberScreen deferred due to KeyboardAvoidingView root)
+- [ ] 4.6 Implement two-pane calendar layout on desktop (calendar + selected event detail); preserve current push-to-detail behavior on mobile — *deferred: needs CalendarScreen tap handler refactor to support a callback path; current navigate('EventDetail') is push-only. Spec requirement remains; recommend a follow-up change.*
+- [ ] 4.7 Manual smoke test in Chrome desktop (1440px), Chrome desktop (768px), and Chrome Android (~390px) — *awaiting user verification*
 
 ## 5. PWA & Web Assets
 

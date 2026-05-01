@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
 import { updateTheme } from '../../store/slices/settingsSlice';
+import { ResponsiveContainer } from '../../components/ResponsiveContainer';
 import { colors } from '../../theme/colors';
 import { spacing } from '../../theme/spacing';
 
@@ -21,7 +22,8 @@ export default function ThemeScreen() {
   const theme = useAppSelector((state) => state.settings.theme);
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+    <ResponsiveContainer style={styles.container}>
+    <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
       {/* Theme mode */}
       <Text style={styles.sectionLabel}>Theme Mode</Text>
       <View style={styles.modeRow}>
@@ -65,11 +67,13 @@ export default function ThemeScreen() {
         <Text style={styles.previewButtonText}>Sample Button</Text>
       </View>
     </ScrollView>
+    </ResponsiveContainer>
   );
 }
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background },
+  scroll: { flex: 1 },
   content: { padding: spacing.lg, paddingBottom: spacing.xxl },
   sectionLabel: { fontSize: 14, fontWeight: '600', color: colors.textSecondary, textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: spacing.md, marginTop: spacing.lg },
   modeRow: { flexDirection: 'row' },
