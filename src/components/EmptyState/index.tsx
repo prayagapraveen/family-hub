@@ -1,5 +1,9 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
+import Button from '../common/Button';
+import { colors } from '../../theme/colors';
+import { spacing } from '../../theme/spacing';
+import { typography } from '../../theme/typography';
 
 interface Props { title: string; message: string; actionLabel?: string; onAction?: () => void }
 
@@ -8,15 +12,18 @@ export default function EmptyState({ title, message, actionLabel, onAction }: Pr
     <View style={styles.container}>
       <Text style={styles.title}>{title}</Text>
       <Text style={styles.message}>{message}</Text>
-      {actionLabel && onAction && <TouchableOpacity onPress={onAction} style={styles.button}><Text style={styles.buttonText}>{actionLabel}</Text></TouchableOpacity>}
+      {actionLabel && onAction ? (
+        <View style={styles.actionWrap}>
+          <Button title={actionLabel} onPress={onAction} />
+        </View>
+      ) : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 24 },
-  title: { fontSize: 20, fontWeight: '600', color: '#212121', marginBottom: 8 },
-  message: { fontSize: 14, color: '#757575', textAlign: 'center', marginBottom: 24 },
-  button: { paddingHorizontal: 24, paddingVertical: 12, borderRadius: 8, backgroundColor: '#1976D2' },
-  buttonText: { color: '#FFF', fontWeight: '600' },
+  container: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: spacing.xl },
+  title: { ...typography.h2, color: colors.text, marginBottom: spacing.sm, textAlign: 'center' },
+  message: { ...typography.body1, color: colors.textSecondary, textAlign: 'center', marginBottom: spacing.lg, maxWidth: 360 },
+  actionWrap: { marginTop: spacing.sm },
 });

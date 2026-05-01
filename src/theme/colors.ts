@@ -1,33 +1,56 @@
 export const colors = {
-  primary: '#1976D2',
-  primaryLight: '#42A5F5',
-  primaryDark: '#1565C0',
-  secondary: '#26A69A',
-  secondaryLight: '#4DB6AC',
-  secondaryDark: '#00897B',
-  error: '#D32F2F',
-  errorLight: '#EF5350',
-  warning: '#F57C00',
-  success: '#388E3C',
-  background: '#FAFAFA',
+  // Primary — modern indigo, slightly desaturated for a calm, professional feel
+  primary: '#4F46E5',
+  primaryLight: '#6366F1',
+  primaryDark: '#4338CA',
+  primarySoft: '#EEF2FF',
+
+  // Secondary accent — warm teal
+  secondary: '#0D9488',
+  secondaryLight: '#14B8A6',
+  secondaryDark: '#0F766E',
+
+  // Semantic
+  error: '#DC2626',
+  errorLight: '#FEE2E2',
+  errorSoft: '#FEF2F2',
+  warning: '#D97706',
+  warningSoft: '#FFFBEB',
+  success: '#16A34A',
+  successSoft: '#F0FDF4',
+
+  // Surfaces — warm neutral, not pure white
+  background: '#FAFAF9',
   surface: '#FFFFFF',
-  surfaceVariant: '#F5F5F5',
-  text: '#212121',
-  textSecondary: '#757575',
-  textDisabled: '#BDBDBD',
+  surfaceVariant: '#F4F4F5',
+  surfaceHover: '#F9FAFB',
+
+  // Text — proper neutral scale
+  text: '#18181B',
+  textSecondary: '#52525B',
+  textMuted: '#71717A',
+  textDisabled: '#A1A1AA',
   textOnPrimary: '#FFFFFF',
-  border: '#E0E0E0',
-  divider: '#EEEEEE',
+
+  // Borders
+  border: '#E4E4E7',
+  borderStrong: '#D4D4D8',
+  divider: '#F4F4F5',
+
+  // Focus ring (web-style)
+  focus: 'rgba(79, 70, 229, 0.2)',
+
   dark: {
-    background: '#121212',
-    surface: '#1E1E1E',
-    surfaceVariant: '#2C2C2C',
-    text: '#FFFFFF',
-    textSecondary: '#B0B0B0',
-    border: '#333333',
-    divider: '#2C2C2C',
+    background: '#0A0A0A',
+    surface: '#18181B',
+    surfaceVariant: '#27272A',
+    text: '#FAFAFA',
+    textSecondary: '#A1A1AA',
+    border: '#3F3F46',
+    divider: '#27272A',
   },
-  memberColors: ['#4CAF50','#2196F3','#FF9800','#9C27B0','#F44336','#00BCD4','#795548','#607D8B'],
-  conflict: '#FF5252',
-  conflictBackground: '#FFEBEE',
+
+  memberColors: ['#4F46E5', '#0D9488', '#D97706', '#DC2626', '#0EA5E9', '#8B5CF6', '#EC4899', '#65A30D'],
+  conflict: '#EF4444',
+  conflictBackground: '#FEE2E2',
 };

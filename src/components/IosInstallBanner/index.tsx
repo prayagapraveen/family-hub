@@ -1,7 +1,8 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { colors } from '../../theme/colors';
-import { spacing } from '../../theme/spacing';
+import { spacing, borderRadius } from '../../theme/spacing';
+import { typography } from '../../theme/typography';
 import { needsIosInstallPrompt } from '../../utils/platformDetection';
 
 export function IosInstallBanner() {
@@ -20,13 +21,13 @@ export function IosInstallBanner() {
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: '#FFF8E1',
-    borderRadius: 8,
+    backgroundColor: colors.warningSoft,
+    borderRadius: borderRadius.md,
     padding: spacing.md,
     marginVertical: spacing.sm,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.warning,
   },
-  title: { fontSize: 14, fontWeight: '600', color: colors.text, marginBottom: spacing.xs },
-  body: { fontSize: 13, color: colors.textSecondary, lineHeight: 18 },
+  title: { ...typography.subtitle2, color: colors.text, marginBottom: spacing.xs },
+  body: { ...typography.body2, color: colors.textSecondary },
 });

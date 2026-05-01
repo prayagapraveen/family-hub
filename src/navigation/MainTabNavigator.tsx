@@ -6,6 +6,7 @@ import { FamilyStackNavigator } from './FamilyStackNavigator';
 import { SettingsStackNavigator } from './SettingsStackNavigator';
 import { useBreakpoint } from '../hooks/useBreakpoint';
 import { SideRailTabBar, SIDE_RAIL_WIDTH } from './SideRailTabBar';
+import { colors } from '../theme/colors';
 
 const Tab = createBottomTabNavigator<MainTabParamList>();
 
@@ -19,12 +20,12 @@ export function MainTabNavigator() {
       sceneContainerStyle={isWide ? { paddingLeft: SIDE_RAIL_WIDTH } : undefined}
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: '#1976D2',
-        tabBarInactiveTintColor: '#757575',
+        tabBarActiveTintColor: colors.primary,
+        tabBarInactiveTintColor: colors.textMuted,
         tabBarStyle: isWide
           ? { display: 'none' }
-          : { backgroundColor: '#FFFFFF', borderTopColor: '#E0E0E0', height: 60, paddingBottom: 8, paddingTop: 8 },
-        tabBarLabelStyle: { fontSize: 12, fontWeight: '600' },
+          : { backgroundColor: colors.surface, borderTopColor: colors.border, height: 64, paddingBottom: 10, paddingTop: 10 },
+        tabBarLabelStyle: { fontSize: 11, fontWeight: '600' },
       }}
     >
       <Tab.Screen name="CalendarTab" component={CalendarStackNavigator}

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, KeyboardAvoidingView, ScrollView, Platform, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, Pressable } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { AuthStackParamList } from '../../navigation/types';
@@ -8,8 +8,10 @@ import { resetPassword, clearError } from '../../store/slices/authSlice';
 import { validateEmail } from '../../utils/validation';
 import TextInput from '../../components/common/TextInput';
 import Button from '../../components/common/Button';
+import { AuthShell } from '../../components/AuthShell';
 import { colors } from '../../theme/colors';
-import { spacing } from '../../theme/spacing';
+import { spacing, borderRadius } from '../../theme/spacing';
+import { typography } from '../../theme/typography';
 
 type ForgotNav = NativeStackNavigationProp<AuthStackParamList, 'ForgotPassword'>;
 
@@ -33,79 +35,82 @@ export default function ForgotPasswordScreen() {
 
   if (sent) {
     return (
-      <View style={[styles.container, styles.centered]}>
-        <Text style={styles.successTitle}>Email Sent</Text>
-        <Text style={styles.successMsg}>
-          Check your email for a password reset link.
-        </Text>
-        <TouchableOpacity onPress={() => navigation.navigate('Login')} style={styles.backLink}>
-          <Text style={styles.linkText}>Back to Login</Text>
-        </TouchableOpacity>
-      </View>
+      <AuthShell brand="FAMILY HUB" title="Check your email" subtitle="We sent a password reset link to your inbox.">
+        <View style={styles.successCallout}>
+          <Text style={styles.successText}>
+            If you don't see it within a few minutes, check your spam folder.
+          </Text>
+        </View>
+        <View style={styles.buttonRow}>
+          <Button title="Back to sign in" onPress={() => navigation.navigate('Login')} variant="outline" fullWidth />
+        </View>
+      </AuthShell>
     );
   }
 
   return (
-    <KeyboardAvoidingView
-      style={styles.container}
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+    <AuthShell
+      brand="FAMILY HUB"
+      title="Reset your password"
+      subtitle="Enter your email and we'll send you a reset link."
     >
-      <ScrollView
-        contentContainerStyle={styles.scrollContent}
-        keyboardShouldPersistTaps="handled"
-      >
-        <Text style={styles.title}>Reset Password</Text>
-        <Text style={styles.subtitle}>
-          Enter your email address and we will send you a link to reset your password.
-        </Text>
+      {error ? (
+        <View style={styles.errorBanner}>
+          <Text style={styles.errorText}>{error}</Text>
+        </View>
+      ) : null}
 
-        {error && (
-          <View style={styles.errorBanner}>
-            <Text style={styles.errorText}>{error}</Text>
-          </View>
-        )}
+      <TextInput
+        label="Email"
+        value={email}
+        onChangeText={setEmail}
+        error={emailError}
+        keyboardType="email-address"
+        autoCapitalize="none"
+        autoComplete="email"
+        placeholder="you@example.com"
+        returnKeyType="done"
+        onSubmitEditing={handleReset}
+      />
 
-        <TextInput
-          label="Email"
-          value={email}
-          onChangeText={setEmail}
-          error={emailError}
-          keyboardType="email-address"
-          autoCapitalize="none"
-          autoComplete="email"
-          returnKeyType="done"
-          onSubmitEditing={handleReset}
-        />
+      <View style={styles.buttonRow}>
+        <Button title="Send reset link" onPress={handleReset} loading={isLoading} disabled={isLoading} fullWidth />
+      </View>
 
-        <Button
-          title="Send Reset Link"
-          onPress={handleReset}
-          loading={isLoading}
-          disabled={isLoading}
-          fullWidth
-        />
-
-        <TouchableOpacity
+      <View style={styles.footerRow}>
+        <Pressable
           onPress={() => navigation.navigate('Login')}
-          style={styles.backLink}
+          style={({ hovered }: { hovered?: boolean }) => [styles.footerLink, hovered && styles.linkHovered]}
         >
-          <Text style={styles.linkText}>Back to Login</Text>
-        </TouchableOpacity>
-      </ScrollView>
-    </KeyboardAvoidingView>
+          <Text style={styles.linkText}>Back to sign in</Text>
+        </Pressable>
+      </View>
+    </AuthShell>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.background },
-  centered: { justifyContent: 'center', alignItems: 'center', padding: spacing.lg },
-  scrollContent: { flexGrow: 1, justifyContent: 'center', padding: spacing.lg },
-  title: { fontSize: 28, fontWeight: '700', color: colors.text, marginBottom: spacing.xs },
-  subtitle: { fontSize: 16, color: colors.textSecondary, marginBottom: spacing.xl, lineHeight: 22 },
-  errorBanner: { backgroundColor: '#FFEBEE', borderRadius: 8, padding: spacing.md, marginBottom: spacing.md },
-  errorText: { color: colors.error, fontSize: 14 },
-  backLink: { alignItems: 'center', marginTop: spacing.lg },
-  linkText: { color: colors.primary, fontWeight: '600', fontSize: 14 },
-  successTitle: { fontSize: 24, fontWeight: '700', color: colors.text, marginBottom: spacing.sm },
-  successMsg: { fontSize: 16, color: colors.textSecondary, textAlign: 'center', marginBottom: spacing.xl, lineHeight: 22 },
+  errorBanner: {
+    backgroundColor: colors.errorSoft,
+    borderWidth: 1,
+    borderColor: colors.errorLight,
+    borderRadius: borderRadius.md,
+    padding: spacing.md,
+    marginBottom: spacing.md,
+  },
+  errorText: { ...typography.body2, color: colors.error },
+  successCallout: {
+    backgroundColor: colors.successSoft,
+    borderWidth: 1,
+    borderColor: colors.success,
+    borderRadius: borderRadius.md,
+    padding: spacing.md,
+    marginBottom: spacing.lg,
+  },
+  successText: { ...typography.body2, color: colors.success },
+  buttonRow: { marginTop: spacing.sm },
+  footerRow: { marginTop: spacing.xl, alignItems: 'center' },
+  footerLink: { padding: spacing.xs },
+  linkText: { ...typography.subtitle2, color: colors.primary },
+  linkHovered: { opacity: 0.75 },
 });

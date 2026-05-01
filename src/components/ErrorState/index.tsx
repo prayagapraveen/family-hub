@@ -1,5 +1,9 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
+import Button from '../common/Button';
+import { colors } from '../../theme/colors';
+import { spacing } from '../../theme/spacing';
+import { typography } from '../../theme/typography';
 
 interface Props { message: string; onRetry?: () => void }
 
@@ -7,14 +11,17 @@ export default function ErrorState({ message, onRetry }: Props) {
   return (
     <View style={styles.container}>
       <Text style={styles.message}>{message}</Text>
-      {onRetry && <TouchableOpacity onPress={onRetry} style={styles.button}><Text style={styles.buttonText}>Retry</Text></TouchableOpacity>}
+      {onRetry ? (
+        <View style={styles.actionWrap}>
+          <Button title="Retry" variant="outline" onPress={onRetry} />
+        </View>
+      ) : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 24 },
-  message: { fontSize: 16, color: '#757575', textAlign: 'center', marginBottom: 24 },
-  button: { paddingHorizontal: 24, paddingVertical: 12, borderRadius: 8, borderWidth: 1, borderColor: '#1976D2' },
-  buttonText: { color: '#1976D2', fontWeight: '600' },
+  container: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: spacing.xl },
+  message: { ...typography.body1, color: colors.textSecondary, textAlign: 'center', marginBottom: spacing.lg, maxWidth: 360 },
+  actionWrap: { marginTop: spacing.sm },
 });

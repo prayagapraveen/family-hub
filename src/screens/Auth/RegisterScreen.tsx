@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, KeyboardAvoidingView, ScrollView, Platform, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, Pressable } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { AuthStackParamList } from '../../navigation/types';
@@ -8,8 +8,10 @@ import { signUp, clearError } from '../../store/slices/authSlice';
 import { validateEmail, validatePassword } from '../../utils/validation';
 import TextInput from '../../components/common/TextInput';
 import Button from '../../components/common/Button';
+import { AuthShell } from '../../components/AuthShell';
 import { colors } from '../../theme/colors';
-import { spacing } from '../../theme/spacing';
+import { spacing, borderRadius } from '../../theme/spacing';
+import { typography } from '../../theme/typography';
 import { MAX_NAME_LENGTH } from '../../utils/constants';
 
 type RegisterNav = NativeStackNavigationProp<AuthStackParamList, 'Register'>;
@@ -39,95 +41,94 @@ export default function RegisterScreen() {
   };
 
   return (
-    <KeyboardAvoidingView
-      style={styles.container}
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-    >
-      <ScrollView
-        contentContainerStyle={styles.scrollContent}
-        keyboardShouldPersistTaps="handled"
-      >
-        <Text style={styles.title}>Create Account</Text>
-        <Text style={styles.subtitle}>Join Family Hub to manage your schedule</Text>
-
-        {error && (
-          <View style={styles.errorBanner}>
-            <Text style={styles.errorText}>{error}</Text>
-          </View>
-        )}
-
-        <TextInput
-          label="Display Name"
-          value={displayName}
-          onChangeText={setDisplayName}
-          error={errors.name}
-          autoCapitalize="words"
-          maxLength={MAX_NAME_LENGTH}
-          returnKeyType="next"
-        />
-
-        <TextInput
-          label="Email"
-          value={email}
-          onChangeText={setEmail}
-          error={errors.email}
-          keyboardType="email-address"
-          autoCapitalize="none"
-          autoComplete="email"
-          returnKeyType="next"
-        />
-
-        <TextInput
-          label="Password"
-          value={password}
-          onChangeText={setPassword}
-          error={errors.password}
-          secureTextEntry
-          returnKeyType="next"
-        />
-
-        <TextInput
-          label="Confirm Password"
-          value={confirmPassword}
-          onChangeText={setConfirmPassword}
-          error={errors.confirm}
-          secureTextEntry
-          returnKeyType="done"
-          onSubmitEditing={handleRegister}
-        />
-
-        <View style={styles.buttonContainer}>
-          <Button
-            title="Create Account"
-            onPress={handleRegister}
-            loading={isLoading}
-            disabled={isLoading}
-            fullWidth
-          />
+    <AuthShell brand="FAMILY HUB" title="Create your account" subtitle="Start coordinating your family's schedule.">
+      {error ? (
+        <View style={styles.errorBanner}>
+          <Text style={styles.errorText}>{error}</Text>
         </View>
+      ) : null}
 
-        <TouchableOpacity
+      <TextInput
+        label="Name"
+        value={displayName}
+        onChangeText={setDisplayName}
+        error={errors.name}
+        autoCapitalize="words"
+        maxLength={MAX_NAME_LENGTH}
+        placeholder="What should we call you?"
+        returnKeyType="next"
+      />
+
+      <TextInput
+        label="Email"
+        value={email}
+        onChangeText={setEmail}
+        error={errors.email}
+        keyboardType="email-address"
+        autoCapitalize="none"
+        autoComplete="email"
+        placeholder="you@example.com"
+        returnKeyType="next"
+      />
+
+      <TextInput
+        label="Password"
+        value={password}
+        onChangeText={setPassword}
+        error={errors.password}
+        secureTextEntry
+        helper="At least 8 characters"
+        placeholder="Create a password"
+        returnKeyType="next"
+      />
+
+      <TextInput
+        label="Confirm password"
+        value={confirmPassword}
+        onChangeText={setConfirmPassword}
+        error={errors.confirm}
+        secureTextEntry
+        placeholder="Repeat password"
+        returnKeyType="done"
+        onSubmitEditing={handleRegister}
+      />
+
+      <View style={styles.buttonRow}>
+        <Button title="Create account" onPress={handleRegister} loading={isLoading} disabled={isLoading} fullWidth />
+      </View>
+
+      <View style={styles.footerRow}>
+        <Text style={styles.secondaryText}>Already have an account?</Text>
+        <Pressable
           onPress={() => navigation.navigate('Login')}
-          style={styles.loginLink}
+          style={({ hovered }: { hovered?: boolean }) => [styles.footerLink, hovered && styles.linkHovered]}
         >
-          <Text style={styles.secondaryText}>
-            Already have an account? <Text style={styles.linkText}>Sign In</Text>
-          </Text>
-        </TouchableOpacity>
-      </ScrollView>
-    </KeyboardAvoidingView>
+          <Text style={styles.linkText}>Sign in</Text>
+        </Pressable>
+      </View>
+    </AuthShell>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.background },
-  scrollContent: { flexGrow: 1, justifyContent: 'center', padding: spacing.lg },
-  title: { fontSize: 28, fontWeight: '700', color: colors.text, marginBottom: spacing.xs },
-  subtitle: { fontSize: 16, color: colors.textSecondary, marginBottom: spacing.xl },
-  errorBanner: { backgroundColor: '#FFEBEE', borderRadius: 8, padding: spacing.md, marginBottom: spacing.md },
-  errorText: { color: colors.error, fontSize: 14 },
-  buttonContainer: { marginTop: spacing.md },
-  loginLink: { alignItems: 'center', marginTop: spacing.lg },
-  secondaryText: { fontSize: 14, color: colors.textSecondary },
-  linkText: { color: colors.primary, fontWeight: '600' },
+  errorBanner: {
+    backgroundColor: colors.errorSoft,
+    borderWidth: 1,
+    borderColor: colors.errorLight,
+    borderRadius: borderRadius.md,
+    padding: spacing.md,
+    marginBottom: spacing.md,
+  },
+  errorText: { ...typography.body2, color: colors.error },
+  buttonRow: { marginTop: spacing.sm },
+  footerRow: {
+    marginTop: spacing.xl,
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  footerLink: { marginLeft: spacing.xs, padding: spacing.xs },
+  linkText: { ...typography.subtitle2, color: colors.primary },
+  linkHovered: { opacity: 0.75 },
+  secondaryText: { ...typography.body2, color: colors.textSecondary },
 });
