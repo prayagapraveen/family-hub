@@ -1,4 +1,16 @@
-import firestore from '@react-native-firebase/firestore';
+import {
+  collection,
+  doc,
+  addDoc,
+  getDoc,
+  getDocs,
+  updateDoc,
+  query,
+  where,
+  onSnapshot,
+  serverTimestamp,
+} from 'firebase/firestore';
+import { db } from './app';
 
 interface EventData {
   id: string;
@@ -16,35 +28,37 @@ interface EventData {
   updatedAt: any;
 }
 
-const eventsCollection = firestore().collection('events');
+const eventsCollection = () => collection(db, 'events');
 
 export const eventService = {
-  createEvent: async (event: Omit<EventData, 'id' | 'createdAt' | 'updatedAt'>): Promise<string> => {
-    const docRef = await eventsCollection.add({
+  createEvent: async (
+    event: Omit<EventData, 'id' | 'createdAt' | 'updatedAt'>,
+  ): Promise<string> => {
+    const docRef = await addDoc(eventsCollection(), {
       ...event,
-      createdAt: firestore.FieldValue.serverTimestamp(),
-      updatedAt: firestore.FieldValue.serverTimestamp(),
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
     });
     return docRef.id;
   },
 
   getEvent: async (eventId: string): Promise<EventData | null> => {
-    const doc = await eventsCollection.doc(eventId).get();
-    if (!doc.exists) return null;
-    return { id: doc.id, ...doc.data() } as EventData;
+    const snap = await getDoc(doc(eventsCollection(), eventId));
+    if (!snap.exists()) return null;
+    return { id: snap.id, ...snap.data() } as EventData;
   },
 
   updateEvent: async (eventId: string, data: Partial<EventData>): Promise<void> => {
-    await eventsCollection.doc(eventId).update({
+    await updateDoc(doc(eventsCollection(), eventId), {
       ...data,
-      updatedAt: firestore.FieldValue.serverTimestamp(),
+      updatedAt: serverTimestamp(),
     });
   },
 
   deleteEvent: async (eventId: string): Promise<void> => {
-    await eventsCollection.doc(eventId).update({
+    await updateDoc(doc(eventsCollection(), eventId), {
       status: 'cancelled',
-      updatedAt: firestore.FieldValue.serverTimestamp(),
+      updatedAt: serverTimestamp(),
     });
   },
 
@@ -53,13 +67,15 @@ export const eventService = {
     startDate: string,
     endDate: string,
   ): Promise<EventData[]> => {
-    const snapshot = await eventsCollection
-      .where('userId', '==', userId)
-      .where('startTime', '>=', startDate)
-      .where('startTime', '<=', endDate)
-      .where('status', '!=', 'cancelled')
-      .get();
-    return snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() } as EventData));
+    const q = query(
+      eventsCollection(),
+      where('userId', '==', userId),
+      where('startTime', '>=', startDate),
+      where('startTime', '<=', endDate),
+      where('status', '!=', 'cancelled'),
+    );
+    const snapshot = await getDocs(q);
+    return snapshot.docs.map((d) => ({ id: d.id, ...d.data() } as EventData));
   },
 
   getFamilyEventsForDateRange: async (
@@ -69,13 +85,15 @@ export const eventService = {
     endDate: string,
   ): Promise<EventData[]> => {
     if (memberIds.length === 0) return [];
-    const snapshot = await eventsCollection
-      .where('familyMemberId', 'in', memberIds)
-      .where('startTime', '>=', startDate)
-      .where('startTime', '<=', endDate)
-      .get();
+    const q = query(
+      eventsCollection(),
+      where('familyMemberId', 'in', memberIds),
+      where('startTime', '>=', startDate),
+      where('startTime', '<=', endDate),
+    );
+    const snapshot = await getDocs(q);
     return snapshot.docs
-      .map((doc) => ({ id: doc.id, ...doc.data() } as EventData))
+      .map((d) => ({ id: d.id, ...d.data() } as EventData))
       .filter((e) => e.status !== 'cancelled');
   },
 
@@ -85,13 +103,15 @@ export const eventService = {
     windowEnd: string,
   ): Promise<EventData[]> => {
     if (memberIds.length === 0) return [];
-    const snapshot = await eventsCollection
-      .where('familyMemberId', 'in', memberIds)
-      .where('startTime', '<=', windowEnd)
-      .where('status', '!=', 'cancelled')
-      .get();
+    const q = query(
+      eventsCollection(),
+      where('familyMemberId', 'in', memberIds),
+      where('startTime', '<=', windowEnd),
+      where('status', '!=', 'cancelled'),
+    );
+    const snapshot = await getDocs(q);
     return snapshot.docs
-      .map((doc) => ({ id: doc.id, ...doc.data() } as EventData))
+      .map((d) => ({ id: d.id, ...d.data() } as EventData))
       .filter((e) => e.endTime >= windowStart);
   },
 
@@ -101,15 +121,17 @@ export const eventService = {
     endDate: string,
     callback: (events: EventData[]) => void,
   ) => {
-    return eventsCollection
-      .where('userId', '==', userId)
-      .where('startTime', '>=', startDate)
-      .where('startTime', '<=', endDate)
-      .onSnapshot((snapshot) => {
-        const events = snapshot.docs
-          .map((doc) => ({ id: doc.id, ...doc.data() } as EventData))
-          .filter((e) => e.status !== 'cancelled');
-        callback(events);
-      });
+    const q = query(
+      eventsCollection(),
+      where('userId', '==', userId),
+      where('startTime', '>=', startDate),
+      where('startTime', '<=', endDate),
+    );
+    return onSnapshot(q, (snapshot) => {
+      const events = snapshot.docs
+        .map((d) => ({ id: d.id, ...d.data() } as EventData))
+        .filter((e) => e.status !== 'cancelled');
+      callback(events);
+    });
   },
 };

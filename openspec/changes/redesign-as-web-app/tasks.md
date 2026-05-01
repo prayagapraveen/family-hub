@@ -8,14 +8,14 @@
 
 ## 2. Firebase JS SDK Migration
 
-- [ ] 2.1 Add `firebase` (v10+) to dependencies
-- [ ] 2.2 Create `src/services/firebase/app.ts` that calls `initializeApp()` once with env-driven config
-- [ ] 2.3 Add `EXPO_PUBLIC_FIREBASE_*` env vars and a `.env.example` documenting them
-- [ ] 2.4 Migrate `src/services/firebase/authService.ts` from `@react-native-firebase/auth` to `firebase/auth` (preserve exported signatures)
-- [ ] 2.5 Migrate `src/services/firebase/eventsService.ts` and any other Firestore services from `@react-native-firebase/firestore` to `firebase/firestore`
-- [ ] 2.6 Configure browser local persistence on Auth (`setPersistence(auth, browserLocalPersistence)`)
-- [ ] 2.7 Run unit tests; fix any service-layer test failures from the swap
-- [ ] 2.8 Remove all `@react-native-firebase/*` packages from `package.json`
+- [x] 2.1 Add `firebase` (v10+) to dependencies
+- [x] 2.2 Create `src/services/firebase/app.ts` that calls `initializeApp()` once with env-driven config
+- [x] 2.3 Add `EXPO_PUBLIC_FIREBASE_*` env vars and a `.env.example` documenting them
+- [x] 2.4 Migrate `src/services/firebase/authService.ts` from `@react-native-firebase/auth` to `firebase/auth` (preserve exported signatures)
+- [x] 2.5 Migrate `src/services/firebase/eventsService.ts` and any other Firestore services from `@react-native-firebase/firestore` to `firebase/firestore` (also migrated `userService`, `familyService`, `analyticsService`, `config`)
+- [x] 2.6 Configure browser local persistence on Auth (`setPersistence(auth, browserLocalPersistence)`)
+- [ ] 2.7 Run unit tests; fix any service-layer test failures from the swap — *awaiting user verification (run `npm install` then `npm test`)*
+- [x] 2.8 Remove all `@react-native-firebase/*` packages from `package.json` (also removed plugins from `app.json` and updated `jest.config.js` transform pattern)
 
 ## 3. Notifications Rewrite
 

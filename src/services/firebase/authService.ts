@@ -1,4 +1,13 @@
-import auth from '@react-native-firebase/auth';
+import {
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  signOut,
+  sendPasswordResetEmail,
+  updateProfile,
+  onAuthStateChanged,
+  User,
+} from 'firebase/auth';
+import { auth } from './app';
 import { userService } from './userService';
 
 interface AuthResult {
@@ -10,8 +19,8 @@ interface AuthResult {
 export const authService = {
   signUp: async (email: string, password: string, displayName: string): Promise<AuthResult> => {
     try {
-      const credential = await auth().createUserWithEmailAndPassword(email, password);
-      await credential.user.updateProfile({ displayName });
+      const credential = await createUserWithEmailAndPassword(auth, email, password);
+      await updateProfile(credential.user, { displayName });
       await userService.createUserProfile(credential.user.uid, { email, displayName });
       return {
         success: true,
@@ -24,7 +33,7 @@ export const authService = {
 
   signIn: async (email: string, password: string): Promise<AuthResult> => {
     try {
-      const credential = await auth().signInWithEmailAndPassword(email, password);
+      const credential = await signInWithEmailAndPassword(auth, email, password);
       const user = credential.user;
       return {
         success: true,
@@ -36,12 +45,12 @@ export const authService = {
   },
 
   signOut: async (): Promise<void> => {
-    await auth().signOut();
+    await signOut(auth);
   },
 
   resetPassword: async (email: string): Promise<AuthResult> => {
     try {
-      await auth().sendPasswordResetEmail(email);
+      await sendPasswordResetEmail(auth, email);
       return { success: true };
     } catch (error: any) {
       return { success: false, error: error.message || 'Password reset failed' };
@@ -49,12 +58,12 @@ export const authService = {
   },
 
   getCurrentUser: () => {
-    const user = auth().currentUser;
+    const user = auth.currentUser;
     if (!user) return null;
     return { uid: user.uid, email: user.email || '', displayName: user.displayName };
   },
 
-  onAuthStateChanged: (callback: (user: any) => void) => {
-    return auth().onAuthStateChanged(callback);
+  onAuthStateChanged: (callback: (user: User | null) => void) => {
+    return onAuthStateChanged(auth, callback);
   },
 };

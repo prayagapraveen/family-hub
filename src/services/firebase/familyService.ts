@@ -1,4 +1,14 @@
-import firestore from '@react-native-firebase/firestore';
+import {
+  collection,
+  doc,
+  addDoc,
+  getDocs,
+  updateDoc,
+  deleteDoc,
+  onSnapshot,
+  serverTimestamp,
+} from 'firebase/firestore';
+import { db } from './app';
 
 interface FamilyMemberData {
   id: string;
@@ -11,25 +21,25 @@ interface FamilyMemberData {
   updatedAt: any;
 }
 
-const getFamilyCollection = (userId: string) =>
-  firestore().collection('users').doc(userId).collection('familyMembers');
+const familyCollection = (userId: string) =>
+  collection(db, 'users', userId, 'familyMembers');
 
 export const familyService = {
   addFamilyMember: async (
     userId: string,
     member: Omit<FamilyMemberData, 'id' | 'createdAt' | 'updatedAt'>,
   ): Promise<string> => {
-    const docRef = await getFamilyCollection(userId).add({
+    const docRef = await addDoc(familyCollection(userId), {
       ...member,
-      createdAt: firestore.FieldValue.serverTimestamp(),
-      updatedAt: firestore.FieldValue.serverTimestamp(),
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
     });
     return docRef.id;
   },
 
   getFamilyMembers: async (userId: string): Promise<FamilyMemberData[]> => {
-    const snapshot = await getFamilyCollection(userId).get();
-    return snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() } as FamilyMemberData));
+    const snapshot = await getDocs(familyCollection(userId));
+    return snapshot.docs.map((d) => ({ id: d.id, ...d.data() } as FamilyMemberData));
   },
 
   updateFamilyMember: async (
@@ -37,22 +47,24 @@ export const familyService = {
     memberId: string,
     data: Partial<FamilyMemberData>,
   ): Promise<void> => {
-    await getFamilyCollection(userId).doc(memberId).update({
+    await updateDoc(doc(familyCollection(userId), memberId), {
       ...data,
-      updatedAt: firestore.FieldValue.serverTimestamp(),
+      updatedAt: serverTimestamp(),
     });
   },
 
   deleteFamilyMember: async (userId: string, memberId: string): Promise<void> => {
-    await getFamilyCollection(userId).doc(memberId).delete();
+    await deleteDoc(doc(familyCollection(userId), memberId));
   },
 
   onFamilyMembersChanged: (
     userId: string,
     callback: (members: FamilyMemberData[]) => void,
   ) => {
-    return getFamilyCollection(userId).onSnapshot((snapshot) => {
-      const members = snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() } as FamilyMemberData));
+    return onSnapshot(familyCollection(userId), (snapshot) => {
+      const members = snapshot.docs.map(
+        (d) => ({ id: d.id, ...d.data() } as FamilyMemberData),
+      );
       callback(members);
     });
   },

@@ -1,4 +1,12 @@
-import firestore from '@react-native-firebase/firestore';
+import {
+  collection,
+  doc,
+  getDoc,
+  setDoc,
+  updateDoc,
+  serverTimestamp,
+} from 'firebase/firestore';
+import { db } from './app';
 
 interface UserProfile {
   email: string;
@@ -8,27 +16,30 @@ interface UserProfile {
   updatedAt: any;
 }
 
-const usersCollection = firestore().collection('users');
+const usersCollection = () => collection(db, 'users');
 
 export const userService = {
-  createUserProfile: async (uid: string, data: { email: string; displayName: string }): Promise<void> => {
-    await usersCollection.doc(uid).set({
+  createUserProfile: async (
+    uid: string,
+    data: { email: string; displayName: string },
+  ): Promise<void> => {
+    await setDoc(doc(usersCollection(), uid), {
       ...data,
-      createdAt: firestore.FieldValue.serverTimestamp(),
-      updatedAt: firestore.FieldValue.serverTimestamp(),
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
     });
   },
 
   getUserProfile: async (uid: string): Promise<UserProfile | null> => {
-    const doc = await usersCollection.doc(uid).get();
-    if (!doc.exists) return null;
-    return doc.data() as UserProfile;
+    const snap = await getDoc(doc(usersCollection(), uid));
+    if (!snap.exists()) return null;
+    return snap.data() as UserProfile;
   },
 
   updateUserProfile: async (uid: string, data: Partial<UserProfile>): Promise<void> => {
-    await usersCollection.doc(uid).update({
+    await updateDoc(doc(usersCollection(), uid), {
       ...data,
-      updatedAt: firestore.FieldValue.serverTimestamp(),
+      updatedAt: serverTimestamp(),
     });
   },
 };
