@@ -8,8 +8,11 @@ import { fetchFamilyMembers, removeFamilyMember } from '../../store/slices/famil
 import MemberAvatar from '../../components/MemberAvatar';
 import EmptyState from '../../components/EmptyState';
 import LoadingIndicator from '../../components/LoadingIndicator';
+import { ResponsiveContainer } from '../../components/ResponsiveContainer';
 import { colors } from '../../theme/colors';
-import { spacing } from '../../theme/spacing';
+import { spacing, borderRadius } from '../../theme/spacing';
+import { typography } from '../../theme/typography';
+import { shadows } from '../../theme/shadows';
 
 type FamilyNav = NativeStackNavigationProp<FamilyStackParamList, 'FamilyList'>;
 
@@ -50,39 +53,41 @@ export default function FamilyListScreen() {
 
   return (
     <View style={styles.container}>
-      <FlatList
-        data={members}
-        keyExtractor={(item) => item.id}
-        contentContainerStyle={members.length === 0 ? styles.emptyContainer : styles.list}
-        refreshControl={<RefreshControl refreshing={isLoading} onRefresh={handleRefresh} colors={[colors.primary]} />}
-        ListEmptyComponent={
-          <EmptyState
-            title="No Members"
-            message="No family members yet"
-            actionLabel="Add Member"
-            onAction={() => navigation.navigate('AddFamilyMember')}
-          />
-        }
-        renderItem={({ item }) => (
-          <View style={styles.card}>
-            <MemberAvatar name={item.name} color={item.avatarColor} size="large" />
-            <View style={styles.info}>
-              <Text style={styles.name}>{item.name}</Text>
-              <Text style={styles.relation}>{item.relationship}</Text>
-              {item.email && <Text style={styles.contact}>{item.email}</Text>}
-              {item.phone && <Text style={styles.contact}>{item.phone}</Text>}
+      <ResponsiveContainer>
+        <FlatList
+          data={members}
+          keyExtractor={(item) => item.id}
+          contentContainerStyle={members.length === 0 ? styles.emptyContainer : styles.list}
+          refreshControl={<RefreshControl refreshing={isLoading} onRefresh={handleRefresh} colors={[colors.primary]} />}
+          ListEmptyComponent={
+            <EmptyState
+              title="No family members yet"
+              message="Add your spouse, kids, or parents to start coordinating schedules together."
+              actionLabel="Add member"
+              onAction={() => navigation.navigate('AddFamilyMember')}
+            />
+          }
+          renderItem={({ item }) => (
+            <View style={styles.card}>
+              <MemberAvatar name={item.name} color={item.avatarColor} size="large" />
+              <View style={styles.info}>
+                <Text style={styles.name}>{item.name}</Text>
+                <Text style={styles.relation}>{item.relationship}</Text>
+                {item.email ? <Text style={styles.contact}>{item.email}</Text> : null}
+                {item.phone ? <Text style={styles.contact}>{item.phone}</Text> : null}
+              </View>
+              <TouchableOpacity
+                onPress={() => handleDelete(item.id, item.name)}
+                style={styles.deleteBtn}
+                accessibilityLabel={`Remove ${item.name}`}
+                accessibilityRole="button"
+              >
+                <Text style={styles.deleteIcon}>×</Text>
+              </TouchableOpacity>
             </View>
-            <TouchableOpacity
-              onPress={() => handleDelete(item.id, item.name)}
-              style={styles.deleteBtn}
-              accessibilityLabel={`Remove ${item.name}`}
-              accessibilityRole="button"
-            >
-              <Text style={styles.deleteIcon}>X</Text>
-            </TouchableOpacity>
-          </View>
-        )}
-      />
+          )}
+        />
+      </ResponsiveContainer>
 
       <TouchableOpacity
         style={styles.fab}
@@ -98,15 +103,35 @@ export default function FamilyListScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background },
-  list: { padding: spacing.md },
-  emptyContainer: { flex: 1 },
-  card: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surface, borderRadius: 12, padding: spacing.md, marginBottom: spacing.sm, elevation: 1, shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.08, shadowRadius: 2 },
+  list: { padding: spacing.lg, gap: spacing.sm },
+  emptyContainer: { flexGrow: 1, justifyContent: 'center' },
+  card: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: colors.surface,
+    borderRadius: borderRadius.lg,
+    borderWidth: 1,
+    borderColor: colors.border,
+    padding: spacing.md,
+    ...shadows.xs,
+  },
   info: { flex: 1, marginLeft: spacing.md },
-  name: { fontSize: 16, fontWeight: '600', color: colors.text },
-  relation: { fontSize: 13, color: colors.textSecondary, textTransform: 'capitalize', marginTop: 2 },
-  contact: { fontSize: 12, color: colors.textSecondary, marginTop: 2 },
-  deleteBtn: { width: 36, height: 36, borderRadius: 18, justifyContent: 'center', alignItems: 'center' },
-  deleteIcon: { fontSize: 16, fontWeight: '700', color: colors.error },
-  fab: { position: 'absolute', bottom: spacing.lg, right: spacing.lg, width: 56, height: 56, borderRadius: 28, backgroundColor: colors.primary, justifyContent: 'center', alignItems: 'center', elevation: 6, shadowColor: '#000', shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.25, shadowRadius: 4 },
-  fabText: { fontSize: 28, color: colors.textOnPrimary, lineHeight: 30 },
+  name: { ...typography.subtitle1, color: colors.text },
+  relation: { ...typography.caption, color: colors.textSecondary, textTransform: 'capitalize', marginTop: 2 },
+  contact: { ...typography.caption, color: colors.textMuted, marginTop: 2 },
+  deleteBtn: { width: 36, height: 36, borderRadius: borderRadius.full, justifyContent: 'center', alignItems: 'center' },
+  deleteIcon: { fontSize: 22, fontWeight: '500', color: colors.textMuted },
+  fab: {
+    position: 'absolute',
+    bottom: spacing.xl,
+    right: spacing.xl,
+    width: 56,
+    height: 56,
+    borderRadius: borderRadius.full,
+    backgroundColor: colors.primary,
+    justifyContent: 'center',
+    alignItems: 'center',
+    ...shadows.md,
+  },
+  fabText: { fontSize: 28, color: colors.textOnPrimary, lineHeight: 30, fontWeight: '300' },
 });

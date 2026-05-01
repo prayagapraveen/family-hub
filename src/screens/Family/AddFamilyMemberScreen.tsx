@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, KeyboardAvoidingView, Platform, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, KeyboardAvoidingView, Platform, Pressable } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
 import { addFamilyMember } from '../../store/slices/familySlice';
@@ -8,8 +8,10 @@ import { MEMBER_COLORS, MAX_NAME_LENGTH } from '../../utils/constants';
 import { Relationship } from '../../types/family';
 import TextInput from '../../components/common/TextInput';
 import Button from '../../components/common/Button';
+import { ResponsiveContainer } from '../../components/ResponsiveContainer';
 import { colors } from '../../theme/colors';
-import { spacing } from '../../theme/spacing';
+import { spacing, borderRadius } from '../../theme/spacing';
+import { typography } from '../../theme/typography';
 
 const RELATIONSHIPS: { label: string; value: Relationship }[] = [
   { label: 'Spouse', value: Relationship.SPOUSE },
@@ -62,79 +64,97 @@ export default function AddFamilyMemberScreen() {
   return (
     <KeyboardAvoidingView
       style={styles.container}
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
-      <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
-        <TextInput
-          label="Name"
-          value={name}
-          onChangeText={setName}
-          error={errors.name}
-          maxLength={MAX_NAME_LENGTH}
-          autoCapitalize="words"
-          returnKeyType="next"
-        />
-
-        {/* Relationship picker */}
-        <Text style={styles.fieldLabel}>Relationship</Text>
-        <View style={styles.relationshipRow}>
-          {RELATIONSHIPS.map((rel) => (
-            <TouchableOpacity
-              key={rel.value}
-              style={[styles.relButton, relationship === rel.value && styles.relButtonActive]}
-              onPress={() => setRelationship(rel.value)}
-              accessibilityLabel={rel.label}
-              accessibilityRole="button"
-            >
-              <Text style={[styles.relText, relationship === rel.value && styles.relTextActive]}>
-                {rel.label}
-              </Text>
-            </TouchableOpacity>
-          ))}
-        </View>
-
-        <TextInput
-          label="Email (optional)"
-          value={email}
-          onChangeText={setEmail}
-          error={errors.email}
-          keyboardType="email-address"
-          autoCapitalize="none"
-          returnKeyType="next"
-        />
-
-        <TextInput
-          label="Phone (optional)"
-          value={phone}
-          onChangeText={setPhone}
-          keyboardType="phone-pad"
-          returnKeyType="done"
-        />
-
-        {/* Color picker */}
-        <Text style={styles.fieldLabel}>Avatar Color</Text>
-        <View style={styles.colorGrid}>
-          {MEMBER_COLORS.map((color) => (
-            <TouchableOpacity
-              key={color}
-              style={[styles.colorCircle, { backgroundColor: color }, avatarColor === color && styles.colorSelected]}
-              onPress={() => setAvatarColor(color)}
-              accessibilityLabel={`Color ${color}`}
-              accessibilityRole="button"
-            />
-          ))}
-        </View>
-
-        <View style={styles.saveSection}>
-          <Button
-            title="Add Member"
-            onPress={handleSave}
-            loading={isLoading}
-            disabled={isLoading}
-            fullWidth
+      <ResponsiveContainer>
+        <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
+          <TextInput
+            label="Name"
+            value={name}
+            onChangeText={setName}
+            error={errors.name}
+            maxLength={MAX_NAME_LENGTH}
+            autoCapitalize="words"
+            placeholder="Their name"
+            returnKeyType="next"
           />
-        </View>
-      </ScrollView>
+
+          <Text style={styles.fieldLabel}>Relationship</Text>
+          <View style={styles.relationshipRow}>
+            {RELATIONSHIPS.map((rel) => {
+              const active = relationship === rel.value;
+              return (
+                <Pressable
+                  key={rel.value}
+                  onPress={() => setRelationship(rel.value)}
+                  accessibilityLabel={rel.label}
+                  accessibilityRole="button"
+                  accessibilityState={active ? { selected: true } : {}}
+                  style={({ hovered }: { hovered?: boolean }) => [
+                    styles.relButton,
+                    active && styles.relButtonActive,
+                    hovered && !active && styles.relButtonHover,
+                  ]}
+                >
+                  <Text style={[styles.relText, active && styles.relTextActive]}>{rel.label}</Text>
+                </Pressable>
+              );
+            })}
+          </View>
+
+          <TextInput
+            label="Email (optional)"
+            value={email}
+            onChangeText={setEmail}
+            error={errors.email}
+            keyboardType="email-address"
+            autoCapitalize="none"
+            placeholder="them@example.com"
+            returnKeyType="next"
+          />
+
+          <TextInput
+            label="Phone (optional)"
+            value={phone}
+            onChangeText={setPhone}
+            keyboardType="phone-pad"
+            placeholder="(555) 555-5555"
+            returnKeyType="done"
+          />
+
+          <Text style={styles.fieldLabel}>Avatar color</Text>
+          <View style={styles.colorGrid}>
+            {MEMBER_COLORS.map((color) => {
+              const active = avatarColor === color;
+              return (
+                <Pressable
+                  key={color}
+                  onPress={() => setAvatarColor(color)}
+                  accessibilityLabel={`Color ${color}`}
+                  accessibilityRole="button"
+                  accessibilityState={active ? { selected: true } : {}}
+                  style={({ hovered }: { hovered?: boolean }) => [
+                    styles.colorCircle,
+                    { backgroundColor: color },
+                    active && styles.colorSelected,
+                    hovered && styles.colorHover,
+                  ]}
+                />
+              );
+            })}
+          </View>
+
+          <View style={styles.saveSection}>
+            <Button
+              title="Add member"
+              onPress={handleSave}
+              loading={isLoading}
+              disabled={isLoading}
+              fullWidth
+            />
+          </View>
+        </ScrollView>
+      </ResponsiveContainer>
     </KeyboardAvoidingView>
   );
 }
@@ -142,14 +162,26 @@ export default function AddFamilyMemberScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background },
   scrollContent: { padding: spacing.lg, paddingBottom: spacing.xxl },
-  fieldLabel: { fontSize: 12, fontWeight: '500', color: colors.textSecondary, marginBottom: spacing.sm },
-  relationshipRow: { flexDirection: 'row', marginBottom: spacing.lg },
-  relButton: { flex: 1, paddingVertical: spacing.sm, borderRadius: 8, borderWidth: 1, borderColor: colors.border, alignItems: 'center', marginRight: spacing.xs },
-  relButtonActive: { backgroundColor: colors.primary, borderColor: colors.primary },
-  relText: { fontSize: 14, fontWeight: '500', color: colors.text },
-  relTextActive: { color: colors.textOnPrimary },
-  colorGrid: { flexDirection: 'row', flexWrap: 'wrap', marginBottom: spacing.lg },
-  colorCircle: { width: 40, height: 40, borderRadius: 20, margin: spacing.xs },
+  fieldLabel: { ...typography.label, color: colors.textSecondary, marginBottom: spacing.sm, marginTop: spacing.xs },
+  relationshipRow: { flexDirection: 'row', marginBottom: spacing.lg, gap: spacing.xs },
+  relButton: {
+    flex: 1,
+    paddingVertical: spacing.sm,
+    borderRadius: borderRadius.md,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+    alignItems: 'center',
+    minHeight: 40,
+    justifyContent: 'center',
+  },
+  relButtonHover: { backgroundColor: colors.surfaceHover, borderColor: colors.borderStrong },
+  relButtonActive: { backgroundColor: colors.primarySoft, borderColor: colors.primary },
+  relText: { ...typography.subtitle2, color: colors.textSecondary },
+  relTextActive: { color: colors.primary },
+  colorGrid: { flexDirection: 'row', flexWrap: 'wrap', marginBottom: spacing.lg, gap: spacing.sm },
+  colorCircle: { width: 40, height: 40, borderRadius: borderRadius.full },
+  colorHover: { transform: [{ scale: 1.08 }] },
   colorSelected: { borderWidth: 3, borderColor: colors.text },
   saveSection: { marginTop: spacing.md },
 });

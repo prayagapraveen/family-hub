@@ -13,6 +13,7 @@ import Button from '../../components/common/Button';
 import DateTimePicker from '../../components/DateTimePicker';
 import MemberAvatar from '../../components/MemberAvatar';
 import LabelChip from '../../components/LabelChip';
+import { ResponsiveContainer } from '../../components/ResponsiveContainer';
 import { colors } from '../../theme/colors';
 import { spacing } from '../../theme/spacing';
 
@@ -97,8 +98,9 @@ export default function CreateEditEventScreen() {
   return (
     <KeyboardAvoidingView
       style={styles.container}
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
+      <ResponsiveContainer>
       <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
         {/* Title */}
         <TextInput
@@ -207,6 +209,7 @@ export default function CreateEditEventScreen() {
           />
         </View>
       </ScrollView>
+      </ResponsiveContainer>
     </KeyboardAvoidingView>
   );
 }

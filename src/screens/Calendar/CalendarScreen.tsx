@@ -14,8 +14,11 @@ import { format, parseISO } from 'date-fns';
 import MonthView from './MonthView';
 import WeekView from './WeekView';
 import DayView from './DayView';
+import { ResponsiveContainer } from '../../components/ResponsiveContainer';
 import { colors } from '../../theme/colors';
-import { spacing } from '../../theme/spacing';
+import { spacing, borderRadius } from '../../theme/spacing';
+import { typography } from '../../theme/typography';
+import { shadows } from '../../theme/shadows';
 
 type CalendarNav = NativeStackNavigationProp<CalendarStackParamList, 'CalendarMain'>;
 type ViewType = 'day' | 'week' | 'month';
@@ -36,6 +39,7 @@ export default function CalendarScreen() {
 
   return (
     <View style={styles.container}>
+      <ResponsiveContainer maxWidth={1100}>
       {/* Navigation header */}
       <View style={styles.navHeader}>
         <TouchableOpacity onPress={() => dispatch(navigateBackward())} style={styles.navBtn} accessibilityLabel="Previous">
@@ -74,6 +78,7 @@ export default function CalendarScreen() {
         {viewType === 'week' && <WeekView />}
         {viewType === 'day' && <DayView />}
       </View>
+      </ResponsiveContainer>
 
       {/* FAB */}
       <TouchableOpacity
@@ -90,19 +95,30 @@ export default function CalendarScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background },
-  navHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: spacing.md, paddingVertical: spacing.sm },
-  navBtn: { width: 44, height: 44, justifyContent: 'center', alignItems: 'center' },
-  navArrow: { fontSize: 22, fontWeight: '600', color: colors.primary },
+  navHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: spacing.lg, paddingVertical: spacing.md },
+  navBtn: { width: 40, height: 40, justifyContent: 'center', alignItems: 'center', borderRadius: borderRadius.md, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
+  navArrow: { fontSize: 18, fontWeight: '600', color: colors.text },
   titleBtn: { flex: 1, alignItems: 'center' },
-  headerTitle: { fontSize: 18, fontWeight: '600', color: colors.text },
-  tabBar: { flexDirection: 'row', paddingHorizontal: spacing.md, paddingBottom: spacing.sm, alignItems: 'center' },
-  tab: { paddingHorizontal: spacing.md, paddingVertical: spacing.xs, borderRadius: 16, marginRight: spacing.xs },
+  headerTitle: { ...typography.h3, color: colors.text },
+  tabBar: { flexDirection: 'row', paddingHorizontal: spacing.lg, paddingBottom: spacing.md, alignItems: 'center', gap: spacing.xs },
+  tab: { paddingHorizontal: spacing.md, paddingVertical: 6, borderRadius: borderRadius.full, backgroundColor: colors.surfaceVariant },
   activeTab: { backgroundColor: colors.primary },
-  tabText: { fontSize: 14, fontWeight: '500', color: colors.textSecondary },
+  tabText: { ...typography.subtitle2, color: colors.textSecondary },
   activeTabText: { color: colors.textOnPrimary },
-  todayBtn: { marginLeft: 'auto', paddingHorizontal: spacing.md, paddingVertical: spacing.xs },
-  todayText: { fontSize: 14, fontWeight: '600', color: colors.primary },
+  todayBtn: { marginLeft: 'auto', paddingHorizontal: spacing.md, paddingVertical: 6, borderRadius: borderRadius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
+  todayText: { ...typography.subtitle2, color: colors.primary },
   content: { flex: 1 },
-  fab: { position: 'absolute', bottom: spacing.lg, right: spacing.lg, width: 56, height: 56, borderRadius: 28, backgroundColor: colors.primary, justifyContent: 'center', alignItems: 'center', elevation: 6, shadowColor: '#000', shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.25, shadowRadius: 4 },
-  fabText: { fontSize: 28, color: colors.textOnPrimary, lineHeight: 30 },
+  fab: {
+    position: 'absolute',
+    bottom: spacing.xl,
+    right: spacing.xl,
+    width: 56,
+    height: 56,
+    borderRadius: borderRadius.full,
+    backgroundColor: colors.primary,
+    justifyContent: 'center',
+    alignItems: 'center',
+    ...shadows.md,
+  },
+  fabText: { fontSize: 28, color: colors.textOnPrimary, lineHeight: 30, fontWeight: '300' },
 });

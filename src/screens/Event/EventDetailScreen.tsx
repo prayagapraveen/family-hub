@@ -10,6 +10,7 @@ import { selectMemberNameMap } from '../../store/slices/familySlice';
 import MemberAvatar from '../../components/MemberAvatar';
 import Button from '../../components/common/Button';
 import LoadingIndicator from '../../components/LoadingIndicator';
+import { ResponsiveContainer } from '../../components/ResponsiveContainer';
 import { colors } from '../../theme/colors';
 import { spacing } from '../../theme/spacing';
 import { format } from 'date-fns';
@@ -70,7 +71,8 @@ export default function EventDetailScreen() {
   const isCancelled = event.status === 'cancelled';
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+    <ResponsiveContainer style={styles.container}>
+    <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
       {isCancelled && (
         <View style={styles.cancelledBanner}>
           <Text style={styles.cancelledText}>CANCELLED</Text>
@@ -165,11 +167,13 @@ export default function EventDetailScreen() {
         </View>
       )}
     </ScrollView>
+    </ResponsiveContainer>
   );
 }
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background },
+  scroll: { flex: 1 },
   content: { padding: spacing.lg, paddingBottom: spacing.xxl },
   cancelledBanner: { backgroundColor: '#FFEBEE', borderRadius: 8, padding: spacing.sm, alignItems: 'center', marginBottom: spacing.md },
   cancelledText: { fontSize: 14, fontWeight: '700', color: colors.error, letterSpacing: 1 },
