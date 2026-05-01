@@ -3,9 +3,7 @@
   "version": "1.0.0",
   "main": "expo/AppEntry.js",
   "scripts": {
-    "start": "expo start",
-    "android": "expo run:android",
-    "ios": "expo run:ios",
+    "start": "expo start --web",
     "web": "expo start --web",
     "build:web": "expo export -p web",
     "test": "jest",

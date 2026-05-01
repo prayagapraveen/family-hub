@@ -57,9 +57,9 @@
 
 ## 7. Cleanup & Documentation
 
-- [ ] 7.1 Remove `npm run android` and `npm run ios` scripts (or mark deprecated with a console warning)
-- [ ] 7.2 Remove unused native assets (`adaptive-icon.png`, `splash.png`) once web equivalents are in place
-- [ ] 7.3 Update `CLAUDE.md`: tech stack section, build commands, mobile-specific standards → web-specific standards
-- [ ] 7.4 Update `docs/FamilyHubProjectPrompt.txt` to reflect web-first delivery
-- [ ] 7.5 Update README (if present) with web setup, env vars, and deploy instructions
-- [ ] 7.6 Final lint, type-check, and full test suite green
+- [x] 7.1 Remove `npm run android` and `npm run ios` scripts (also rerouted `npm start` to `expo start --web`)
+- [x] 7.2 Remove unused native assets (`adaptive-icon.png`, `splash.png`) once web equivalents are in place — *stripped `ios`/`android`/`splash` blocks from app.json so the assets are no longer referenced; PNG files left in `assets/` until web equivalents (5.3) ship, then can be deleted*
+- [x] 7.3 Update `CLAUDE.md`: tech stack section, build commands, mobile-specific standards → web-specific standards
+- [x] 7.4 Update `docs/FamilyHubProjectPrompt.txt` to reflect web-first delivery
+- [~] 7.5 Update README (if present) with web setup, env vars, and deploy instructions — *no README in repo; skipped*
+- [ ] 7.6 Final lint, type-check, and full test suite green — *awaiting user verification (`npm install` then `npm run lint && npm run type-check && npm test`)*

@@ -4,11 +4,18 @@ Om Sriganeshya Namha:
 
 /c/PraveenPrayaga/Praveen/MyLearning/Dev/MyWorkSpace/family-hub
 
-Family Hub is an Android  all-in-one mobile app for families. 
+Family Hub is a web-based all-in-one app for families, accessible from any modern browser
+on laptop or mobile. (No app-store distribution; users open it via a URL.)
 
 APPLICATION OVERVIEW:
 In this Family Hub  want to start with section managing Appointments for entire family
-under Day Planner. Later will add other sections
+under Day Planner. Later will add other sections.
+
+DELIVERY:
+Web-only — built with React Native + Expo for Web (react-native-web) so the same component
+code renders in the browser. Mobile users access the same site from their phone browser
+and can optionally install it as a PWA via "Add to Home Screen". See
+openspec/changes/redesign-as-web-app/ for the full design and migration plan.
 
 
 CORE FEATURES:

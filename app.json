@@ -7,30 +7,13 @@
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
-    "splash": {
-      "image": "./assets/splash.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#ffffff"
-    },
-    "ios": {
-      "supportsTablet": true,
-      "bundleIdentifier": "com.familyhub.app"
-    },
-    "android": {
-      "adaptiveIcon": {
-        "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#ffffff"
-      },
-      "package": "com.familyhub.app",
-      "googleServicesFile": "./google-services.json"
-    },
     "web": {
       "favicon": "./assets/favicon.png",
       "bundler": "metro",
       "output": "single",
       "name": "Family Hub",
       "shortName": "FamilyHub",
-      "themeColor": "#ffffff",
+      "themeColor": "#1976D2",
       "backgroundColor": "#ffffff"
     },
     "plugins": [],
