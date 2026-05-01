@@ -16,11 +16,18 @@ const firebaseConfig = {
   appId: process.env.EXPO_PUBLIC_FIREBASE_APP_ID,
 };
 
+if (!firebaseConfig.apiKey) {
+  console.warn(
+    '[firebase] EXPO_PUBLIC_FIREBASE_* env vars are missing. Auth/Firestore calls will fail. ' +
+      'Copy .env.example to .env and fill in your Firebase web config, then restart the dev server.',
+  );
+}
+
 export const app: FirebaseApp = getApps().length ? getApp() : initializeApp(firebaseConfig);
 export const auth: Auth = getAuth(app);
 export const db: Firestore = getFirestore(app);
 
-if (typeof window !== 'undefined') {
+if (typeof window !== 'undefined' && firebaseConfig.apiKey) {
   setPersistence(auth, browserLocalPersistence).catch((err) => {
     console.warn('[firebase] Failed to set browser local persistence', err);
   });
