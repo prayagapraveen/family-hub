@@ -6,7 +6,7 @@ module.exports = {
     ecmaVersion: 'latest',
     sourceType: 'module',
   },
-  plugins: ['@typescript-eslint', 'react', 'react-native'],
+  plugins: ['@typescript-eslint', 'react'],
   extends: [
     'eslint:recommended',
     'plugin:@typescript-eslint/recommended',
@@ -17,15 +17,15 @@ module.exports = {
     react: { version: 'detect' },
   },
   env: {
-    'react-native/react-native': true,
+    browser: true,
     jest: true,
+    serviceworker: true,
   },
   rules: {
     'react/prop-types': 'off',
-    'react-native/no-unused-styles': 'warn',
-    'react-native/no-inline-styles': 'warn',
     '@typescript-eslint/no-unused-vars': ['warn', { argsIgnorePattern: '^_' }],
     '@typescript-eslint/explicit-function-return-type': 'off',
+    '@typescript-eslint/no-explicit-any': 'off',
   },
-  ignorePatterns: ['node_modules/', 'babel.config.js', 'jest.config.js'],
+  ignorePatterns: ['node_modules/', 'babel.config.js', 'jest.config.js', 'public/firebase-messaging-sw.js'],
 };
