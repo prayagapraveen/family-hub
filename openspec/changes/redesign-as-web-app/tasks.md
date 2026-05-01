@@ -41,10 +41,10 @@
 
 ## 5. PWA & Web Assets
 
-- [ ] 5.1 Add `web/index.html` template with viewport meta and theme-color tags
-- [ ] 5.2 Add `web/manifest.json` (name, short_name, icons, start_url, display: standalone)
-- [ ] 5.3 Add web-sized favicon and PWA icons (192px, 512px) to `assets/`
-- [ ] 5.4 Verify "Add to Home Screen" works on iOS Safari and Chrome Android
+- [x] 5.1 Add `web/index.html` template with viewport meta and theme-color tags
+- [x] 5.2 Add `web/manifest.json` (name, short_name, icons, start_url, display: standalone) — *placed at `public/manifest.json` so Expo serves it at `/manifest.json`; linked from index.html*
+- [ ] 5.3 Add web-sized favicon and PWA icons (192px, 512px) to `assets/` — *awaiting design assets from user (place as `public/icon-192.png`, `public/icon-512.png`, `public/favicon.png`)*
+- [ ] 5.4 Verify "Add to Home Screen" works on iOS Safari and Chrome Android — *awaiting user verification (needs deployed site with HTTPS)*
 
 ## 6. Hosting & Deployment
 
