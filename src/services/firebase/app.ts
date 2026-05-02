@@ -5,7 +5,7 @@ import {
   browserLocalPersistence,
   Auth,
 } from 'firebase/auth';
-import { getFirestore, Firestore } from 'firebase/firestore';
+import { initializeFirestore, getFirestore, Firestore } from 'firebase/firestore';
 
 const realApiKey = process.env.EXPO_PUBLIC_FIREBASE_API_KEY;
 
@@ -32,7 +32,18 @@ if (!realApiKey) {
 
 export const app: FirebaseApp = getApps().length ? getApp() : initializeApp(firebaseConfig);
 export const auth: Auth = getAuth(app);
-export const db: Firestore = getFirestore(app);
+
+// initializeFirestore must run before any getFirestore() call. ignoreUndefinedProperties
+// makes the JS SDK behave like the native SDK we replaced — undefined fields are dropped
+// instead of throwing, so optional form fields (email, phone, etc.) work without callers
+// having to strip undefined before each write.
+let _db: Firestore;
+try {
+  _db = initializeFirestore(app, { ignoreUndefinedProperties: true });
+} catch {
+  _db = getFirestore(app);
+}
+export const db: Firestore = _db;
 
 if (typeof window !== 'undefined' && realApiKey) {
   setPersistence(auth, browserLocalPersistence).catch((err) => {
