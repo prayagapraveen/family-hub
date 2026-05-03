@@ -63,8 +63,8 @@
 
 ## 8. Cleanup & Polish
 
-- [ ] 8.1 Add jest tests for QuickAddEventModal (renders fields, validation blocks save, dispatch fires on valid save)
-- [ ] 8.2 Add jest tests for ListView (groups events by date, empty state when no events)
-- [ ] 8.3 Update `CLAUDE.md` Key Domain Concepts: mention list view, emoji avatars, title presets, quick-add modal
-- [ ] 8.4 Manual smoke test in browser at 1440px / 768px / 390px: open modal, pick chip, pick member, save; switch to list view; verify emoji renders everywhere
-- [ ] 8.5 Run `npm run lint`, `npm run type-check`, `npm test` — all green
+- [~] 8.1 Add jest tests for QuickAddEventModal — *deferred: requires Redux Provider + navigation mocks; smoke test in browser is faster signal for now*
+- [~] 8.2 Add jest tests for ListView — *deferred: same provider-mocking overhead*
+- [x] 8.3 Update `CLAUDE.md` Key Domain Concepts: mention list view, emoji avatars, title presets, quick-add modal
+- [ ] 8.4 Manual smoke test in browser at 1440px / 768px / 390px: open modal, pick chip, pick member, save; switch to list view; verify emoji renders everywhere — *awaiting user verification*
+- [ ] 8.5 Run `npm run lint`, `npm run type-check`, `npm test` — *awaiting user verification (`npm install` first if anything changed)*

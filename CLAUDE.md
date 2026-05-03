@@ -57,12 +57,14 @@ Path aliases: `@/` maps to `src/` (configured in `tsconfig.json` and `babel.conf
 
 ## Key Domain Concepts
 
-- **Primary user** registers with email, then adds family members (spouse, kids, parents)
-- Events have: title, location, start/end time, recurrence, notes
-- **Conflict detection**: when scheduling, show other family members' appointments (1hr before, during, after)
+- **Primary user** registers with email, then adds family members (spouse, kids, parents). Each family member has an **emoji avatar** (picked from a curated set; sensible default per relationship) — emoji renders alongside or instead of the colored initial wherever a member appears.
+- Events have: title, location, start/end time, recurrence, notes, and an optional **things-to-bring** field (free text, e.g. "soccer cleats, water bottle").
+- **Quick-add modal**: tapping a date in any calendar view, or the FAB, opens a bottom-sheet (mobile) / centered card (desktop) modal with title-preset chips, family-member chips, time presets, and the things-to-bring field. Median entry is a few taps.
+- **Title presets**: a per-user list of quick-pick chips (default: School, Therapy, Course, Doctor, Dentist, Sport). Free-text titles you use 3+ times automatically promote to presets (`source: 'auto'`); managed in Settings → Title presets. Stored at `users/{uid}/titlePresets/`. Usage tracking lives at `users/{uid}/titleUsage/{normalizedId}` with case/whitespace-insensitive ids.
+- **Conflict detection**: when scheduling, show other family members' appointments (1hr before, during, after).
 - **Notifications**: daily summary at ~8:30 PM for next day; 1-hour pre-event reminders. Scheduling lives server-side (Cloud Functions); the client receives Web Push notifications via FCM.
-- **Calendar views**: day, week, month with filters per family member
-- Users can customize labels, notification preferences, and themes
+- **Calendar views**: day, week, month, **list** (vertical chronological feed of upcoming events) — with filters per family member.
+- Users can customize labels, notification preferences, themes, and title presets.
 
 ## Branch Strategy
 
