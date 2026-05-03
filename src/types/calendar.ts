@@ -4,6 +4,7 @@ export enum CalendarViewType {
   DAY = 'day',
   WEEK = 'week',
   MONTH = 'month',
+  LIST = 'list',
 }
 
 export interface CalendarFilter {

@@ -13,6 +13,7 @@ export interface FamilyMember {
   email?: string;
   phone?: string;
   avatarColor: string;
+  emoji?: string;
   createdAt: string;
   updatedAt: string;
 }

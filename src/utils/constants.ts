@@ -8,3 +8,14 @@ export const MEMBER_COLORS = [
 export const MAX_TITLE_LENGTH = 100;
 export const MAX_NAME_LENGTH = 50;
 export const MIN_PASSWORD_LENGTH = 8;
+
+export const DEFAULT_TITLE_PRESETS = [
+  'School',
+  'Therapy',
+  'Course',
+  'Doctor',
+  'Dentist',
+  'Sport',
+] as const;
+
+export const AUTO_PROMOTE_THRESHOLD = 3;

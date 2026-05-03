@@ -1,0 +1,70 @@
+## 1. Types & Data Model
+
+- [x] 1.1 Add `thingsToBring?: string` to `Event` in `src/types/event.ts`
+- [x] 1.2 Add `emoji?: string` to `FamilyMember` in `src/types/family.ts`
+- [x] 1.3 Add `'list'` to `CalendarViewType` union in `src/types/calendar.ts` (also extended local union in `calendarSlice` + added 14-day step in navigateForward/Backward when viewType==='list')
+- [x] 1.4 Define `TitlePreset` type in `src/types/titlePreset.ts` (`{ id, name, defaultLabelId?, position, source: 'default' | 'user' | 'auto', createdAt, updatedAt }`) and `TitleUsage` type (`{ original, useCount, lastUsedAt, suppressed? }`)
+- [x] 1.5 Add `DEFAULT_TITLE_PRESETS` constant in `src/utils/constants.ts` (School, Therapy, Course, Doctor, Dentist, Sport) and `AUTO_PROMOTE_THRESHOLD = 3`
+- [x] 1.6 Add `RELATIONSHIP_DEFAULT_EMOJI` map in `src/utils/defaultEmojis.ts` (Spouse → 💑, Child → 🧒, Parent → 👵, Other → 🧑)
+- [x] 1.7 Add `CURATED_EMOJIS` constant (24 emojis covering kids/teens/adults/elders/pets) in `src/utils/defaultEmojis.ts` (also added `normalizeTitle` and `titleIdFor` helpers used by section 2)
+
+## 2. Title Presets Service & Slice
+
+- [ ] 2.1 Create `src/services/firebase/titlePresetsService.ts` with `getPresets`, `addPreset`, `updatePreset`, `deletePreset`, `seedDefaultsIfEmpty(uid)`, `onPresetsChanged` (Firestore subcollection `users/{uid}/titlePresets`); writes include `source` field
+- [ ] 2.2 Create `src/services/firebase/titleUsageService.ts` with `normalizeTitle(title)` helper (lowercase, trim, collapse whitespace), `recordTitleUse(uid, originalTitle)` (writes `users/{uid}/titleUsage/{normalizedId}` with `setDoc({merge:true}, {original, useCount: increment(1), lastUsedAt: serverTimestamp()})`), and `markSuppressed(uid, normalizedId)`
+- [ ] 2.3 Add `autoPromoteIfThresholdReached(uid, normalizedId)` to titlePresetsService — reads usage doc + existing presets, creates an `auto` preset only when `useCount === AUTO_PROMOTE_THRESHOLD` and no matching preset exists
+- [ ] 2.4 Create `src/store/slices/titlePresetsSlice.ts` with thunks: `fetchTitlePresets`, `seedTitlePresets`, `createTitlePreset`, `updateTitlePresetThunk`, `deleteTitlePresetThunk` (delete also calls `markSuppressed` for `source==='auto'`)
+- [ ] 2.5 Hook `recordTitleUse` + `autoPromoteIfThresholdReached` into the `createEvent` thunk (in `eventSlice`) so usage is tracked on every event create
+- [ ] 2.6 Register `titlePresets` reducer in `src/app/store.ts`
+- [ ] 2.7 Add `seedDefaultsIfEmpty` call to the post-sign-in flow (inside `useAuth` or `AppInitializer` after we know `user.uid`)
+- [ ] 2.8 Add unit tests for the slice (initial state, fetch fulfilled, create, delete) and for `normalizeTitle` (case/whitespace variants normalize identically) and `autoPromoteIfThresholdReached` (no promote at 2, promote at 3, no duplicate when preset exists)
+
+## 3. Title Presets Settings Screen
+
+- [ ] 3.1 Create `src/screens/Settings/TitlePresetsScreen.tsx` — list with add/edit/delete; reorder is out-of-scope for v1 (presets render in `position` order, but no drag handle)
+- [ ] 3.2 Add `TitlePresets` route to `SettingsStackParamList` in `src/navigation/types.ts`
+- [ ] 3.3 Register the screen in `SettingsStackNavigator` with title "Title presets"
+- [ ] 3.4 Add nav row "Title presets" in `SettingsScreen` Preferences section
+
+## 4. Emoji Family Avatars
+
+- [ ] 4.1 Create `src/components/EmojiPicker/index.tsx` — grid of emojis from `CURATED_EMOJIS`, Pressable cells with hover scale + selected ring
+- [ ] 4.2 Update `MemberAvatar` to render `emoji` centered on a colored circle when present, else current colored-initial
+- [ ] 4.3 Edit `AddFamilyMemberScreen`: add EmojiPicker, pre-fill default emoji from `RELATIONSHIP_DEFAULT_EMOJI` when relationship changes (only if user hasn't manually picked), include `emoji` in the dispatch payload
+- [ ] 4.4 Verify emoji renders in: FamilyListScreen, EventDetailScreen, conflict cards on CreateEditEventScreen, list-view rows, quick-add member chips
+- [ ] 4.5 Add unit test for `MemberAvatar` rendering: with emoji, without emoji
+
+## 5. Quick-Add Modal
+
+- [ ] 5.1 Create `src/components/QuickAddEventModal/index.tsx` using RN `Modal` with breakpoint-aware position (bottom sheet on mobile, centered card on desktop), backdrop tap closes, ESC closes on web
+- [ ] 5.2 Implement form: title input (autoFocus), title-preset chips row, family-member chips row (showing emoji + name), date picker (pre-filled), start/end time pickers, time-preset buttons (+30m/+1h/+2h/+3h), short note, "Things to bring" optional input
+- [ ] 5.3 Wire smart defaults: date from caller, start = next round 30min, end = start + 1h, member = last-used member (cached in `localStorage` via async-storage), title = empty
+- [ ] 5.4 Inline validation: title required, member required; show errors inline, disable Save until valid OR show error on Save tap
+- [ ] 5.5 Save handler: dispatch `createEvent` with full payload including `thingsToBring`, close modal, refresh underlying view
+- [ ] 5.6 Web body scroll lock: useEffect setting `document.body.style.overflow = 'hidden'` on open, restore on close (web-guarded)
+- [ ] 5.7 Wire from `CalendarScreen`: replace `navigation.navigate('CreateEvent', ...)` on day-cell tap and on FAB with `setQuickAddOpen(true)` + state for the date and start time
+- [ ] 5.8 Wire from MonthView, WeekView, DayView: emit a date/time tap callback up to CalendarScreen so it can open the modal with the right defaults
+
+## 6. List View
+
+- [ ] 6.1 Create `src/screens/Calendar/ListView.tsx` — FlatList grouped by date (use `SectionList` or compute sections inline), default range = today + 14 days, sorted asc
+- [ ] 6.2 Row layout: left time column, center title + member emoji + name, right "things to bring" badge when present; tappable to navigate to EventDetail
+- [ ] 6.3 Date headers: "Today", "Tomorrow", or formatted weekday + date
+- [ ] 6.4 Empty state: friendly copy + quick-add button
+- [ ] 6.5 "Show more" affordance: extend range by 14 days each tap (or auto-load on scroll-to-end)
+- [ ] 6.6 "+ Add appointment" header row that opens the quick-add modal with date = today
+- [ ] 6.7 Register the `'list'` view in CalendarScreen's tab bar (4th pill) and content switch
+
+## 7. Event Detail "Things to Bring"
+
+- [ ] 7.1 Render `thingsToBring` (when present) on `EventDetailScreen` with a small label and icon
+- [ ] 7.2 Add `thingsToBring` field to `CreateEditEventScreen` (full edit form), preserving the same field labelling as the modal
+- [ ] 7.3 Update Firestore write paths to include `thingsToBring` (already covered by spread of partial data; verify no field stripping)
+
+## 8. Cleanup & Polish
+
+- [ ] 8.1 Add jest tests for QuickAddEventModal (renders fields, validation blocks save, dispatch fires on valid save)
+- [ ] 8.2 Add jest tests for ListView (groups events by date, empty state when no events)
+- [ ] 8.3 Update `CLAUDE.md` Key Domain Concepts: mention list view, emoji avatars, title presets, quick-add modal
+- [ ] 8.4 Manual smoke test in browser at 1440px / 768px / 390px: open modal, pick chip, pick member, save; switch to list view; verify emoji renders everywhere
+- [ ] 8.5 Run `npm run lint`, `npm run type-check`, `npm test` — all green

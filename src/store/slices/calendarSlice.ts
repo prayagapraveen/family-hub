@@ -1,7 +1,7 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { addDays, subDays, addWeeks, subWeeks, addMonths, subMonths, format } from 'date-fns';
 
-type ViewType = 'day' | 'week' | 'month';
+type ViewType = 'day' | 'week' | 'month' | 'list';
 
 interface CalendarState {
   selectedDate: string;
@@ -37,12 +37,26 @@ const calendarSlice = createSlice({
     goToToday: (state) => { state.selectedDate = format(new Date(), 'yyyy-MM-dd'); },
     navigateForward: (state) => {
       const d = new Date(state.selectedDate);
-      const next = state.viewType === 'day' ? addDays(d, 1) : state.viewType === 'week' ? addWeeks(d, 1) : addMonths(d, 1);
+      const next =
+        state.viewType === 'day'
+          ? addDays(d, 1)
+          : state.viewType === 'week'
+            ? addWeeks(d, 1)
+            : state.viewType === 'list'
+              ? addDays(d, 14)
+              : addMonths(d, 1);
       state.selectedDate = format(next, 'yyyy-MM-dd');
     },
     navigateBackward: (state) => {
       const d = new Date(state.selectedDate);
-      const prev = state.viewType === 'day' ? subDays(d, 1) : state.viewType === 'week' ? subWeeks(d, 1) : subMonths(d, 1);
+      const prev =
+        state.viewType === 'day'
+          ? subDays(d, 1)
+          : state.viewType === 'week'
+            ? subWeeks(d, 1)
+            : state.viewType === 'list'
+              ? subDays(d, 14)
+              : subMonths(d, 1);
       state.selectedDate = format(prev, 'yyyy-MM-dd');
     },
   },
