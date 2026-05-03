@@ -10,14 +10,14 @@
 
 ## 2. Title Presets Service & Slice
 
-- [ ] 2.1 Create `src/services/firebase/titlePresetsService.ts` with `getPresets`, `addPreset`, `updatePreset`, `deletePreset`, `seedDefaultsIfEmpty(uid)`, `onPresetsChanged` (Firestore subcollection `users/{uid}/titlePresets`); writes include `source` field
-- [ ] 2.2 Create `src/services/firebase/titleUsageService.ts` with `normalizeTitle(title)` helper (lowercase, trim, collapse whitespace), `recordTitleUse(uid, originalTitle)` (writes `users/{uid}/titleUsage/{normalizedId}` with `setDoc({merge:true}, {original, useCount: increment(1), lastUsedAt: serverTimestamp()})`), and `markSuppressed(uid, normalizedId)`
-- [ ] 2.3 Add `autoPromoteIfThresholdReached(uid, normalizedId)` to titlePresetsService — reads usage doc + existing presets, creates an `auto` preset only when `useCount === AUTO_PROMOTE_THRESHOLD` and no matching preset exists
-- [ ] 2.4 Create `src/store/slices/titlePresetsSlice.ts` with thunks: `fetchTitlePresets`, `seedTitlePresets`, `createTitlePreset`, `updateTitlePresetThunk`, `deleteTitlePresetThunk` (delete also calls `markSuppressed` for `source==='auto'`)
-- [ ] 2.5 Hook `recordTitleUse` + `autoPromoteIfThresholdReached` into the `createEvent` thunk (in `eventSlice`) so usage is tracked on every event create
-- [ ] 2.6 Register `titlePresets` reducer in `src/app/store.ts`
-- [ ] 2.7 Add `seedDefaultsIfEmpty` call to the post-sign-in flow (inside `useAuth` or `AppInitializer` after we know `user.uid`)
-- [ ] 2.8 Add unit tests for the slice (initial state, fetch fulfilled, create, delete) and for `normalizeTitle` (case/whitespace variants normalize identically) and `autoPromoteIfThresholdReached` (no promote at 2, promote at 3, no duplicate when preset exists)
+- [x] 2.1 Create `src/services/firebase/titlePresetsService.ts` with `getPresets`, `addPreset`, `updatePreset`, `deletePreset`, `seedDefaultsIfEmpty(uid)`, `onPresetsChanged` (Firestore subcollection `users/{uid}/titlePresets`); writes include `source` field
+- [x] 2.2 Create `src/services/firebase/titleUsageService.ts` with `normalizeTitle(title)` helper (lowercase, trim, collapse whitespace), `recordTitleUse(uid, originalTitle)` (writes `users/{uid}/titleUsage/{normalizedId}` with `setDoc({merge:true}, {original, useCount: increment(1), lastUsedAt: serverTimestamp()})`), and `markSuppressed(uid, normalizedId)` (helpers live in `utils/defaultEmojis.ts` and re-exported)
+- [x] 2.3 Add `autoPromoteIfThresholdReached(uid, normalizedId)` to titlePresetsService — reads usage doc + existing presets, creates an `auto` preset only when `useCount === AUTO_PROMOTE_THRESHOLD` and no matching preset exists
+- [x] 2.4 Create `src/store/slices/titlePresetsSlice.ts` with thunks: `fetchTitlePresets`, `seedTitlePresets`, `createTitlePreset`, `updateTitlePresetThunk`, `deleteTitlePresetThunk` (delete also calls `markSuppressed` for `source==='auto'`)
+- [x] 2.5 Hook `recordTitleUse` + `autoPromoteIfThresholdReached` into the `createEvent` thunk (in `eventSlice`) so usage is tracked on every event create
+- [x] 2.6 Register `titlePresets` reducer in `src/app/store.ts`
+- [x] 2.7 Add `seedDefaultsIfEmpty` call to the post-sign-in flow (in `AppInitializer` after we know `user.uid`)
+- [x] 2.8 Add unit tests for `normalizeTitle` + `titleIdFor` (case/whitespace + safe-id encoding). Slice and autoPromote tests deferred to section 8 (require Firestore mock setup).
 
 ## 3. Title Presets Settings Screen
 

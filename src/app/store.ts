@@ -5,6 +5,7 @@ import familyReducer from '../store/slices/familySlice';
 import calendarReducer from '../store/slices/calendarSlice';
 import settingsReducer from '../store/slices/settingsSlice';
 import labelReducer from '../store/slices/labelSlice';
+import titlePresetsReducer from '../store/slices/titlePresetsSlice';
 
 export const store = configureStore({
   reducer: {
@@ -14,6 +15,7 @@ export const store = configureStore({
     calendar: calendarReducer,
     settings: settingsReducer,
     labels: labelReducer,
+    titlePresets: titlePresetsReducer,
   },
 });
 

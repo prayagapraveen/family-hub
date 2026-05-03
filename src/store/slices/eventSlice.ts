@@ -1,5 +1,7 @@
 import { createSlice, createAsyncThunk, PayloadAction, createSelector } from '@reduxjs/toolkit';
 import { eventService } from '../../services/firebase/eventService';
+import { titleUsageService } from '../../services/firebase/titleUsageService';
+import { titlePresetsService } from '../../services/firebase/titlePresetsService';
 
 interface FamilyEvent {
   id: string;
@@ -64,6 +66,25 @@ export const createEvent = createAsyncThunk(
   async (eventData: any, { rejectWithValue }) => {
     try {
       const id = await eventService.createEvent(eventData);
+
+      // Track title usage and auto-promote at threshold. Failures here must not
+      // block the event create — log and move on.
+      if (eventData.userId && typeof eventData.title === 'string' && eventData.title.trim()) {
+        try {
+          const usage = await titleUsageService.recordTitleUse(eventData.userId, eventData.title);
+          if (usage) {
+            await titlePresetsService.autoPromoteIfThresholdReached(
+              eventData.userId,
+              eventData.title,
+              usage.useCount,
+              usage.suppressed,
+            );
+          }
+        } catch (err) {
+          console.warn('[events] title usage tracking failed', err);
+        }
+      }
+
       return { id, ...eventData };
     } catch (e: any) {
       return rejectWithValue(e.message);
