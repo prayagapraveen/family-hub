@@ -33,6 +33,7 @@ interface RowEvent {
   endTime: string;
   familyMemberId: string;
   thingsToBring?: string;
+  externalAttendee?: string;
 }
 
 interface DateSection {
@@ -165,7 +166,10 @@ export default function ListView({ onAddPress }: ListViewProps = {}) {
                   ) : (
                     <View style={[styles.memberDot, { backgroundColor: color }]} />
                   )}
-                  <Text style={styles.memberName}>{memberName}</Text>
+                  <Text style={styles.memberName}>
+                    {memberName}
+                    {item.externalAttendee ? ` · for ${item.externalAttendee}` : ''}
+                  </Text>
                 </View>
                 {item.thingsToBring ? (
                   <Text style={styles.bringBadge} numberOfLines={1}>

@@ -50,6 +50,9 @@ export default function CreateEditEventScreen() {
   const [thingsToBring, setThingsToBring] = useState(
     (existingEvent as { thingsToBring?: string } | undefined)?.thingsToBring || '',
   );
+  const [externalAttendee, setExternalAttendee] = useState(
+    (existingEvent as { externalAttendee?: string } | undefined)?.externalAttendee || '',
+  );
   const [selectedLabelId, setSelectedLabelId] = useState(existingEvent?.labelId || '');
   const [showMemberPicker, setShowMemberPicker] = useState(false);
   const [errors, setErrors] = useState<Record<string, string | null>>({});
@@ -84,6 +87,7 @@ export default function CreateEditEventScreen() {
       endTime: endTime.toISOString(),
       notes: notes.trim() || undefined,
       thingsToBring: thingsToBring.trim() || undefined,
+      externalAttendee: externalAttendee.trim() || undefined,
       labelId: selectedLabelId || undefined,
       status: 'active',
       recurrence: { type: 'none', interval: 1 },
@@ -164,6 +168,15 @@ export default function CreateEditEventScreen() {
 
         {/* Notes */}
         <TextInput label="Notes (optional)" value={notes} onChangeText={setNotes} multiline numberOfLines={3} />
+
+        {/* For someone else */}
+        <TextInput
+          label="For someone else (optional)"
+          value={externalAttendee}
+          onChangeText={setExternalAttendee}
+          maxLength={80}
+          placeholder="e.g. helping John move"
+        />
 
         {/* Things to bring */}
         <TextInput

@@ -129,6 +129,14 @@ export default function EventDetailScreen() {
         </View>
       )}
 
+      {/* For someone else */}
+      {(event as { externalAttendee?: string }).externalAttendee && (
+        <View style={styles.section}>
+          <Text style={styles.label}>For someone else</Text>
+          <Text style={styles.value}>{(event as { externalAttendee?: string }).externalAttendee}</Text>
+        </View>
+      )}
+
       {/* Things to bring */}
       {(event as { thingsToBring?: string }).thingsToBring && (
         <View style={styles.section}>

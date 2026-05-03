@@ -35,6 +35,7 @@ export interface FamilyEvent {
   endTime: string;
   notes?: string;
   thingsToBring?: string;
+  externalAttendee?: string;
   recurrence: RecurrenceRule;
   labelId?: string;
   status: EventStatus;

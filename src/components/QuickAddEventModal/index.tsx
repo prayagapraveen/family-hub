@@ -55,6 +55,8 @@ const TIME_PRESETS: { label: string; minutes: number }[] = [
   { label: '+3h', minutes: 180 },
 ];
 
+const MEMBER_VISIBLE_LIMIT = 12;
+
 export function QuickAddEventModal({
   visible,
   onClose,
@@ -72,6 +74,8 @@ export function QuickAddEventModal({
   const [title, setTitle] = useState('');
   const [activePresetId, setActivePresetId] = useState<string | null>(null);
   const [memberId, setMemberId] = useState<string | null>(null);
+  const [externalAttendee, setExternalAttendee] = useState('');
+  const [showAllMembers, setShowAllMembers] = useState(false);
   const [start, setStart] = useState<Date>(() => buildInitialStart(initialDate, initialStartTime));
   const [end, setEnd] = useState<Date>(() => {
     const s = buildInitialStart(initialDate, initialStartTime);
@@ -88,6 +92,8 @@ export function QuickAddEventModal({
     setTitle('');
     setActivePresetId(null);
     setMemberId(members[0]?.id ?? null);
+    setExternalAttendee('');
+    setShowAllMembers(false);
     const s = buildInitialStart(initialDate, initialStartTime);
     setStart(s);
     setEnd(new Date(s.getTime() + 60 * 60 * 1000));
@@ -154,6 +160,7 @@ export function QuickAddEventModal({
           endTime: end.toISOString(),
           notes: notes.trim() || undefined,
           thingsToBring: thingsToBring.trim() || undefined,
+          externalAttendee: externalAttendee.trim() || undefined,
           recurrence: { type: 'none', interval: 1 },
           status: 'active',
         }),
@@ -247,34 +254,60 @@ export function QuickAddEventModal({
             {members.length === 0 ? (
               <Text style={styles.emptyHint}>Add a family member first.</Text>
             ) : (
-              <View style={styles.memberRow}>
-                {members.map((m) => {
-                  const active = memberId === m.id;
-                  return (
+              <>
+                <View style={styles.memberRow}>
+                  {(showAllMembers ? members : members.slice(0, MEMBER_VISIBLE_LIMIT)).map((m) => {
+                    const active = memberId === m.id;
+                    return (
+                      <Pressable
+                        key={m.id}
+                        onPress={() => {
+                          setMemberId(m.id);
+                          setErrors((e) => ({ ...e, member: undefined }));
+                        }}
+                        style={({ hovered }: { hovered?: boolean }) => [
+                          styles.memberChip,
+                          active && styles.memberChipActive,
+                          hovered && !active && styles.memberChipHover,
+                        ]}
+                        accessibilityRole="button"
+                        accessibilityState={active ? { selected: true } : {}}
+                      >
+                        <MemberAvatar name={m.name} color={m.avatarColor} emoji={m.emoji} size="small" />
+                        <Text style={[styles.memberName, active && styles.memberNameActive]}>
+                          {m.name}
+                        </Text>
+                      </Pressable>
+                    );
+                  })}
+                  {!showAllMembers && members.length > MEMBER_VISIBLE_LIMIT ? (
                     <Pressable
-                      key={m.id}
-                      onPress={() => {
-                        setMemberId(m.id);
-                        setErrors((e) => ({ ...e, member: undefined }));
-                      }}
+                      onPress={() => setShowAllMembers(true)}
                       style={({ hovered }: { hovered?: boolean }) => [
                         styles.memberChip,
-                        active && styles.memberChipActive,
-                        hovered && !active && styles.memberChipHover,
+                        styles.memberChipMore,
+                        hovered && styles.memberChipHover,
                       ]}
                       accessibilityRole="button"
-                      accessibilityState={active ? { selected: true } : {}}
+                      accessibilityLabel={`Show ${members.length - MEMBER_VISIBLE_LIMIT} more members`}
                     >
-                      <MemberAvatar name={m.name} color={m.avatarColor} emoji={m.emoji} size="small" />
-                      <Text style={[styles.memberName, active && styles.memberNameActive]}>
-                        {m.name}
+                      <Text style={styles.memberMoreText}>
+                        +{members.length - MEMBER_VISIBLE_LIMIT} more
                       </Text>
                     </Pressable>
-                  );
-                })}
-              </View>
+                  ) : null}
+                </View>
+                {errors.member ? <Text style={styles.errorText}>{errors.member}</Text> : null}
+              </>
             )}
-            {errors.member ? <Text style={styles.errorText}>{errors.member}</Text> : null}
+
+            <TextInput
+              label="For someone else (optional)"
+              value={externalAttendee}
+              onChangeText={setExternalAttendee}
+              placeholder="e.g. helping John move"
+              maxLength={80}
+            />
 
             <View style={styles.timeRow}>
               <View style={styles.timeCol}>
@@ -412,6 +445,8 @@ const styles = StyleSheet.create({
   },
   memberChipHover: { backgroundColor: colors.surfaceHover, borderColor: colors.border },
   memberChipActive: { backgroundColor: colors.primarySoft, borderColor: colors.primary },
+  memberChipMore: { paddingHorizontal: spacing.md, paddingVertical: 8 },
+  memberMoreText: { ...typography.subtitle2, color: colors.primary },
   memberName: { ...typography.subtitle2, color: colors.textSecondary, paddingRight: spacing.xs },
   memberNameActive: { color: colors.primary },
   errorText: { ...typography.caption, color: colors.error, marginBottom: spacing.sm },
