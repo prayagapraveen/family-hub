@@ -47,13 +47,13 @@
 
 ## 6. List View
 
-- [ ] 6.1 Create `src/screens/Calendar/ListView.tsx` — FlatList grouped by date (use `SectionList` or compute sections inline), default range = today + 14 days, sorted asc
-- [ ] 6.2 Row layout: left time column, center title + member emoji + name, right "things to bring" badge when present; tappable to navigate to EventDetail
-- [ ] 6.3 Date headers: "Today", "Tomorrow", or formatted weekday + date
-- [ ] 6.4 Empty state: friendly copy + quick-add button
-- [ ] 6.5 "Show more" affordance: extend range by 14 days each tap (or auto-load on scroll-to-end)
-- [ ] 6.6 "+ Add appointment" header row that opens the quick-add modal with date = today
-- [ ] 6.7 Register the `'list'` view in CalendarScreen's tab bar (4th pill) and content switch
+- [x] 6.1 Create `src/screens/Calendar/ListView.tsx` — `SectionList` grouped by date, default range = today + 14 days, sorted asc, member-filter aware
+- [x] 6.2 Row layout: left 90px time column, center title + emoji/dot + member name, "things to bring" pill below when present; tappable to navigate to EventDetail
+- [x] 6.3 Date headers: "Today", "Tomorrow", or formatted weekday + date (overline-style label)
+- [x] 6.4 Empty state: shows when no events in range; copy mentions current range; secondary "Show 14 more days" button
+- [x] 6.5 "Show more" affordance: button at the list footer (and on empty state) extends `rangeDays` by 14 each tap
+- [x] 6.6 "+ Add appointment" header row in primarySoft pill style; opens quick-add modal with no date pre-fill (defaults to today)
+- [x] 6.7 Register the `'list'` view in CalendarScreen's tab bar (4th pill, done in 5.7) and wire the content switch
 
 ## 7. Event Detail "Things to Bring"
 

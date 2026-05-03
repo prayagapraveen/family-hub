@@ -15,6 +15,7 @@ import { format, parseISO } from 'date-fns';
 import MonthView from './MonthView';
 import WeekView from './WeekView';
 import DayView from './DayView';
+import ListView from './ListView';
 import { ResponsiveContainer } from '../../components/ResponsiveContainer';
 import { QuickAddEventModal } from '../../components/QuickAddEventModal';
 import { colors } from '../../theme/colors';
@@ -97,11 +98,7 @@ export default function CalendarScreen() {
           {viewType === 'month' && <MonthView onDayPress={handleDayPress} />}
           {viewType === 'week' && <WeekView onDayPress={handleDayPress} />}
           {viewType === 'day' && <DayView onAddPress={() => openQuickAdd(selectedDate)} />}
-          {viewType === 'list' && (
-            <View style={styles.listPlaceholder}>
-              <Text style={styles.listPlaceholderText}>List view coming soon — section 6.</Text>
-            </View>
-          )}
+          {viewType === 'list' && <ListView onAddPress={() => openQuickAdd()} />}
         </View>
       </ResponsiveContainer>
 
@@ -139,8 +136,6 @@ const styles = StyleSheet.create({
   todayBtn: { marginLeft: 'auto', paddingHorizontal: spacing.md, paddingVertical: 6, borderRadius: borderRadius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
   todayText: { ...typography.subtitle2, color: colors.primary },
   content: { flex: 1 },
-  listPlaceholder: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: spacing.xl },
-  listPlaceholderText: { ...typography.body1, color: colors.textMuted },
   fab: {
     position: 'absolute',
     bottom: spacing.xl,
