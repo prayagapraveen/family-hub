@@ -129,6 +129,14 @@ export default function EventDetailScreen() {
         </View>
       )}
 
+      {/* Things to bring */}
+      {(event as { thingsToBring?: string }).thingsToBring && (
+        <View style={styles.section}>
+          <Text style={styles.label}>📋 Things to bring</Text>
+          <Text style={styles.value}>{(event as { thingsToBring?: string }).thingsToBring}</Text>
+        </View>
+      )}
+
       {/* Label */}
       {label && (
         <View style={styles.section}>

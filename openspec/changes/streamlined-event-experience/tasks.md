@@ -57,9 +57,9 @@
 
 ## 7. Event Detail "Things to Bring"
 
-- [ ] 7.1 Render `thingsToBring` (when present) on `EventDetailScreen` with a small label and icon
-- [ ] 7.2 Add `thingsToBring` field to `CreateEditEventScreen` (full edit form), preserving the same field labelling as the modal
-- [ ] 7.3 Update Firestore write paths to include `thingsToBring` (already covered by spread of partial data; verify no field stripping)
+- [x] 7.1 Render `thingsToBring` (when present) on `EventDetailScreen` with the 📋 icon label
+- [x] 7.2 Add `thingsToBring` field to `CreateEditEventScreen` after notes, with placeholder copy matching the modal
+- [x] 7.3 Firestore write paths automatically include `thingsToBring` — eventService spreads the partial; ignoreUndefinedProperties (set in Firebase init) handles the empty case
 
 ## 8. Cleanup & Polish
 

@@ -47,6 +47,9 @@ export default function CreateEditEventScreen() {
   const [endTime, setEndTime] = useState(existingEvent ? new Date(existingEvent.endTime) : defaultEnd);
   const [location, setLocation] = useState(existingEvent?.location || '');
   const [notes, setNotes] = useState(existingEvent?.notes || '');
+  const [thingsToBring, setThingsToBring] = useState(
+    (existingEvent as { thingsToBring?: string } | undefined)?.thingsToBring || '',
+  );
   const [selectedLabelId, setSelectedLabelId] = useState(existingEvent?.labelId || '');
   const [showMemberPicker, setShowMemberPicker] = useState(false);
   const [errors, setErrors] = useState<Record<string, string | null>>({});
@@ -80,6 +83,7 @@ export default function CreateEditEventScreen() {
       startTime: startTime.toISOString(),
       endTime: endTime.toISOString(),
       notes: notes.trim() || undefined,
+      thingsToBring: thingsToBring.trim() || undefined,
       labelId: selectedLabelId || undefined,
       status: 'active',
       recurrence: { type: 'none', interval: 1 },
@@ -160,6 +164,16 @@ export default function CreateEditEventScreen() {
 
         {/* Notes */}
         <TextInput label="Notes (optional)" value={notes} onChangeText={setNotes} multiline numberOfLines={3} />
+
+        {/* Things to bring */}
+        <TextInput
+          label="Things to bring (optional)"
+          value={thingsToBring}
+          onChangeText={setThingsToBring}
+          multiline
+          numberOfLines={2}
+          placeholder="e.g. soccer cleats, water bottle"
+        />
 
         {/* Labels */}
         {labels.length > 0 && (
