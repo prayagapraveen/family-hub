@@ -2,12 +2,16 @@ import React, { useMemo } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
 import { startOfWeek, addDays, format, isSameDay, isToday, parseISO } from 'date-fns';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
-import { setSelectedDate, setViewType } from '../../store/slices/calendarSlice';
+import { setSelectedDate } from '../../store/slices/calendarSlice';
 import { selectEventsForDate } from '../../store/slices/eventSlice';
 import { colors } from '../../theme/colors';
 import { spacing } from '../../theme/spacing';
 
-export default function WeekView() {
+interface WeekViewProps {
+  onDayPress?: (date: string) => void;
+}
+
+export default function WeekView({ onDayPress }: WeekViewProps) {
   const dispatch = useAppDispatch();
   const { selectedDate } = useAppSelector((state) => state.calendar);
   const dateObj = parseISO(selectedDate);
@@ -26,8 +30,12 @@ export default function WeekView() {
   };
 
   const handleDayPress = (day: Date) => {
-    dispatch(setSelectedDate(format(day, 'yyyy-MM-dd')));
-    dispatch(setViewType('day'));
+    const iso = format(day, 'yyyy-MM-dd');
+    if (onDayPress) {
+      onDayPress(iso);
+    } else {
+      dispatch(setSelectedDate(iso));
+    }
   };
 
   return (

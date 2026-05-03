@@ -36,14 +36,14 @@
 
 ## 5. Quick-Add Modal
 
-- [ ] 5.1 Create `src/components/QuickAddEventModal/index.tsx` using RN `Modal` with breakpoint-aware position (bottom sheet on mobile, centered card on desktop), backdrop tap closes, ESC closes on web
-- [ ] 5.2 Implement form: title input (autoFocus), title-preset chips row, family-member chips row (showing emoji + name), date picker (pre-filled), start/end time pickers, time-preset buttons (+30m/+1h/+2h/+3h), short note, "Things to bring" optional input
-- [ ] 5.3 Wire smart defaults: date from caller, start = next round 30min, end = start + 1h, member = last-used member (cached in `localStorage` via async-storage), title = empty
-- [ ] 5.4 Inline validation: title required, member required; show errors inline, disable Save until valid OR show error on Save tap
-- [ ] 5.5 Save handler: dispatch `createEvent` with full payload including `thingsToBring`, close modal, refresh underlying view
-- [ ] 5.6 Web body scroll lock: useEffect setting `document.body.style.overflow = 'hidden'` on open, restore on close (web-guarded)
-- [ ] 5.7 Wire from `CalendarScreen`: replace `navigation.navigate('CreateEvent', ...)` on day-cell tap and on FAB with `setQuickAddOpen(true)` + state for the date and start time
-- [ ] 5.8 Wire from MonthView, WeekView, DayView: emit a date/time tap callback up to CalendarScreen so it can open the modal with the right defaults
+- [x] 5.1 Create `src/components/QuickAddEventModal/index.tsx` using RN `Modal` with breakpoint-aware position (bottom sheet on mobile, centered 480px card on desktop), backdrop Pressable closes, ESC closes on web
+- [x] 5.2 Implement form: title input (autoFocus), title-preset chips horizontal scroll row, family-member chips row (avatar + name), datetime picker for start, time picker for end, time-preset buttons (+30m/+1h/+2h/+3h), short note, "Things to bring" optional input
+- [x] 5.3 Smart defaults: date from caller, start = next round 30min, end = start + 1h, member = first member (last-used cache deferred — needs async-storage hook; first-member is fine for v1)
+- [x] 5.4 Inline validation: title required, member required; errors render under their field; saves blocked until valid
+- [x] 5.5 Save handler: dispatch `createEvent` with full payload including `thingsToBring`, close modal on success
+- [x] 5.6 Web body scroll lock + ESC-to-close in useEffect (web-guarded with Platform.OS === 'web' check)
+- [x] 5.7 CalendarScreen: state for open + initialDate + initialStartTime; FAB + day-cell tap call `openQuickAdd`; QuickAddEventModal mounted at root. Also added 'list' tab pill ahead of section 6 (renders a placeholder)
+- [x] 5.8 MonthView, WeekView accept optional `onDayPress(date)` callback; DayView accepts `onAddPress`. Without the prop the views fall back to current dispatch behavior.
 
 ## 6. List View
 

@@ -14,7 +14,11 @@ import { spacing } from '../../theme/spacing';
 
 type DayNav = NativeStackNavigationProp<CalendarStackParamList>;
 
-export default function DayView() {
+interface DayViewProps {
+  onAddPress?: () => void;
+}
+
+export default function DayView({ onAddPress }: DayViewProps = {}) {
   const navigation = useNavigation<DayNav>();
   const { selectedDate, filterMemberIds } = useAppSelector((state) => state.calendar);
   const allEvents = useAppSelector((state) => selectEventsForDate(state, selectedDate));
@@ -42,7 +46,16 @@ export default function DayView() {
     return (
       <View style={styles.container}>
         <Text style={styles.dateHeader}>{format(dateObj, 'EEEE, MMMM d, yyyy')}</Text>
-        <EmptyState title="No Events" message="No events for this day" actionLabel="Add Event" onAction={() => navigation.navigate('CreateEvent', { date: selectedDate })} />
+        <EmptyState
+          title="No events"
+          message="Nothing scheduled for this day yet."
+          actionLabel="Add appointment"
+          onAction={() =>
+            onAddPress
+              ? onAddPress()
+              : navigation.navigate('CreateEvent', { date: selectedDate })
+          }
+        />
       </View>
     );
   }

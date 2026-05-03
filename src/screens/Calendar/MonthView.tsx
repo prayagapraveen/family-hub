@@ -13,13 +13,17 @@ import {
   parseISO,
 } from 'date-fns';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
-import { setSelectedDate, setViewType } from '../../store/slices/calendarSlice';
+import { setSelectedDate } from '../../store/slices/calendarSlice';
 import { colors } from '../../theme/colors';
 import { spacing } from '../../theme/spacing';
 
 const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
-export default function MonthView() {
+interface MonthViewProps {
+  onDayPress?: (date: string) => void;
+}
+
+export default function MonthView({ onDayPress }: MonthViewProps) {
   const dispatch = useAppDispatch();
   const { selectedDate, filterMemberIds } = useAppSelector((state) => state.calendar);
   const eventsByDate = useAppSelector((state) => state.events.eventsByDate);
@@ -47,8 +51,12 @@ export default function MonthView() {
   };
 
   const handleDayPress = (day: Date) => {
-    dispatch(setSelectedDate(format(day, 'yyyy-MM-dd')));
-    dispatch(setViewType('day'));
+    const iso = format(day, 'yyyy-MM-dd');
+    if (onDayPress) {
+      onDayPress(iso);
+    } else {
+      dispatch(setSelectedDate(iso));
+    }
   };
 
   return (

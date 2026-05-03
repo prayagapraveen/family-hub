@@ -1,10 +1,11 @@
-import React from 'react';
+import React, { useCallback, useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { CalendarStackParamList } from '../../navigation/types';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
 import {
+  setSelectedDate,
   setViewType,
   navigateForward,
   navigateBackward,
@@ -15,19 +16,25 @@ import MonthView from './MonthView';
 import WeekView from './WeekView';
 import DayView from './DayView';
 import { ResponsiveContainer } from '../../components/ResponsiveContainer';
+import { QuickAddEventModal } from '../../components/QuickAddEventModal';
 import { colors } from '../../theme/colors';
 import { spacing, borderRadius } from '../../theme/spacing';
 import { typography } from '../../theme/typography';
 import { shadows } from '../../theme/shadows';
 
 type CalendarNav = NativeStackNavigationProp<CalendarStackParamList, 'CalendarMain'>;
-type ViewType = 'day' | 'week' | 'month';
-const VIEW_TABS: ViewType[] = ['day', 'week', 'month'];
+type ViewType = 'day' | 'week' | 'month' | 'list';
+const VIEW_TABS: ViewType[] = ['day', 'week', 'month', 'list'];
 
 export default function CalendarScreen() {
-  const navigation = useNavigation<CalendarNav>();
+  // navigation kept for potential future deep-link push (not currently used)
+  useNavigation<CalendarNav>();
   const dispatch = useAppDispatch();
   const { selectedDate, viewType } = useAppSelector((state) => state.calendar);
+
+  const [quickAddOpen, setQuickAddOpen] = useState(false);
+  const [quickAddDate, setQuickAddDate] = useState<string | undefined>();
+  const [quickAddStartTime, setQuickAddStartTime] = useState<Date | undefined>();
 
   const dateObj = parseISO(selectedDate);
   const headerTitle =
@@ -35,60 +42,84 @@ export default function CalendarScreen() {
       ? format(dateObj, 'EEEE, MMM d, yyyy')
       : viewType === 'week'
         ? `Week of ${format(dateObj, 'MMM d, yyyy')}`
-        : format(dateObj, 'MMMM yyyy');
+        : viewType === 'list'
+          ? 'Upcoming'
+          : format(dateObj, 'MMMM yyyy');
+
+  const openQuickAdd = useCallback((date?: string, startTime?: Date) => {
+    setQuickAddDate(date);
+    setQuickAddStartTime(startTime);
+    setQuickAddOpen(true);
+  }, []);
+
+  const handleDayPress = useCallback(
+    (date: string) => {
+      dispatch(setSelectedDate(date));
+      openQuickAdd(date);
+    },
+    [dispatch, openQuickAdd],
+  );
 
   return (
     <View style={styles.container}>
       <ResponsiveContainer maxWidth={1100}>
-      {/* Navigation header */}
-      <View style={styles.navHeader}>
-        <TouchableOpacity onPress={() => dispatch(navigateBackward())} style={styles.navBtn} accessibilityLabel="Previous">
-          <Text style={styles.navArrow}>{'<'}</Text>
-        </TouchableOpacity>
-        <TouchableOpacity onPress={() => dispatch(goToToday())} style={styles.titleBtn}>
-          <Text style={styles.headerTitle}>{headerTitle}</Text>
-        </TouchableOpacity>
-        <TouchableOpacity onPress={() => dispatch(navigateForward())} style={styles.navBtn} accessibilityLabel="Next">
-          <Text style={styles.navArrow}>{'>'}</Text>
-        </TouchableOpacity>
-      </View>
-
-      {/* View type tabs */}
-      <View style={styles.tabBar}>
-        {VIEW_TABS.map((tab) => (
-          <TouchableOpacity
-            key={tab}
-            style={[styles.tab, viewType === tab && styles.activeTab]}
-            onPress={() => dispatch(setViewType(tab))}
-            accessibilityLabel={`${tab} view`}
-          >
-            <Text style={[styles.tabText, viewType === tab && styles.activeTabText]}>
-              {tab.charAt(0).toUpperCase() + tab.slice(1)}
-            </Text>
+        <View style={styles.navHeader}>
+          <TouchableOpacity onPress={() => dispatch(navigateBackward())} style={styles.navBtn} accessibilityLabel="Previous">
+            <Text style={styles.navArrow}>{'<'}</Text>
           </TouchableOpacity>
-        ))}
-        <TouchableOpacity style={styles.todayBtn} onPress={() => dispatch(goToToday())}>
-          <Text style={styles.todayText}>Today</Text>
-        </TouchableOpacity>
-      </View>
+          <TouchableOpacity onPress={() => dispatch(goToToday())} style={styles.titleBtn}>
+            <Text style={styles.headerTitle}>{headerTitle}</Text>
+          </TouchableOpacity>
+          <TouchableOpacity onPress={() => dispatch(navigateForward())} style={styles.navBtn} accessibilityLabel="Next">
+            <Text style={styles.navArrow}>{'>'}</Text>
+          </TouchableOpacity>
+        </View>
 
-      {/* View content */}
-      <View style={styles.content}>
-        {viewType === 'month' && <MonthView />}
-        {viewType === 'week' && <WeekView />}
-        {viewType === 'day' && <DayView />}
-      </View>
+        <View style={styles.tabBar}>
+          {VIEW_TABS.map((tab) => (
+            <TouchableOpacity
+              key={tab}
+              style={[styles.tab, viewType === tab && styles.activeTab]}
+              onPress={() => dispatch(setViewType(tab))}
+              accessibilityLabel={`${tab} view`}
+            >
+              <Text style={[styles.tabText, viewType === tab && styles.activeTabText]}>
+                {tab.charAt(0).toUpperCase() + tab.slice(1)}
+              </Text>
+            </TouchableOpacity>
+          ))}
+          <TouchableOpacity style={styles.todayBtn} onPress={() => dispatch(goToToday())}>
+            <Text style={styles.todayText}>Today</Text>
+          </TouchableOpacity>
+        </View>
+
+        <View style={styles.content}>
+          {viewType === 'month' && <MonthView onDayPress={handleDayPress} />}
+          {viewType === 'week' && <WeekView onDayPress={handleDayPress} />}
+          {viewType === 'day' && <DayView onAddPress={() => openQuickAdd(selectedDate)} />}
+          {viewType === 'list' && (
+            <View style={styles.listPlaceholder}>
+              <Text style={styles.listPlaceholderText}>List view coming soon — section 6.</Text>
+            </View>
+          )}
+        </View>
       </ResponsiveContainer>
 
-      {/* FAB */}
       <TouchableOpacity
         style={styles.fab}
-        onPress={() => navigation.navigate('CreateEvent', { date: selectedDate })}
+        onPress={() => openQuickAdd(selectedDate)}
         accessibilityLabel="Create event"
         accessibilityRole="button"
       >
         <Text style={styles.fabText}>+</Text>
       </TouchableOpacity>
+
+      <QuickAddEventModal
+        visible={quickAddOpen}
+        onClose={() => setQuickAddOpen(false)}
+        initialDate={quickAddDate}
+        initialStartTime={quickAddStartTime}
+      />
     </View>
   );
 }
@@ -108,6 +139,8 @@ const styles = StyleSheet.create({
   todayBtn: { marginLeft: 'auto', paddingHorizontal: spacing.md, paddingVertical: 6, borderRadius: borderRadius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
   todayText: { ...typography.subtitle2, color: colors.primary },
   content: { flex: 1 },
+  listPlaceholder: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: spacing.xl },
+  listPlaceholderText: { ...typography.body1, color: colors.textMuted },
   fab: {
     position: 'absolute',
     bottom: spacing.xl,
