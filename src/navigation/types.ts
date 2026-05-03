@@ -25,6 +25,7 @@ export type SettingsStackParamList = {
   NotificationPrefs: undefined;
   ThemeSettings: undefined;
   Labels: undefined;
+  TitlePresets: undefined;
 };
 
 export type MainTabParamList = {

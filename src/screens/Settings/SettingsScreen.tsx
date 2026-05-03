@@ -59,6 +59,7 @@ export default function SettingsScreen() {
         <NavRow label="Notification Preferences" onPress={() => navigation.navigate('NotificationPrefs')} />
         <NavRow label="Theme" onPress={() => navigation.navigate('ThemeSettings')} />
         <NavRow label="Labels" onPress={() => navigation.navigate('Labels')} />
+        <NavRow label="Title presets" onPress={() => navigation.navigate('TitlePresets')} />
       </View>
 
       {/* Default calendar view */}

@@ -21,10 +21,10 @@
 
 ## 3. Title Presets Settings Screen
 
-- [ ] 3.1 Create `src/screens/Settings/TitlePresetsScreen.tsx` — list with add/edit/delete; reorder is out-of-scope for v1 (presets render in `position` order, but no drag handle)
-- [ ] 3.2 Add `TitlePresets` route to `SettingsStackParamList` in `src/navigation/types.ts`
-- [ ] 3.3 Register the screen in `SettingsStackNavigator` with title "Title presets"
-- [ ] 3.4 Add nav row "Title presets" in `SettingsScreen` Preferences section
+- [x] 3.1 Create `src/screens/Settings/TitlePresetsScreen.tsx` — list with add/delete + source badges (Default/Custom/Auto); intro copy explaining auto-promote; rename/edit deferred to v2
+- [x] 3.2 Add `TitlePresets` route to `SettingsStackParamList` in `src/navigation/types.ts`
+- [x] 3.3 Register the screen in `SettingsStackNavigator` with title "Title presets"
+- [x] 3.4 Add nav row "Title presets" in `SettingsScreen` Preferences section
 
 ## 4. Emoji Family Avatars
 
