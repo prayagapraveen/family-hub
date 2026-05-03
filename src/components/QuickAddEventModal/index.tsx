@@ -21,6 +21,8 @@ import { colors } from '../../theme/colors';
 import { spacing, borderRadius } from '../../theme/spacing';
 import { typography } from '../../theme/typography';
 import { shadows } from '../../theme/shadows';
+import { ATTENDEE_ALL, ATTENDEE_SELF } from '../../utils/constants';
+import { resolveAttendee } from '../../utils/attendees';
 
 interface QuickAddEventModalProps {
   visible: boolean;
@@ -68,13 +70,14 @@ export function QuickAddEventModal({
   const isWide = bp !== 'mobile';
 
   const userId = useAppSelector((state) => state.auth.user?.uid);
+  const userDisplayName = useAppSelector((state) => state.auth.user?.displayName);
   const members = useAppSelector((state) => state.family.members);
   const presets = useAppSelector((state) => state.titlePresets.presets);
 
   const [title, setTitle] = useState('');
+  const [detail, setDetail] = useState('');
   const [activePresetId, setActivePresetId] = useState<string | null>(null);
   const [memberId, setMemberId] = useState<string | null>(null);
-  const [externalAttendee, setExternalAttendee] = useState('');
   const [showAllMembers, setShowAllMembers] = useState(false);
   const [start, setStart] = useState<Date>(() => buildInitialStart(initialDate, initialStartTime));
   const [end, setEnd] = useState<Date>(() => {
@@ -82,7 +85,6 @@ export function QuickAddEventModal({
     return new Date(s.getTime() + 60 * 60 * 1000);
   });
   const [notes, setNotes] = useState('');
-  const [thingsToBring, setThingsToBring] = useState('');
   const [errors, setErrors] = useState<{ title?: string; member?: string }>({});
   const [submitting, setSubmitting] = useState(false);
 
@@ -90,15 +92,14 @@ export function QuickAddEventModal({
   useEffect(() => {
     if (!visible) return;
     setTitle('');
+    setDetail('');
     setActivePresetId(null);
-    setMemberId(members[0]?.id ?? null);
-    setExternalAttendee('');
+    setMemberId(ATTENDEE_SELF);
     setShowAllMembers(false);
     const s = buildInitialStart(initialDate, initialStartTime);
     setStart(s);
     setEnd(new Date(s.getTime() + 60 * 60 * 1000));
     setNotes('');
-    setThingsToBring('');
     setErrors({});
     if (userId && presets.length === 0) {
       dispatch(fetchTitlePresets(userId));
@@ -118,15 +119,37 @@ export function QuickAddEventModal({
     }
   }, [visible, initialDate, initialStartTime, members, presets.length, userId, dispatch, onClose]);
 
+  const activePreset = useMemo(
+    () => presets.find((p) => p.id === activePresetId) || null,
+    [activePresetId, presets],
+  );
+
   const handlePresetTap = (preset: { id: string; name: string }) => {
-    setTitle(preset.name);
     setActivePresetId(preset.id);
+    setTitle('');
+    setErrors((e) => ({ ...e, title: undefined }));
+  };
+
+  const handleClearPreset = () => {
+    setActivePresetId(null);
+    setDetail('');
   };
 
   const handleTitleChange = (next: string) => {
     setTitle(next);
-    setActivePresetId(null);
     if (next.trim()) setErrors((e) => ({ ...e, title: undefined }));
+  };
+
+  const handleDetailChange = (next: string) => {
+    setDetail(next);
+  };
+
+  const finalizeTitle = (): string => {
+    if (activePreset) {
+      const d = detail.trim();
+      return d ? `${activePreset.name} — ${d}` : activePreset.name;
+    }
+    return title.trim();
   };
 
   const handleStartChange = (next: Date) => {
@@ -139,28 +162,27 @@ export function QuickAddEventModal({
     setEnd(new Date(start.getTime() + minutes * 60 * 1000));
   };
 
-  const validate = (): boolean => {
+  const validate = (cleanTitle: string): boolean => {
     const next: { title?: string; member?: string } = {};
-    if (!title.trim()) next.title = 'Title is required';
+    if (!cleanTitle) next.title = activePreset ? undefined : 'Title is required';
     if (!memberId) next.member = 'Pick who this is for';
     setErrors(next);
-    return Object.keys(next).length === 0;
+    return !next.title && !next.member;
   };
 
   const handleSave = async () => {
-    if (!validate() || !userId || !memberId) return;
+    const cleanTitle = finalizeTitle();
+    if (!validate(cleanTitle) || !userId || !memberId) return;
     setSubmitting(true);
     try {
       await dispatch(
         createEvent({
           userId,
           familyMemberId: memberId,
-          title: title.trim(),
+          title: cleanTitle,
           startTime: start.toISOString(),
           endTime: end.toISOString(),
           notes: notes.trim() || undefined,
-          thingsToBring: thingsToBring.trim() || undefined,
-          externalAttendee: externalAttendee.trim() || undefined,
           recurrence: { type: 'none', interval: 1 },
           status: 'active',
         }),
@@ -190,18 +212,72 @@ export function QuickAddEventModal({
         />
         <View style={sheetStyle}>
           <View style={styles.header}>
-            <Text style={styles.headerTitle}>New appointment</Text>
-            <Pressable
-              onPress={onClose}
-              style={({ hovered }: { hovered?: boolean }) => [
-                styles.closeBtn,
-                hovered && styles.closeBtnHover,
-              ]}
-              accessibilityLabel="Close modal"
-              accessibilityRole="button"
-            >
-              <Text style={styles.closeText}>×</Text>
-            </Pressable>
+            <View style={styles.headerTopRow}>
+              <Text style={styles.headerTitle}>New Appointment for</Text>
+              <Pressable
+                onPress={onClose}
+                style={({ hovered }: { hovered?: boolean }) => [
+                  styles.closeBtn,
+                  hovered && styles.closeBtnHover,
+                ]}
+                accessibilityLabel="Close modal"
+                accessibilityRole="button"
+              >
+                <Text style={styles.closeText}>×</Text>
+              </Pressable>
+            </View>
+            <View style={styles.headerChipsRow}>
+              {[
+                resolveAttendee(ATTENDEE_SELF, members, userDisplayName),
+                ...(showAllMembers ? members : members.slice(0, MEMBER_VISIBLE_LIMIT)).map(
+                  (m) => resolveAttendee(m.id, members, userDisplayName),
+                ),
+                resolveAttendee(ATTENDEE_ALL, members, userDisplayName),
+              ].map((a) => {
+                const active = memberId === a.id;
+                return (
+                  <Pressable
+                    key={a.id}
+                    onPress={() => {
+                      setMemberId(a.id);
+                      setErrors((e) => ({ ...e, member: undefined }));
+                    }}
+                    style={({ hovered }: { hovered?: boolean }) => [
+                      styles.memberChip,
+                      active && styles.memberChipActive,
+                      hovered && !active && styles.memberChipHover,
+                    ]}
+                    accessibilityRole="button"
+                    accessibilityState={active ? { selected: true } : {}}
+                  >
+                    <MemberAvatar name={a.name} color={a.color} emoji={a.emoji} size="small" />
+                    <Text
+                      style={[styles.memberName, active && styles.memberNameActive]}
+                      numberOfLines={1}
+                      ellipsizeMode="tail"
+                    >
+                      {a.name}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+              {!showAllMembers && members.length > MEMBER_VISIBLE_LIMIT ? (
+                <Pressable
+                  onPress={() => setShowAllMembers(true)}
+                  style={({ hovered }: { hovered?: boolean }) => [
+                    styles.memberChip,
+                    styles.memberChipMore,
+                    hovered && styles.memberChipHover,
+                  ]}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Show ${members.length - MEMBER_VISIBLE_LIMIT} more members`}
+                >
+                  <Text style={styles.memberMoreText}>
+                    +{members.length - MEMBER_VISIBLE_LIMIT} more
+                  </Text>
+                </Pressable>
+              ) : null}
+            </View>
           </View>
 
           <ScrollView
@@ -211,11 +287,8 @@ export function QuickAddEventModal({
           >
             {presets.length > 0 ? (
               <View style={styles.section}>
-                <ScrollView
-                  horizontal
-                  showsHorizontalScrollIndicator={false}
-                  contentContainerStyle={styles.chipsRow}
-                >
+                <Text style={styles.sectionLabel}>Quick titles</Text>
+                <View style={styles.chipsRow}>
                   {presets.map((p) => {
                     const active = activePresetId === p.id;
                     return (
@@ -230,84 +303,59 @@ export function QuickAddEventModal({
                         accessibilityRole="button"
                         accessibilityState={active ? { selected: true } : {}}
                       >
-                        <Text style={[styles.chipText, active && styles.chipTextActive]}>
+                        <Text
+                          style={[styles.chipText, active && styles.chipTextActive]}
+                          numberOfLines={1}
+                          ellipsizeMode="tail"
+                        >
                           {p.name}
                         </Text>
                       </Pressable>
                     );
                   })}
-                </ScrollView>
+                </View>
               </View>
             ) : null}
 
-            <TextInput
-              label="Title"
-              value={title}
-              onChangeText={handleTitleChange}
-              error={errors.title}
-              placeholder="What is this for?"
-              maxLength={100}
-              autoFocus
-            />
-
-            <Text style={styles.sectionLabel}>Who is it for?</Text>
-            {members.length === 0 ? (
-              <Text style={styles.emptyHint}>Add a family member first.</Text>
-            ) : (
-              <>
-                <View style={styles.memberRow}>
-                  {(showAllMembers ? members : members.slice(0, MEMBER_VISIBLE_LIMIT)).map((m) => {
-                    const active = memberId === m.id;
-                    return (
-                      <Pressable
-                        key={m.id}
-                        onPress={() => {
-                          setMemberId(m.id);
-                          setErrors((e) => ({ ...e, member: undefined }));
-                        }}
-                        style={({ hovered }: { hovered?: boolean }) => [
-                          styles.memberChip,
-                          active && styles.memberChipActive,
-                          hovered && !active && styles.memberChipHover,
-                        ]}
-                        accessibilityRole="button"
-                        accessibilityState={active ? { selected: true } : {}}
-                      >
-                        <MemberAvatar name={m.name} color={m.avatarColor} emoji={m.emoji} size="small" />
-                        <Text style={[styles.memberName, active && styles.memberNameActive]}>
-                          {m.name}
-                        </Text>
-                      </Pressable>
-                    );
-                  })}
-                  {!showAllMembers && members.length > MEMBER_VISIBLE_LIMIT ? (
+            {activePreset ? (
+              <View>
+                <Text style={styles.sectionLabel}>Title</Text>
+                <View style={styles.presetBar}>
+                  <View style={styles.presetPill}>
+                    <Text style={styles.presetPillText}>{activePreset.name}</Text>
                     <Pressable
-                      onPress={() => setShowAllMembers(true)}
-                      style={({ hovered }: { hovered?: boolean }) => [
-                        styles.memberChip,
-                        styles.memberChipMore,
-                        hovered && styles.memberChipHover,
-                      ]}
+                      onPress={handleClearPreset}
+                      style={styles.presetClearBtn}
                       accessibilityRole="button"
-                      accessibilityLabel={`Show ${members.length - MEMBER_VISIBLE_LIMIT} more members`}
+                      accessibilityLabel="Clear preset, type your own title"
+                      hitSlop={8}
                     >
-                      <Text style={styles.memberMoreText}>
-                        +{members.length - MEMBER_VISIBLE_LIMIT} more
-                      </Text>
+                      <Text style={styles.presetClearText}>×</Text>
                     </Pressable>
-                  ) : null}
+                  </View>
                 </View>
-                {errors.member ? <Text style={styles.errorText}>{errors.member}</Text> : null}
-              </>
+                <TextInput
+                  label="Detail (optional)"
+                  value={detail}
+                  onChangeText={handleDetailChange}
+                  placeholder="e.g. Regular check up"
+                  maxLength={80}
+                  autoFocus
+                />
+              </View>
+            ) : (
+              <TextInput
+                label="Title"
+                value={title}
+                onChangeText={handleTitleChange}
+                error={errors.title}
+                placeholder="What is this for?"
+                maxLength={100}
+                autoFocus
+              />
             )}
 
-            <TextInput
-              label="For someone else (optional)"
-              value={externalAttendee}
-              onChangeText={setExternalAttendee}
-              placeholder="e.g. helping John move"
-              maxLength={80}
-            />
+            {errors.member ? <Text style={styles.errorText}>{errors.member}</Text> : null}
 
             <View style={styles.timeRow}>
               <View style={styles.timeCol}>
@@ -336,21 +384,12 @@ export function QuickAddEventModal({
             </View>
 
             <TextInput
-              label="Note (optional)"
+              label="Notes (optional)"
               value={notes}
               onChangeText={setNotes}
-              placeholder="Anything to remember?"
+              placeholder="Anything to remember? e.g. bring soccer cleats, ask about insurance"
               multiline
-              numberOfLines={2}
-            />
-
-            <TextInput
-              label="Things to bring (optional)"
-              value={thingsToBring}
-              onChangeText={setThingsToBring}
-              placeholder="e.g. soccer cleats, water bottle"
-              multiline
-              numberOfLines={2}
+              numberOfLines={3}
             />
           </ScrollView>
 
@@ -396,14 +435,24 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
   },
   header: {
-    flexDirection: 'row',
-    alignItems: 'center',
     paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.md,
+    paddingTop: spacing.md,
+    paddingBottom: spacing.sm,
     borderBottomWidth: 1,
     borderBottomColor: colors.divider,
   },
+  headerTopRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: spacing.sm,
+  },
   headerTitle: { ...typography.h3, color: colors.text, flex: 1 },
+  headerChipsRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: spacing.xs,
+    alignItems: 'center',
+  },
   closeBtn: {
     width: 36,
     height: 36,
@@ -416,38 +465,80 @@ const styles = StyleSheet.create({
   body: { flexGrow: 0 },
   bodyContent: { padding: spacing.lg, gap: spacing.xs },
   section: { marginBottom: spacing.md },
-  chipsRow: { gap: spacing.xs, paddingRight: spacing.md },
-  chip: {
-    paddingHorizontal: spacing.md,
-    paddingVertical: 8,
-    borderRadius: borderRadius.full,
-    backgroundColor: colors.surfaceVariant,
-    borderWidth: 1,
-    borderColor: 'transparent',
-  },
-  chipHover: { backgroundColor: colors.surfaceHover, borderColor: colors.border },
-  chipActive: { backgroundColor: colors.primarySoft, borderColor: colors.primary },
-  chipText: { ...typography.subtitle2, color: colors.textSecondary },
-  chipTextActive: { color: colors.primary },
-  sectionLabel: { ...typography.label, color: colors.textSecondary, marginBottom: spacing.xs, marginTop: spacing.xs },
-  emptyHint: { ...typography.body2, color: colors.textMuted, marginBottom: spacing.md },
-  memberRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs, marginBottom: spacing.md },
-  memberChip: {
+  chipsRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: spacing.xs,
     alignItems: 'center',
-    gap: spacing.sm,
+  },
+  chip: {
     paddingHorizontal: spacing.sm,
     paddingVertical: 6,
     borderRadius: borderRadius.full,
     backgroundColor: colors.surfaceVariant,
     borderWidth: 1,
     borderColor: 'transparent',
+    maxWidth: '100%',
+    flexShrink: 1,
+  },
+  chipHover: { backgroundColor: colors.surfaceHover, borderColor: colors.border },
+  chipActive: { backgroundColor: colors.primarySoft, borderColor: colors.primary },
+  chipText: {
+    ...typography.caption,
+    fontWeight: '600',
+    color: colors.textSecondary,
+    maxWidth: 140,
+  },
+  chipTextActive: { color: colors.primary },
+  presetBar: { flexDirection: 'row', marginBottom: spacing.xs },
+  presetPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+    paddingLeft: spacing.md,
+    paddingRight: spacing.xs,
+    paddingVertical: 6,
+    borderRadius: borderRadius.full,
+    backgroundColor: colors.primary,
+  },
+  presetPillText: { ...typography.subtitle2, color: '#fff', fontWeight: '600' },
+  presetClearBtn: {
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: 'rgba(255,255,255,0.25)',
+  },
+  presetClearText: { color: '#fff', fontSize: 14, lineHeight: 16, fontWeight: '700' },
+  sectionLabel: { ...typography.label, color: colors.textSecondary, marginBottom: spacing.xs, marginTop: spacing.xs },
+  emptyHint: { ...typography.body2, color: colors.textMuted, marginBottom: spacing.md },
+  memberRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs, marginBottom: spacing.md },
+  memberChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+    paddingLeft: 4,
+    paddingRight: spacing.sm,
+    paddingVertical: 4,
+    borderRadius: borderRadius.full,
+    backgroundColor: colors.surfaceVariant,
+    borderWidth: 1,
+    borderColor: 'transparent',
+    maxWidth: '100%',
+    flexShrink: 1,
   },
   memberChipHover: { backgroundColor: colors.surfaceHover, borderColor: colors.border },
   memberChipActive: { backgroundColor: colors.primarySoft, borderColor: colors.primary },
-  memberChipMore: { paddingHorizontal: spacing.md, paddingVertical: 8 },
-  memberMoreText: { ...typography.subtitle2, color: colors.primary },
-  memberName: { ...typography.subtitle2, color: colors.textSecondary, paddingRight: spacing.xs },
+  memberChipMore: { paddingHorizontal: spacing.sm, paddingVertical: 6 },
+  memberMoreText: { ...typography.caption, color: colors.primary, fontWeight: '600' },
+  memberName: {
+    ...typography.caption,
+    fontWeight: '600',
+    color: colors.textSecondary,
+    maxWidth: 110,
+    flexShrink: 1,
+  },
   memberNameActive: { color: colors.primary },
   errorText: { ...typography.caption, color: colors.error, marginBottom: spacing.sm },
   timeRow: { flexDirection: 'row', gap: spacing.sm },

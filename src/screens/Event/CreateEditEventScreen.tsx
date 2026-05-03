@@ -16,6 +16,8 @@ import LabelChip from '../../components/LabelChip';
 import { ResponsiveContainer } from '../../components/ResponsiveContainer';
 import { colors } from '../../theme/colors';
 import { spacing } from '../../theme/spacing';
+import { ATTENDEE_ALL, ATTENDEE_SELF } from '../../utils/constants';
+import { resolveAttendee } from '../../utils/attendees';
 
 export default function CreateEditEventScreen() {
   const navigation = useNavigation();
@@ -41,18 +43,25 @@ export default function CreateEditEventScreen() {
   const defaultStart = new Date(`${defaultDate}T09:00:00`);
   const defaultEnd = new Date(`${defaultDate}T10:00:00`);
 
+  const userDisplayName = user?.displayName;
   const [title, setTitle] = useState(existingEvent?.title || '');
-  const [selectedMemberId, setSelectedMemberId] = useState(existingEvent?.familyMemberId || '');
+  const [selectedMemberId, setSelectedMemberId] = useState(
+    existingEvent?.familyMemberId || ATTENDEE_SELF,
+  );
   const [startTime, setStartTime] = useState(existingEvent ? new Date(existingEvent.startTime) : defaultStart);
   const [endTime, setEndTime] = useState(existingEvent ? new Date(existingEvent.endTime) : defaultEnd);
   const [location, setLocation] = useState(existingEvent?.location || '');
-  const [notes, setNotes] = useState(existingEvent?.notes || '');
-  const [thingsToBring, setThingsToBring] = useState(
-    (existingEvent as { thingsToBring?: string } | undefined)?.thingsToBring || '',
-  );
-  const [externalAttendee, setExternalAttendee] = useState(
-    (existingEvent as { externalAttendee?: string } | undefined)?.externalAttendee || '',
-  );
+  const [notes, setNotes] = useState(() => {
+    const n = existingEvent?.notes?.trim() || '';
+    const t = (existingEvent as { thingsToBring?: string } | undefined)?.thingsToBring?.trim() || '';
+    const x = (existingEvent as { externalAttendee?: string } | undefined)?.externalAttendee?.trim() || '';
+    const parts = [
+      x ? `For: ${x}` : '',
+      n,
+      t ? `Bring: ${t}` : '',
+    ].filter(Boolean);
+    return parts.join('\n\n');
+  });
   const [selectedLabelId, setSelectedLabelId] = useState(existingEvent?.labelId || '');
   const [showMemberPicker, setShowMemberPicker] = useState(false);
   const [errors, setErrors] = useState<Record<string, string | null>>({});
@@ -86,8 +95,8 @@ export default function CreateEditEventScreen() {
       startTime: startTime.toISOString(),
       endTime: endTime.toISOString(),
       notes: notes.trim() || undefined,
-      thingsToBring: thingsToBring.trim() || undefined,
-      externalAttendee: externalAttendee.trim() || undefined,
+      thingsToBring: undefined,
+      externalAttendee: undefined,
       labelId: selectedLabelId || undefined,
       status: 'active',
       recurrence: { type: 'none', interval: 1 },
@@ -101,7 +110,12 @@ export default function CreateEditEventScreen() {
     navigation.goBack();
   };
 
-  const selectedMember = members.find((m) => m.id === selectedMemberId);
+  const selectedAttendee = selectedMemberId
+    ? resolveAttendee(selectedMemberId, members, userDisplayName)
+    : null;
+
+  const meOption = { id: ATTENDEE_SELF, name: userDisplayName?.trim() || 'Me', emoji: '🙋', color: colors.primary, relationship: 'me' };
+  const allOption = { id: ATTENDEE_ALL, name: 'Everyone', emoji: '👪', color: colors.secondary, relationship: 'all' };
 
   return (
     <KeyboardAvoidingView
@@ -120,20 +134,20 @@ export default function CreateEditEventScreen() {
           returnKeyType="next"
         />
 
-        {/* Family Member Picker */}
-        <Text style={styles.fieldLabel}>Family Member</Text>
+        {/* Who is it for */}
+        <Text style={styles.fieldLabel}>Who is it for?</Text>
         <TouchableOpacity
           style={[styles.picker, errors.member ? styles.pickerError : null]}
           onPress={() => setShowMemberPicker(true)}
-          accessibilityLabel="Select family member"
+          accessibilityLabel="Select who this is for"
         >
-          {selectedMember ? (
+          {selectedAttendee ? (
             <View style={styles.selectedMember}>
-              <MemberAvatar name={selectedMember.name} color={selectedMember.avatarColor} emoji={selectedMember.emoji} size="small" />
-              <Text style={styles.pickerText}>{selectedMember.name}</Text>
+              <MemberAvatar name={selectedAttendee.name} color={selectedAttendee.color} emoji={selectedAttendee.emoji} size="small" />
+              <Text style={styles.pickerText}>{selectedAttendee.name}</Text>
             </View>
           ) : (
-            <Text style={styles.placeholderText}>Select a family member</Text>
+            <Text style={styles.placeholderText}>Select someone</Text>
           )}
         </TouchableOpacity>
         {errors.member && <Text style={styles.errorText}>{errors.member}</Text>}
@@ -142,7 +156,16 @@ export default function CreateEditEventScreen() {
         <Modal visible={showMemberPicker} transparent animationType="fade" onRequestClose={() => setShowMemberPicker(false)}>
           <TouchableOpacity style={styles.modalOverlay} activeOpacity={1} onPress={() => setShowMemberPicker(false)}>
             <View style={styles.modalContent}>
-              <Text style={styles.modalTitle}>Select Member</Text>
+              <Text style={styles.modalTitle}>Who is it for?</Text>
+              <TouchableOpacity
+                key={meOption.id}
+                style={[styles.memberOption, meOption.id === selectedMemberId && styles.memberSelected]}
+                onPress={() => { setSelectedMemberId(meOption.id); setShowMemberPicker(false); }}
+              >
+                <MemberAvatar name={meOption.name} color={meOption.color} emoji={meOption.emoji} size="small" />
+                <Text style={styles.memberOptionText}>{meOption.name}</Text>
+                <Text style={styles.memberRelation}>{meOption.relationship}</Text>
+              </TouchableOpacity>
               {members.map((member) => (
                 <TouchableOpacity
                   key={member.id}
@@ -154,6 +177,15 @@ export default function CreateEditEventScreen() {
                   <Text style={styles.memberRelation}>{member.relationship}</Text>
                 </TouchableOpacity>
               ))}
+              <TouchableOpacity
+                key={allOption.id}
+                style={[styles.memberOption, allOption.id === selectedMemberId && styles.memberSelected]}
+                onPress={() => { setSelectedMemberId(allOption.id); setShowMemberPicker(false); }}
+              >
+                <MemberAvatar name={allOption.name} color={allOption.color} emoji={allOption.emoji} size="small" />
+                <Text style={styles.memberOptionText}>{allOption.name}</Text>
+                <Text style={styles.memberRelation}>{allOption.relationship}</Text>
+              </TouchableOpacity>
             </View>
           </TouchableOpacity>
         </Modal>
@@ -167,25 +199,13 @@ export default function CreateEditEventScreen() {
         <TextInput label="Location (optional)" value={location} onChangeText={setLocation} returnKeyType="next" />
 
         {/* Notes */}
-        <TextInput label="Notes (optional)" value={notes} onChangeText={setNotes} multiline numberOfLines={3} />
-
-        {/* For someone else */}
         <TextInput
-          label="For someone else (optional)"
-          value={externalAttendee}
-          onChangeText={setExternalAttendee}
-          maxLength={80}
-          placeholder="e.g. helping John move"
-        />
-
-        {/* Things to bring */}
-        <TextInput
-          label="Things to bring (optional)"
-          value={thingsToBring}
-          onChangeText={setThingsToBring}
+          label="Notes (optional)"
+          value={notes}
+          onChangeText={setNotes}
           multiline
-          numberOfLines={2}
-          placeholder="e.g. soccer cleats, water bottle"
+          numberOfLines={3}
+          placeholder="Anything to remember? e.g. bring soccer cleats, ask about insurance"
         />
 
         {/* Labels */}

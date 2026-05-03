@@ -1,17 +1,6 @@
 import { createSlice, createAsyncThunk, PayloadAction, createSelector } from '@reduxjs/toolkit';
 import { familyService } from '../../services/firebase/familyService';
-
-interface FamilyMember {
-  id: string;
-  userId: string;
-  name: string;
-  relationship: string;
-  email?: string;
-  phone?: string;
-  avatarColor: string;
-  createdAt: string;
-  updatedAt: string;
-}
+import type { FamilyMember } from '../../types/family';
 
 interface FamilyState {
   members: FamilyMember[];

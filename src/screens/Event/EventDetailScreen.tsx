@@ -6,7 +6,6 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { CalendarStackParamList } from '../../navigation/types';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
 import { updateEvent, deleteEvent, selectEventById } from '../../store/slices/eventSlice';
-import { selectMemberNameMap } from '../../store/slices/familySlice';
 import MemberAvatar from '../../components/MemberAvatar';
 import Button from '../../components/common/Button';
 import LoadingIndicator from '../../components/LoadingIndicator';
@@ -14,6 +13,7 @@ import { ResponsiveContainer } from '../../components/ResponsiveContainer';
 import { colors } from '../../theme/colors';
 import { spacing } from '../../theme/spacing';
 import { format } from 'date-fns';
+import { resolveAttendee } from '../../utils/attendees';
 
 type DetailNav = NativeStackNavigationProp<CalendarStackParamList>;
 type DetailRoute = RouteProp<CalendarStackParamList, 'EventDetail'>;
@@ -25,8 +25,8 @@ export default function EventDetailScreen() {
   const { eventId } = route.params;
 
   const event = useAppSelector((state) => selectEventById(state, eventId));
-  const memberNameMap = useAppSelector(selectMemberNameMap);
   const members = useAppSelector((state) => state.family.members);
+  const userDisplayName = useAppSelector((state) => state.auth.user?.displayName);
   const labels = useAppSelector((state) => state.labels.labels);
   const isLoading = useAppSelector((state) => state.events.isLoading);
 
@@ -34,8 +34,7 @@ export default function EventDetailScreen() {
     return <LoadingIndicator message="Loading event..." />;
   }
 
-  const member = members.find((m) => m.id === event.familyMemberId);
-  const memberName = memberNameMap[event.familyMemberId] || 'Unknown';
+  const attendee = resolveAttendee(event.familyMemberId, members, userDisplayName);
   const label = event.labelId ? labels.find((l) => l.id === event.labelId) : null;
   const startDate = new Date(event.startTime);
   const endDate = new Date(event.endTime);
@@ -85,14 +84,14 @@ export default function EventDetailScreen() {
       {/* Member */}
       <View style={styles.row}>
         <MemberAvatar
-          name={memberName}
-          color={member?.avatarColor || colors.primary}
-          emoji={member?.emoji}
+          name={attendee.name}
+          color={attendee.color}
+          emoji={attendee.emoji}
           size="medium"
         />
         <View style={styles.rowText}>
-          <Text style={styles.label}>Family Member</Text>
-          <Text style={styles.value}>{memberName}</Text>
+          <Text style={styles.label}>For</Text>
+          <Text style={styles.value}>{attendee.name}</Text>
         </View>
       </View>
 

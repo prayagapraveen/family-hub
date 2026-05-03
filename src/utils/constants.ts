@@ -16,6 +16,14 @@ export const DEFAULT_TITLE_PRESETS = [
   'Doctor',
   'Dentist',
   'Sport',
+  'Visit friends',
+  'Invite Guests',
 ] as const;
 
 export const AUTO_PROMOTE_THRESHOLD = 3;
+
+// Sentinel attendee ids stored as familyMemberId on events when the
+// appointment is for the user themselves or the whole family rather than
+// a specific family member.
+export const ATTENDEE_SELF = '__self__';
+export const ATTENDEE_ALL = '__all__';

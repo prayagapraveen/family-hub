@@ -12,13 +12,13 @@ import {
   isTomorrow,
   addDays,
 } from 'date-fns';
-import { selectMemberNameMap } from '../../store/slices/familySlice';
 import EmptyState from '../../components/EmptyState';
 import Button from '../../components/common/Button';
 import { colors } from '../../theme/colors';
 import { spacing, borderRadius } from '../../theme/spacing';
 import { typography } from '../../theme/typography';
 import { shadows } from '../../theme/shadows';
+import { resolveAttendee } from '../../utils/attendees';
 
 type ListNav = NativeStackNavigationProp<CalendarStackParamList>;
 
@@ -56,7 +56,7 @@ export default function ListView({ onAddPress }: ListViewProps = {}) {
   const events = useAppSelector((state) => state.events.events);
   const eventsByDate = useAppSelector((state) => state.events.eventsByDate);
   const members = useAppSelector((state) => state.family.members);
-  const memberNameMap = useAppSelector(selectMemberNameMap);
+  const userDisplayName = useAppSelector((state) => state.auth.user?.displayName);
   const filterMemberIds = useAppSelector((state) => state.calendar.filterMemberIds);
 
   const [rangeDays, setRangeDays] = useState(DEFAULT_RANGE_DAYS);
@@ -72,20 +72,24 @@ export default function ListView({ onAddPress }: ListViewProps = {}) {
       const ids = eventsByDate[key] || [];
       const dayEvents: RowEvent[] = ids
         .map((id) => events[id])
-        .filter((e): e is RowEvent => Boolean(e))
+        .filter((e): e is NonNullable<typeof e> => Boolean(e))
         .filter((e) => filterMemberIds.length === 0 || filterMemberIds.includes(e.familyMemberId))
-        .sort((a, b) => new Date(a.startTime).getTime() - new Date(b.startTime).getTime());
+        .sort((a, b) => new Date(a.startTime).getTime() - new Date(b.startTime).getTime())
+        .map((e) => ({
+          id: e.id,
+          title: e.title,
+          startTime: e.startTime,
+          endTime: e.endTime,
+          familyMemberId: e.familyMemberId,
+          thingsToBring: (e as { thingsToBring?: string }).thingsToBring,
+          externalAttendee: (e as { externalAttendee?: string }).externalAttendee,
+        }));
       if (dayEvents.length > 0) {
         out.push({ title: formatDateHeader(day), date: day, data: dayEvents });
       }
     }
     return out;
   }, [eventsByDate, events, filterMemberIds, rangeDays]);
-
-  const memberByIdEmoji = (memberId: string) => {
-    const m = members.find((x) => x.id === memberId);
-    return { emoji: m?.emoji, color: m?.avatarColor || colors.primary };
-  };
 
   const handleRowPress = (eventId: string) => {
     navigation.navigate('EventDetail', { eventId });
@@ -137,8 +141,7 @@ export default function ListView({ onAddPress }: ListViewProps = {}) {
           </View>
         )}
         renderItem={({ item, section }) => {
-          const { emoji, color } = memberByIdEmoji(item.familyMemberId);
-          const memberName = memberNameMap[item.familyMemberId] || 'Someone';
+          const attendee = resolveAttendee(item.familyMemberId, members, userDisplayName);
           const start = new Date(item.startTime);
           const sameDayAsHeader = isSameDay(start, section.date);
           return (
@@ -149,7 +152,7 @@ export default function ListView({ onAddPress }: ListViewProps = {}) {
                 hovered && styles.rowHover,
               ]}
               accessibilityRole="button"
-              accessibilityLabel={`${item.title} for ${memberName}`}
+              accessibilityLabel={`${item.title} for ${attendee.name}`}
             >
               <View style={styles.timeCol}>
                 <Text style={styles.timeText}>
@@ -161,13 +164,13 @@ export default function ListView({ onAddPress }: ListViewProps = {}) {
                   {item.title}
                 </Text>
                 <View style={styles.memberRow}>
-                  {emoji ? (
-                    <Text style={styles.memberEmoji}>{emoji}</Text>
+                  {attendee.emoji ? (
+                    <Text style={styles.memberEmoji}>{attendee.emoji}</Text>
                   ) : (
-                    <View style={[styles.memberDot, { backgroundColor: color }]} />
+                    <View style={[styles.memberDot, { backgroundColor: attendee.color }]} />
                   )}
                   <Text style={styles.memberName}>
-                    {memberName}
+                    {attendee.name}
                     {item.externalAttendee ? ` · for ${item.externalAttendee}` : ''}
                   </Text>
                 </View>

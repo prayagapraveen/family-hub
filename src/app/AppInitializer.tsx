@@ -4,6 +4,8 @@ import { useEffect } from 'react';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
 import { loadPreferences } from '../store/slices/settingsSlice';
 import { fetchTitlePresets, seedTitlePresets } from '../store/slices/titlePresetsSlice';
+import { setMembers } from '../store/slices/familySlice';
+import { familyService } from '../services/firebase/familyService';
 
 export function AppInitializer() {
   const dispatch = useAppDispatch();
@@ -27,6 +29,16 @@ export function AppInitializer() {
     dispatch(fetchTitlePresets(userId)).then(() => {
       dispatch(seedTitlePresets(userId));
     });
+  }, [dispatch, userId]);
+
+  // Subscribe to family members so they're available everywhere (modals,
+  // pickers, list/detail screens) without each surface having to fetch.
+  useEffect(() => {
+    if (!userId) return;
+    const unsubscribe = familyService.onFamilyMembersChanged(userId, (members) => {
+      dispatch(setMembers(members as any));
+    });
+    return unsubscribe;
   }, [dispatch, userId]);
 
   return null;
