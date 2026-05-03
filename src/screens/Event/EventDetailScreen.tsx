@@ -87,6 +87,7 @@ export default function EventDetailScreen() {
         <MemberAvatar
           name={memberName}
           color={member?.avatarColor || colors.primary}
+          emoji={member?.emoji}
           size="medium"
         />
         <View style={styles.rowText}>

@@ -28,11 +28,11 @@
 
 ## 4. Emoji Family Avatars
 
-- [ ] 4.1 Create `src/components/EmojiPicker/index.tsx` — grid of emojis from `CURATED_EMOJIS`, Pressable cells with hover scale + selected ring
-- [ ] 4.2 Update `MemberAvatar` to render `emoji` centered on a colored circle when present, else current colored-initial
-- [ ] 4.3 Edit `AddFamilyMemberScreen`: add EmojiPicker, pre-fill default emoji from `RELATIONSHIP_DEFAULT_EMOJI` when relationship changes (only if user hasn't manually picked), include `emoji` in the dispatch payload
-- [ ] 4.4 Verify emoji renders in: FamilyListScreen, EventDetailScreen, conflict cards on CreateEditEventScreen, list-view rows, quick-add member chips
-- [ ] 4.5 Add unit test for `MemberAvatar` rendering: with emoji, without emoji
+- [x] 4.1 Create `src/components/EmojiPicker/index.tsx` — grid of emojis from `CURATED_EMOJIS`, Pressable cells with hover scale + selected ring
+- [x] 4.2 Update `MemberAvatar` to render `emoji` centered on a colored circle when present, else current colored-initial (color used as ring + soft background tint when emoji is shown)
+- [x] 4.3 Edit `AddFamilyMemberScreen`: add EmojiPicker, pre-fill default emoji from `RELATIONSHIP_DEFAULT_EMOJI` when relationship changes (only if user hasn't manually picked), include `emoji` in the dispatch payload, plus a live avatar preview
+- [x] 4.4 Threaded `emoji` through `MemberAvatar` callers: FamilyListScreen, EventDetailScreen, CreateEditEventScreen (selectedMember pill + member picker modal). List view + quick-add member chips will pick it up when those land.
+- [x] 4.5 Add unit test for `MemberAvatar` rendering: with emoji, without emoji, uppercase initial
 
 ## 5. Quick-Add Modal
 

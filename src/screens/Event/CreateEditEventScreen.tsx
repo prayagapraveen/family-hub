@@ -121,7 +121,7 @@ export default function CreateEditEventScreen() {
         >
           {selectedMember ? (
             <View style={styles.selectedMember}>
-              <MemberAvatar name={selectedMember.name} color={selectedMember.avatarColor} size="small" />
+              <MemberAvatar name={selectedMember.name} color={selectedMember.avatarColor} emoji={selectedMember.emoji} size="small" />
               <Text style={styles.pickerText}>{selectedMember.name}</Text>
             </View>
           ) : (
@@ -141,7 +141,7 @@ export default function CreateEditEventScreen() {
                   style={[styles.memberOption, member.id === selectedMemberId && styles.memberSelected]}
                   onPress={() => { setSelectedMemberId(member.id); setShowMemberPicker(false); }}
                 >
-                  <MemberAvatar name={member.name} color={member.avatarColor} size="small" />
+                  <MemberAvatar name={member.name} color={member.avatarColor} emoji={member.emoji} size="small" />
                   <Text style={styles.memberOptionText}>{member.name}</Text>
                   <Text style={styles.memberRelation}>{member.relationship}</Text>
                 </TouchableOpacity>

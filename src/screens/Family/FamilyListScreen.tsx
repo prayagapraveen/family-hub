@@ -69,7 +69,7 @@ export default function FamilyListScreen() {
           }
           renderItem={({ item }) => (
             <View style={styles.card}>
-              <MemberAvatar name={item.name} color={item.avatarColor} size="large" />
+              <MemberAvatar name={item.name} color={item.avatarColor} emoji={item.emoji} size="large" />
               <View style={styles.info}>
                 <Text style={styles.name}>{item.name}</Text>
                 <Text style={styles.relation}>{item.relationship}</Text>

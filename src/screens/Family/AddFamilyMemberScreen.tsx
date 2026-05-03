@@ -9,6 +9,9 @@ import { Relationship } from '../../types/family';
 import TextInput from '../../components/common/TextInput';
 import Button from '../../components/common/Button';
 import { ResponsiveContainer } from '../../components/ResponsiveContainer';
+import { EmojiPicker } from '../../components/EmojiPicker';
+import MemberAvatar from '../../components/MemberAvatar';
+import { RELATIONSHIP_DEFAULT_EMOJI } from '../../utils/defaultEmojis';
 import { colors } from '../../theme/colors';
 import { spacing, borderRadius } from '../../theme/spacing';
 import { typography } from '../../theme/typography';
@@ -31,7 +34,21 @@ export default function AddFamilyMemberScreen() {
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [avatarColor, setAvatarColor] = useState(MEMBER_COLORS[0]);
+  const [emoji, setEmoji] = useState<string>(RELATIONSHIP_DEFAULT_EMOJI[Relationship.SPOUSE]);
+  const [emojiTouched, setEmojiTouched] = useState(false);
   const [errors, setErrors] = useState<Record<string, string | null>>({});
+
+  const handleRelationshipChange = (next: Relationship) => {
+    setRelationship(next);
+    if (!emojiTouched) {
+      setEmoji(RELATIONSHIP_DEFAULT_EMOJI[next]);
+    }
+  };
+
+  const handleEmojiChange = (next: string) => {
+    setEmoji(next);
+    setEmojiTouched(true);
+  };
 
   const handleSave = async () => {
     const newErrors: Record<string, string | null> = {};
@@ -55,6 +72,7 @@ export default function AddFamilyMemberScreen() {
           email: email.trim() || undefined,
           phone: phone.trim() || undefined,
           avatarColor,
+          emoji,
         },
       }),
     );
@@ -86,7 +104,7 @@ export default function AddFamilyMemberScreen() {
               return (
                 <Pressable
                   key={rel.value}
-                  onPress={() => setRelationship(rel.value)}
+                  onPress={() => handleRelationshipChange(rel.value)}
                   accessibilityLabel={rel.label}
                   accessibilityRole="button"
                   accessibilityState={active ? { selected: true } : {}}
@@ -100,6 +118,16 @@ export default function AddFamilyMemberScreen() {
                 </Pressable>
               );
             })}
+          </View>
+
+          <View style={styles.previewRow}>
+            <Text style={styles.fieldLabel}>Avatar preview</Text>
+            <MemberAvatar name={name || '?'} color={avatarColor} emoji={emoji} size="large" />
+          </View>
+
+          <Text style={styles.fieldLabel}>Emoji</Text>
+          <View style={styles.emojiWrap}>
+            <EmojiPicker value={emoji} onChange={handleEmojiChange} />
           </View>
 
           <TextInput
@@ -183,5 +211,7 @@ const styles = StyleSheet.create({
   colorCircle: { width: 40, height: 40, borderRadius: borderRadius.full },
   colorHover: { transform: [{ scale: 1.08 }] },
   colorSelected: { borderWidth: 3, borderColor: colors.text },
+  previewRow: { alignItems: 'center', marginBottom: spacing.lg },
+  emojiWrap: { marginBottom: spacing.lg },
   saveSection: { marginTop: spacing.md },
 });
