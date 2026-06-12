@@ -4,6 +4,7 @@ import { useAppSelector } from '../../store/hooks';
 import { selectBills } from '../../store/slices/billSlice';
 import {
   spendByMonth,
+  spendByWeek,
   topCosts,
   topRepeated,
   priceHistory,
@@ -11,7 +12,7 @@ import {
 } from '../../utils/spendingInsights';
 import type { Bill } from '../../types/bill';
 import { ResponsiveContainer } from '../../components/ResponsiveContainer';
-import { format, parse } from 'date-fns';
+import { format, parse, parseISO } from 'date-fns';
 import { colors } from '../../theme/colors';
 import { spacing, borderRadius } from '../../theme/spacing';
 import { typography } from '../../theme/typography';
@@ -22,6 +23,13 @@ const money = (n: number) => `${CCY} ${n.toFixed(2)}`;
 const monthLabel = (key: string) => {
   try {
     return format(parse(key, 'yyyy-MM', new Date()), 'MMM yyyy');
+  } catch {
+    return key;
+  }
+};
+const weekLabel = (key: string) => {
+  try {
+    return `Week of ${format(parseISO(key), 'd MMM')}`;
   } catch {
     return key;
   }
@@ -41,6 +49,7 @@ export default function InsightsScreen() {
   const bills = useAppSelector(selectBills);
 
   const months = useMemo(() => spendByMonth(bills).slice(0, 6), [bills]);
+  const weeks = useMemo(() => spendByWeek(bills).slice(0, 6), [bills]);
   const costs = useMemo(() => topCosts(bills, 5), [bills]);
   const repeated = useMemo(() => topRepeated(bills, 5), [bills]);
   const flags = useMemo(() => flagHighBills(bills), [bills]);
@@ -88,6 +97,15 @@ export default function InsightsScreen() {
               <View key={m.key} style={styles.spendRow}>
                 <Text style={styles.spendLabel}>{monthLabel(m.key)}</Text>
                 <Text style={styles.spendValue}>{money(m.total)}</Text>
+              </View>
+            ))}
+          </Card>
+
+          <Card title="Spend by week">
+            {weeks.map((w) => (
+              <View key={w.key} style={styles.spendRow}>
+                <Text style={styles.spendLabel}>{weekLabel(w.key)}</Text>
+                <Text style={styles.spendValue}>{money(w.total)}</Text>
               </View>
             ))}
           </Card>

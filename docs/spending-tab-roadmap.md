@@ -15,7 +15,7 @@ Related: OpenSpec change `openspec/changes/spending-insights/` (Phase 1, built).
 - Scan a **paid bill** → review (store, date, total, priced items) → save a
   structured bill (`families/{familyId}/bills`). Image never stored.
 - Bills list + bill detail + delete.
-- **Spend by month**.
+- **Spend by month** and **spend by week**.
 - **Top 5 costs** (cumulative spend per item).
 - **Top 5 repeated items** (occurrence count).
 - **Per-item price tracking** (latest price + ▲▼ vs the previous purchase).
@@ -24,11 +24,6 @@ Related: OpenSpec change `openspec/changes/spending-insights/` (Phase 1, built).
 ---
 
 ## ⏳ Deferred — discussed but NOT implemented
-
-### A. Built in code but not surfaced in the UI
-- **Weekly spend view.** `spendByWeek()` exists in `src/utils/spendingInsights.ts`
-  and is unit-tested, but the Insights screen currently shows **monthly only**.
-  Surfacing weekly is a small UI add (a second card / toggle).
 
 ### B. Phase 2 — "Family lifestyle dashboard" (needs item categorization)
 Requires classifying each item into a food category (veg / fruit / dairy /
