@@ -14,6 +14,7 @@ import {
 import { setUserDoc, loadUserDoc, setPendingJoinCode } from '../store/slices/authSlice';
 import { setShoppingItems, setShoppingPresets, resetShopping } from '../store/slices/shoppingSlice';
 import { setShops, resetShops } from '../store/slices/shopsSlice';
+import { setBills, resetBills } from '../store/slices/billSlice';
 import { familyService } from '../services/firebase/familyService';
 import { memberService } from '../services/firebase/memberService';
 import { invitationService } from '../services/firebase/invitationService';
@@ -21,6 +22,7 @@ import { userService } from '../services/firebase/userService';
 import { shoppingService } from '../services/firebase/shoppingService';
 import { shopsService } from '../services/firebase/shopsService';
 import { shoppingPresetsService } from '../services/firebase/shoppingPresetsService';
+import { billService } from '../services/firebase/billService';
 import { parseJoinUrl } from '../utils/joinUrl';
 
 export function AppInitializer() {
@@ -76,6 +78,7 @@ export function AppInitializer() {
       dispatch(setInvitations([]));
       dispatch(resetShopping());
       dispatch(resetShops());
+      dispatch(resetBills());
       return;
     }
 
@@ -105,6 +108,9 @@ export function AppInitializer() {
     const unsubPresets = shoppingPresetsService.subscribePresets(familyId, (presets) => {
       dispatch(setShoppingPresets(presets));
     });
+    const unsubBills = billService.subscribeBills(familyId, (bills) => {
+      dispatch(setBills(bills));
+    });
 
     return () => {
       unsubFamily();
@@ -113,6 +119,7 @@ export function AppInitializer() {
       unsubShops();
       unsubItems();
       unsubPresets();
+      unsubBills();
     };
   }, [dispatch, familyId]);
 

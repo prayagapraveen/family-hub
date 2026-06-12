@@ -50,7 +50,8 @@
       "Bash(curl -s -o /tmp/fh_b3.js -w '%{http_code}' 'http://localhost:8081/node_modules/expo/AppEntry.bundle?platform=web&dev=true&hot=false&lazy=true&transform.engine=hermes&transform.routerRoot=src%2Fapp&unstable_transformProfile=hermes-stable' --max-time 300)",
       "Skill(claude-api)",
       "Bash(curl -s -o /tmp/fh_b7.js -w '%{http_code}' 'http://localhost:8081/node_modules/expo/AppEntry.bundle?platform=web&dev=true&hot=false&lazy=true&transform.engine=hermes&transform.routerRoot=src%2Fapp&unstable_transformProfile=hermes-stable' --max-time 300)",
-      "Bash(python -c ' *)"
+      "Bash(python -c ' *)",
+      "Bash(curl -s -o /tmp/fh_b8.js -w '%{http_code}' 'http://localhost:8081/node_modules/expo/AppEntry.bundle?platform=web&dev=true&hot=false&lazy=true&transform.engine=hermes&transform.routerRoot=src%2Fapp&unstable_transformProfile=hermes-stable' --max-time 300)"
     ]
   }
 }

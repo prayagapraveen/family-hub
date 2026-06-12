@@ -3,6 +3,7 @@ import { Text } from 'react-native';
 import type { MainTabParamList } from './types';
 import { CalendarStackNavigator } from './CalendarStackNavigator';
 import { ShoppingStackNavigator } from './ShoppingStackNavigator';
+import { SpendingStackNavigator } from './SpendingStackNavigator';
 import { FamilyStackNavigator } from './FamilyStackNavigator';
 import { SettingsStackNavigator } from './SettingsStackNavigator';
 import { useBreakpoint } from '../hooks/useBreakpoint';
@@ -33,6 +34,8 @@ export function MainTabNavigator() {
         options={{ tabBarLabel: 'Calendar', tabBarIcon: ({ color }) => <Text style={{ fontSize: 20, color }}>📅</Text> }} />
       <Tab.Screen name="ShoppingTab" component={ShoppingStackNavigator}
         options={{ tabBarLabel: 'Shopping', tabBarIcon: ({ color }) => <Text style={{ fontSize: 20, color }}>🛒</Text> }} />
+      <Tab.Screen name="SpendingTab" component={SpendingStackNavigator}
+        options={{ tabBarLabel: 'Spending', tabBarIcon: ({ color }) => <Text style={{ fontSize: 20, color }}>💸</Text> }} />
       <Tab.Screen name="FamilyTab" component={FamilyStackNavigator}
         options={{ tabBarLabel: 'Family', tabBarIcon: ({ color }) => <Text style={{ fontSize: 20, color }}>👨‍👩‍👧</Text> }} />
       <Tab.Screen name="SettingsTab" component={SettingsStackNavigator}

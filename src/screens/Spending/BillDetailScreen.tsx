@@ -1,0 +1,98 @@
+import React from 'react';
+import { View, Text, StyleSheet, ScrollView, Alert } from 'react-native';
+import { useNavigation, useRoute } from '@react-navigation/native';
+import type { RouteProp } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import type { SpendingStackParamList } from '../../navigation/types';
+import { useAppDispatch, useAppSelector } from '../../store/hooks';
+import { selectBillById, deleteBill } from '../../store/slices/billSlice';
+import { selectFamilyId } from '../../store/slices/familySlice';
+import { ResponsiveContainer } from '../../components/ResponsiveContainer';
+import Button from '../../components/common/Button';
+import LoadingIndicator from '../../components/LoadingIndicator';
+import { format, parseISO } from 'date-fns';
+import { colors } from '../../theme/colors';
+import { spacing, borderRadius } from '../../theme/spacing';
+import { typography } from '../../theme/typography';
+
+type Nav = NativeStackNavigationProp<SpendingStackParamList, 'BillDetail'>;
+type Rt = RouteProp<SpendingStackParamList, 'BillDetail'>;
+
+const money = (n: number | null, ccy: string) => (n != null ? `${ccy} ${n.toFixed(2)}` : '—');
+
+export default function BillDetailScreen() {
+  const navigation = useNavigation<Nav>();
+  const route = useRoute<Rt>();
+  const dispatch = useAppDispatch();
+  const familyId = useAppSelector(selectFamilyId);
+  const bill = useAppSelector((s) => selectBillById(s, route.params.billId));
+
+  if (!bill) return <LoadingIndicator message="Loading bill…" />;
+  const ccy = bill.currency || 'CHF';
+
+  const handleDelete = () => {
+    Alert.alert('Delete bill', 'Remove this bill? This cannot be undone.', [
+      { text: 'Keep', style: 'cancel' },
+      {
+        text: 'Delete',
+        style: 'destructive',
+        onPress: () => {
+          if (familyId) dispatch(deleteBill({ familyId, billId: bill.id }));
+          navigation.goBack();
+        },
+      },
+    ]);
+  };
+
+  const qtyLabel = (q: number | null, u: string | null) =>
+    q != null ? `${q}${u && u !== 'pcs' ? ` ${u}` : u === 'pcs' ? ' pcs' : ''}` : '';
+
+  return (
+    <ResponsiveContainer style={styles.container}>
+      <ScrollView contentContainerStyle={styles.content}>
+        <Text style={styles.store}>{bill.storeName || 'Bill'}</Text>
+        <Text style={styles.meta}>
+          {(() => {
+            try {
+              return format(parseISO(bill.purchasedAt), 'EEEE, d MMM yyyy');
+            } catch {
+              return bill.purchasedAt;
+            }
+          })()}
+        </Text>
+        <Text style={styles.total}>{money(bill.total, ccy)}</Text>
+
+        <View style={styles.divider} />
+
+        {bill.items.map((it, i) => (
+          <View key={i} style={styles.itemRow}>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.itemName}>{it.name}</Text>
+              {qtyLabel(it.quantity, it.unit) ? <Text style={styles.itemMeta}>{qtyLabel(it.quantity, it.unit)}</Text> : null}
+            </View>
+            <Text style={styles.itemPrice}>{money(it.price, ccy)}</Text>
+          </View>
+        ))}
+        {bill.items.length === 0 ? <Text style={styles.itemMeta}>No itemized lines.</Text> : null}
+
+        <View style={styles.actions}>
+          <Button title="Delete bill" onPress={handleDelete} variant="text" fullWidth />
+        </View>
+      </ScrollView>
+    </ResponsiveContainer>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { flex: 1, backgroundColor: colors.background },
+  content: { padding: spacing.lg, paddingBottom: spacing.xxl },
+  store: { ...typography.h1, color: colors.text },
+  meta: { ...typography.body2, color: colors.textSecondary, marginTop: spacing.xs },
+  total: { ...typography.h2, color: colors.primary, marginTop: spacing.md },
+  divider: { height: 1, backgroundColor: colors.divider, marginVertical: spacing.lg },
+  itemRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.divider },
+  itemName: { ...typography.subtitle1, color: colors.text },
+  itemMeta: { ...typography.caption, color: colors.textSecondary, marginTop: 2 },
+  itemPrice: { ...typography.subtitle1, color: colors.text },
+  actions: { marginTop: spacing.xl },
+});

@@ -38,9 +38,16 @@ export type ShoppingStackParamList = {
   ShoppingMain: undefined;
 };
 
+export type SpendingStackParamList = {
+  SpendingMain: undefined;
+  BillDetail: { billId: string };
+  Insights: undefined;
+};
+
 export type MainTabParamList = {
   CalendarTab: NavigatorScreenParams<CalendarStackParamList>;
   ShoppingTab: NavigatorScreenParams<ShoppingStackParamList>;
+  SpendingTab: NavigatorScreenParams<SpendingStackParamList>;
   FamilyTab: NavigatorScreenParams<FamilyStackParamList>;
   SettingsTab: NavigatorScreenParams<SettingsStackParamList>;
 };
@@ -57,6 +64,7 @@ export type CalendarScreenProps<T extends keyof CalendarStackParamList> = Native
 export type FamilyScreenProps<T extends keyof FamilyStackParamList> = NativeStackScreenProps<FamilyStackParamList, T>;
 export type SettingsScreenProps<T extends keyof SettingsStackParamList> = NativeStackScreenProps<SettingsStackParamList, T>;
 export type ShoppingScreenProps<T extends keyof ShoppingStackParamList> = NativeStackScreenProps<ShoppingStackParamList, T>;
+export type SpendingScreenProps<T extends keyof SpendingStackParamList> = NativeStackScreenProps<SpendingStackParamList, T>;
 export type OnboardingScreenProps<T extends keyof OnboardingStackParamList> = NativeStackScreenProps<OnboardingStackParamList, T>;
 
 declare global {

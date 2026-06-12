@@ -38,6 +38,10 @@ const TRAILING_PRICE = /\s*-?\s*(chf|fr\.?|eur|usd|\$|€)?\s*\d+[.,]\d{2}\s*(ch
 // A leading article/SKU code (a long run of digits), e.g. "760123 Milk" → "Milk".
 const LEADING_CODE = /^\s*\d{4,}\s+/;
 const HAS_LETTER = /[a-zA-ZÀ-ÿ]/;
+// A bare monetary amount, e.g. "12.50", "-2,00".
+const AMOUNT = /-?\d+[.,]\d{2}/;
+// Keywords that label the grand total (excluding sub-totals).
+const TOTAL_WORDS = new Set(['total', 'summe', 'saldo', 'betrag', 'gesamt', 'gesamtbetrag', 'totale']);
 // Quantity + unit anywhere in the line, e.g. "1.230 kg", "0,5 L", "500 ml".
 const QTY_UNIT = /(\d+(?:[.,]\d+)?)\s*(kg|g|gr|ml|lt|ltr|l|stk|stck|pcs|pc|pkg|pk|pack)\b/i;
 // Leading multiplier, e.g. "2 x Milk", "3x Eggs".
@@ -109,6 +113,14 @@ function cleanName(s: string): string {
 function parseItemLine(raw: string): ExtractedItem | null {
   let line = raw.replace(LEADING_CODE, '').trim();
 
+  // Capture the line price before it is stripped from the name.
+  let price: number | null = null;
+  const pm = line.match(TRAILING_PRICE);
+  if (pm) {
+    const amt = pm[0].match(AMOUNT);
+    if (amt) price = toNumber(amt[0]);
+  }
+
   let quantity: number | null = null;
   let unit: QuantityUnit | null = null;
 
@@ -129,7 +141,28 @@ function parseItemLine(raw: string): ExtractedItem | null {
 
   const name = cleanName(line);
   if (!HAS_LETTER.test(name) || name.length < 2) return null;
-  return { name, quantity: quantity != null && !Number.isNaN(quantity) ? quantity : null, unit };
+  return {
+    name,
+    quantity: quantity != null && !Number.isNaN(quantity) ? quantity : null,
+    unit,
+    price: price != null && !Number.isNaN(price) ? price : null,
+  };
+}
+
+// The grand total: the largest amount on a line labelled total/summe/…,
+// excluding sub-total lines. Null when none is found.
+function detectTotal(lines: string[]): number | null {
+  let best: number | null = null;
+  for (const line of lines) {
+    const tokens = line.toLowerCase().split(/[^a-zà-ÿ]+/).filter(Boolean);
+    if (tokens.includes('subtotal') || tokens.includes('zwischensumme')) continue;
+    if (!tokens.some((t) => TOTAL_WORDS.has(t))) continue;
+    const amt = line.match(AMOUNT);
+    if (!amt) continue;
+    const value = toNumber(amt[0]);
+    if (!Number.isNaN(value) && (best == null || value > best)) best = value;
+  }
+  return best;
 }
 
 /**
@@ -153,5 +186,5 @@ export function parseReceiptText(text: string): ExtractedReceipt {
     if (item) items.push(item);
   });
 
-  return { shopName, items };
+  return { shopName, items, total: detectTotal(lines) };
 }

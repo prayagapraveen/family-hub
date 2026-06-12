@@ -8,6 +8,7 @@ import labelReducer from '../store/slices/labelSlice';
 import titlePresetsReducer from '../store/slices/titlePresetsSlice';
 import shoppingReducer from '../store/slices/shoppingSlice';
 import shopsReducer from '../store/slices/shopsSlice';
+import billReducer from '../store/slices/billSlice';
 
 export const store = configureStore({
   reducer: {
@@ -20,6 +21,7 @@ export const store = configureStore({
     titlePresets: titlePresetsReducer,
     shopping: shoppingReducer,
     shops: shopsReducer,
+    bills: billReducer,
   },
 });
 
