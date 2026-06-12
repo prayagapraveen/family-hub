@@ -34,7 +34,12 @@ export default function EventDetailScreen() {
     return <LoadingIndicator message="Loading event..." />;
   }
 
-  const attendee = resolveAttendee(event.familyMemberId, members, userDisplayName);
+  const attendee = resolveAttendee(
+    event.familyMemberId,
+    members,
+    userDisplayName,
+    (event as { attendeeNameSnapshot?: string }).attendeeNameSnapshot,
+  );
   const label = event.labelId ? labels.find((l) => l.id === event.labelId) : null;
   const startDate = new Date(event.startTime);
   const endDate = new Date(event.endTime);
@@ -154,6 +159,20 @@ export default function EventDetailScreen() {
           </View>
         </View>
       )}
+
+      {/* Authorship */}
+      {(() => {
+        const createdBy = (event as { createdBy?: string }).createdBy;
+        if (!createdBy) return null;
+        const author = members.find((m) => m.uid === createdBy);
+        const name = author?.name ?? 'a removed member';
+        return (
+          <View style={styles.section}>
+            <Text style={styles.label}>Added by</Text>
+            <Text style={styles.value}>{author ? name : `${name}`}</Text>
+          </View>
+        );
+      })()}
 
       {/* Actions */}
       {!isCancelled && (

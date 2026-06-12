@@ -18,25 +18,29 @@ import { DEFAULT_TITLE_PRESETS, AUTO_PROMOTE_THRESHOLD } from '../../utils/const
 import { normalizeTitle } from '../../utils/defaultEmojis';
 import { titleUsageService } from './titleUsageService';
 
-const presetsCollection = (uid: string) => collection(db, 'users', uid, 'titlePresets');
+const presetsCollection = (familyId: string) =>
+  collection(db, 'families', familyId, 'titlePresets');
 
 export const titlePresetsService = {
-  getPresets: async (uid: string): Promise<TitlePreset[]> => {
-    const snap = await getDocs(query(presetsCollection(uid), orderBy('position', 'asc')));
+  getPresets: async (familyId: string): Promise<TitlePreset[]> => {
+    const snap = await getDocs(query(presetsCollection(familyId), orderBy('position', 'asc')));
     return snap.docs.map((d) => ({ id: d.id, ...d.data() } as TitlePreset));
   },
 
   addPreset: async (
-    uid: string,
+    familyId: string,
     preset: { name: string; defaultLabelId?: string; source?: TitlePresetSource },
+    byUid: string,
   ): Promise<string> => {
-    const existing = await titlePresetsService.getPresets(uid);
+    const existing = await titlePresetsService.getPresets(familyId);
     const nextPosition = existing.length === 0 ? 0 : Math.max(...existing.map((p) => p.position)) + 1;
-    const docRef = await addDoc(presetsCollection(uid), {
+    const docRef = await addDoc(presetsCollection(familyId), {
       name: preset.name,
       defaultLabelId: preset.defaultLabelId,
       position: nextPosition,
       source: preset.source ?? 'user',
+      createdBy: byUid,
+      updatedBy: byUid,
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
     });
@@ -44,41 +48,45 @@ export const titlePresetsService = {
   },
 
   updatePreset: async (
-    uid: string,
+    familyId: string,
     presetId: string,
     data: Partial<Omit<TitlePreset, 'id' | 'createdAt' | 'updatedAt'>>,
+    byUid: string,
   ): Promise<void> => {
-    await updateDoc(doc(presetsCollection(uid), presetId), {
+    await updateDoc(doc(presetsCollection(familyId), presetId), {
       ...data,
+      updatedBy: byUid,
       updatedAt: serverTimestamp(),
     });
   },
 
-  deletePreset: async (uid: string, presetId: string): Promise<void> => {
-    await deleteDoc(doc(presetsCollection(uid), presetId));
+  deletePreset: async (familyId: string, presetId: string): Promise<void> => {
+    await deleteDoc(doc(presetsCollection(familyId), presetId));
   },
 
-  onPresetsChanged: (uid: string, callback: (presets: TitlePreset[]) => void): Unsubscribe => {
-    return onSnapshot(query(presetsCollection(uid), orderBy('position', 'asc')), (snap) => {
+  onPresetsChanged: (familyId: string, callback: (presets: TitlePreset[]) => void): Unsubscribe => {
+    return onSnapshot(query(presetsCollection(familyId), orderBy('position', 'asc')), (snap) => {
       const presets = snap.docs.map((d) => ({ id: d.id, ...d.data() } as TitlePreset));
       callback(presets);
     });
   },
 
   /**
-   * Seeds default presets only when the user's collection is empty.
-   * Idempotent: re-runs no-op once any preset exists, including ones the user has deleted.
+   * Seeds default presets only when the family's collection is empty.
+   * Idempotent: re-runs no-op once any preset exists, including ones the family has deleted.
    */
-  seedDefaultsIfEmpty: async (uid: string): Promise<boolean> => {
-    const existing = await titlePresetsService.getPresets(uid);
+  seedDefaultsIfEmpty: async (familyId: string, byUid: string): Promise<boolean> => {
+    const existing = await titlePresetsService.getPresets(familyId);
     if (existing.length > 0) return false;
     const batch = writeBatch(db);
     DEFAULT_TITLE_PRESETS.forEach((name, idx) => {
-      const ref = doc(presetsCollection(uid));
+      const ref = doc(presetsCollection(familyId));
       batch.set(ref, {
         name,
         position: idx,
         source: 'default' as TitlePresetSource,
+        createdBy: byUid,
+        updatedBy: byUid,
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
       });
@@ -93,23 +101,25 @@ export const titlePresetsService = {
    * preset with the same normalized name already exists or if usage is suppressed.
    */
   autoPromoteIfThresholdReached: async (
-    uid: string,
+    familyId: string,
     originalTitle: string,
     useCount: number,
-    suppressed?: boolean,
+    suppressed: boolean | undefined,
+    byUid: string,
   ): Promise<TitlePreset | null> => {
     if (useCount !== AUTO_PROMOTE_THRESHOLD) return null;
     if (suppressed) return null;
 
     const normalized = normalizeTitle(originalTitle);
-    const existing = await titlePresetsService.getPresets(uid);
+    const existing = await titlePresetsService.getPresets(familyId);
     const dup = existing.find((p) => normalizeTitle(p.name) === normalized);
     if (dup) return null;
 
-    const id = await titlePresetsService.addPreset(uid, {
-      name: originalTitle.trim(),
-      source: 'auto',
-    });
+    const id = await titlePresetsService.addPreset(
+      familyId,
+      { name: originalTitle.trim(), source: 'auto' },
+      byUid,
+    );
     return {
       id,
       name: originalTitle.trim(),

@@ -1,0 +1,157 @@
+import type { ExtractedItem, ExtractedReceipt } from '../types/receipt';
+import type { QuantityUnit } from '../types/shopping';
+
+// Pure receipt-text → candidate-items heuristics. No OCR/Firebase imports, so this
+// is fully unit-testable. It deliberately does NOT expand abbreviations — that is
+// left to the review step (or a future cleanup model).
+
+// Known store names → canonical display label (best-effort shop detection).
+const KNOWN_SHOPS: Record<string, string> = {
+  coop: 'COOP',
+  migros: 'Migros',
+  denner: 'Denner',
+  aldi: 'Aldi',
+  lidl: 'Lidl',
+  ikea: 'IKEA',
+  manor: 'Manor',
+  spar: 'Spar',
+  volg: 'Volg',
+  landi: 'Landi',
+};
+
+// Single words that, when present as a whole token, mark a non-item line.
+// Token (not substring) matching avoids false drops like "Mars Bar" or "Fondue".
+const NON_ITEM_WORDS = new Set([
+  'total', 'subtotal', 'zwischensumme', 'summe', 'saldo', 'betrag', 'tax', 'vat', 'mwst', 'tva',
+  'iva', 'change', 'rückgeld', 'ruckgeld', 'cash', 'card', 'karte', 'visa', 'mastercard',
+  'maestro', 'twint', 'balance', 'due', 'loyalty', 'points', 'punkte', 'rabatt', 'discount',
+  'rounding', 'rundung', 'thank', 'danke', 'merci', 'receipt', 'quittung', 'beleg', 'tel',
+  'datum', 'uhr', 'cashier', 'kasse', 'filiale',
+]);
+// Substrings that mark a non-item line regardless of tokenization (URLs).
+const NON_ITEM_SUBSTR = ['http', 'www'];
+
+// A line that is only a price (optionally with currency), e.g. "12.50", "CHF -2,00".
+const PRICE_ONLY = /^\s*-?\s*(chf|fr\.?|eur|usd|\$|€)?\s*\d+[.,]\d{2}\s*(chf|fr\.?|eur|usd|\$|€)?\s*$/i;
+// A trailing price to strip from an item line, e.g. "Bananas 2.30" → "Bananas".
+const TRAILING_PRICE = /\s*-?\s*(chf|fr\.?|eur|usd|\$|€)?\s*\d+[.,]\d{2}\s*(chf|fr\.?|eur|usd|\$|€)?\s*$/i;
+// A leading article/SKU code (a long run of digits), e.g. "760123 Milk" → "Milk".
+const LEADING_CODE = /^\s*\d{4,}\s+/;
+const HAS_LETTER = /[a-zA-ZÀ-ÿ]/;
+// Quantity + unit anywhere in the line, e.g. "1.230 kg", "0,5 L", "500 ml".
+const QTY_UNIT = /(\d+(?:[.,]\d+)?)\s*(kg|g|gr|ml|lt|ltr|l|stk|stck|pcs|pc|pkg|pk|pack)\b/i;
+// Leading multiplier, e.g. "2 x Milk", "3x Eggs".
+const LEADING_MULTIPLIER = /^(\d+)\s*[x×*]\s*(\S.*)$/i;
+
+function mapUnit(raw: string): QuantityUnit | null {
+  switch (raw.toLowerCase().replace(/[^a-z]/g, '')) {
+    case 'kg':
+      return 'kg';
+    case 'g':
+    case 'gr':
+      return 'g';
+    case 'l':
+    case 'lt':
+    case 'ltr':
+      return 'L';
+    case 'ml':
+      return 'ml';
+    case 'stk':
+    case 'stck':
+    case 'pc':
+    case 'pcs':
+      return 'pcs';
+    case 'pack':
+    case 'pk':
+    case 'pkg':
+      return 'pack';
+    default:
+      return null;
+  }
+}
+
+const toNumber = (s: string): number => parseFloat(s.replace(',', '.'));
+
+function isNonItem(line: string): boolean {
+  if (PRICE_ONLY.test(line)) return true;
+  if (!HAS_LETTER.test(line)) return true; // digits/punctuation only
+  const lower = line.toLowerCase();
+  if (NON_ITEM_SUBSTR.some((s) => lower.includes(s))) return true;
+  const tokens = lower.split(/[^a-zà-ÿ]+/).filter(Boolean);
+  return tokens.some((t) => NON_ITEM_WORDS.has(t));
+}
+
+const HEADER_LINES = 6;
+
+function shopTokenIn(line: string): string | null {
+  const tokens = line.toLowerCase().split(/[^a-zà-ÿ]+/).filter(Boolean);
+  for (const t of tokens) if (KNOWN_SHOPS[t]) return KNOWN_SHOPS[t];
+  return null;
+}
+
+function detectShop(lines: string[]): string | null {
+  for (const line of lines.slice(0, HEADER_LINES)) {
+    const hit = shopTokenIn(line);
+    if (hit) return hit;
+  }
+  return null;
+}
+
+function cleanName(s: string): string {
+  return s
+    .replace(TRAILING_PRICE, '')
+    .replace(/[\s.,;:_-]+$/g, '')
+    .replace(/^[\s.,;:_-]+/g, '')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+}
+
+function parseItemLine(raw: string): ExtractedItem | null {
+  let line = raw.replace(LEADING_CODE, '').trim();
+
+  let quantity: number | null = null;
+  let unit: QuantityUnit | null = null;
+
+  // Prefer an explicit unit (kg/g/L/ml/pack); fall back to a leading "N x" multiplier.
+  const unitMatch = line.match(QTY_UNIT);
+  if (unitMatch) {
+    quantity = toNumber(unitMatch[1]);
+    unit = mapUnit(unitMatch[2]);
+    line = (line.slice(0, unitMatch.index) + line.slice((unitMatch.index ?? 0) + unitMatch[0].length)).trim();
+  } else {
+    const mult = line.match(LEADING_MULTIPLIER);
+    if (mult) {
+      quantity = toNumber(mult[1]);
+      unit = 'pcs';
+      line = mult[2];
+    }
+  }
+
+  const name = cleanName(line);
+  if (!HAS_LETTER.test(name) || name.length < 2) return null;
+  return { name, quantity: quantity != null && !Number.isNaN(quantity) ? quantity : null, unit };
+}
+
+/**
+ * Turn raw receipt text (from OCR or a PDF text layer) into a best-effort
+ * `{ shopName, items[] }`. Pure and deterministic.
+ */
+export function parseReceiptText(text: string): ExtractedReceipt {
+  const lines = (text ?? '')
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter((l) => l.length > 0);
+
+  const shopName = detectShop(lines);
+
+  const items: ExtractedItem[] = [];
+  lines.forEach((line, idx) => {
+    if (isNonItem(line)) return;
+    // Drop the store-name line(s) in the header region so the header isn't an item.
+    if (idx < HEADER_LINES && shopTokenIn(line)) return;
+    const item = parseItemLine(line);
+    if (item) items.push(item);
+  });
+
+  return { shopName, items };
+}

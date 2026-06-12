@@ -1,15 +1,32 @@
 import { useAuth } from '../hooks/useAuth';
 import { useNotifications } from '../hooks/useNotifications';
 import { useEffect } from 'react';
+import { Platform } from 'react-native';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
 import { loadPreferences } from '../store/slices/settingsSlice';
 import { fetchTitlePresets, seedTitlePresets } from '../store/slices/titlePresetsSlice';
-import { setMembers } from '../store/slices/familySlice';
+import {
+  setFamily,
+  setMembers,
+  setInvitations,
+  resetFamily,
+} from '../store/slices/familySlice';
+import { setUserDoc, loadUserDoc, setPendingJoinCode } from '../store/slices/authSlice';
+import { setShoppingItems, setShoppingPresets, resetShopping } from '../store/slices/shoppingSlice';
+import { setShops, resetShops } from '../store/slices/shopsSlice';
 import { familyService } from '../services/firebase/familyService';
+import { memberService } from '../services/firebase/memberService';
+import { invitationService } from '../services/firebase/invitationService';
+import { userService } from '../services/firebase/userService';
+import { shoppingService } from '../services/firebase/shoppingService';
+import { shopsService } from '../services/firebase/shopsService';
+import { shoppingPresetsService } from '../services/firebase/shoppingPresetsService';
+import { parseJoinUrl } from '../utils/joinUrl';
 
 export function AppInitializer() {
   const dispatch = useAppDispatch();
   const userId = useAppSelector((state) => state.auth.user?.uid);
+  const familyId = useAppSelector((state) => state.auth.userDoc?.familyId ?? null);
 
   // Listen for auth state changes
   useAuth();
@@ -22,24 +39,82 @@ export function AppInitializer() {
     dispatch(loadPreferences());
   }, [dispatch]);
 
-  // Once we know who the user is, fetch their title presets and seed defaults
-  // if they have none. Idempotent — seedTitlePresets no-ops on subsequent runs.
+  // Capture a join code from the current URL (web only) so the JoinFamilyScreen
+  // can pre-fill it. Works for both signed-out (auth → onboarding → join) and
+  // signed-in-needs-onboarding flows. The pending code is consumed on read.
   useEffect(() => {
-    if (!userId) return;
-    dispatch(fetchTitlePresets(userId)).then(() => {
-      dispatch(seedTitlePresets(userId));
+    if (Platform.OS !== 'web') return;
+    if (typeof window === 'undefined') return;
+    if (!window.location?.pathname?.startsWith('/join')) return;
+    const parsed = parseJoinUrl(window.location.href);
+    if (parsed.code) {
+      dispatch(setPendingJoinCode(parsed.code));
+    }
+  }, [dispatch]);
+
+  // Subscribe to the users/{uid} doc whenever the auth user changes.
+  // This drives onboarding-vs-main routing in MainNavigator.
+  useEffect(() => {
+    if (!userId) {
+      dispatch(setUserDoc(null));
+      dispatch(resetFamily());
+      return;
+    }
+    dispatch(loadUserDoc(userId));
+    const unsub = userService.subscribeUserDoc(userId, (user) => {
+      dispatch(setUserDoc(user));
     });
+    return unsub;
   }, [dispatch, userId]);
 
-  // Subscribe to family members so they're available everywhere (modals,
-  // pickers, list/detail screens) without each surface having to fetch.
+  // Once we know the family, subscribe to family doc + members + invitations
+  // and fetch/seed title presets.
   useEffect(() => {
-    if (!userId) return;
-    const unsubscribe = familyService.onFamilyMembersChanged(userId, (members) => {
-      dispatch(setMembers(members as any));
+    if (!familyId) {
+      dispatch(setFamily(null));
+      dispatch(setMembers([]));
+      dispatch(setInvitations([]));
+      dispatch(resetShopping());
+      dispatch(resetShops());
+      return;
+    }
+
+    const unsubFamily = familyService.subscribeFamily(familyId, (family) => {
+      dispatch(setFamily(family));
     });
-    return unsubscribe;
-  }, [dispatch, userId]);
+    const unsubMembers = memberService.subscribeMembers(familyId, (members) => {
+      dispatch(setMembers(members));
+    });
+    const unsubInvitations = invitationService.subscribeActiveInvitations(familyId, (invs) => {
+      dispatch(setInvitations(invs));
+    });
+
+    dispatch(fetchTitlePresets(familyId)).then(() => {
+      dispatch(seedTitlePresets(familyId));
+    });
+
+    // Shopping list: shops, items, and item presets are all family-scoped and
+    // live-updated. Seeding default shops and archiving stale items happen
+    // lazily when the Shopping screen mounts (see ShoppingScreen).
+    const unsubShops = shopsService.subscribeShops(familyId, (shops) => {
+      dispatch(setShops(shops));
+    });
+    const unsubItems = shoppingService.subscribeItems(familyId, (items) => {
+      dispatch(setShoppingItems(items));
+    });
+    const unsubPresets = shoppingPresetsService.subscribePresets(familyId, (presets) => {
+      dispatch(setShoppingPresets(presets));
+    });
+
+    return () => {
+      unsubFamily();
+      unsubMembers();
+      unsubInvitations();
+      unsubShops();
+      unsubItems();
+      unsubPresets();
+    };
+  }, [dispatch, familyId]);
 
   return null;
 }

@@ -1,6 +1,7 @@
 import { Relationship } from '../types/family';
 
 export const RELATIONSHIP_DEFAULT_EMOJI: Record<Relationship, string> = {
+  [Relationship.SELF]: '🙋',
   [Relationship.SPOUSE]: '💑',
   [Relationship.CHILD]: '🧒',
   [Relationship.PARENT]: '👵',

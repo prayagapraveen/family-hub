@@ -5,8 +5,9 @@ import { titlePresetsService } from '../../services/firebase/titlePresetsService
 
 interface FamilyEvent {
   id: string;
-  userId: string;
+  familyId: string;
   familyMemberId: string;
+  attendeeNameSnapshot?: string;
   title: string;
   location?: string;
   startTime: string;
@@ -14,6 +15,8 @@ interface FamilyEvent {
   notes?: string;
   status: string;
   labelId?: string;
+  createdBy?: string;
+  updatedBy?: string;
   createdAt: string;
   updatedAt: string;
 }
@@ -45,15 +48,28 @@ function groupByDate(events: Record<string, FamilyEvent>): Record<string, string
   return grouped;
 }
 
+function getCtx(getState: () => unknown) {
+  const state = getState() as {
+    auth: { user: { uid: string } | null };
+    family: { family: { familyId: string } | null };
+  };
+  return {
+    uid: state.auth.user?.uid,
+    familyId: state.family.family?.familyId,
+  };
+}
+
 export const fetchEventsForDateRange = createAsyncThunk(
   'events/fetchForDateRange',
   async (
-    { userId, startDate, endDate }: { userId: string; startDate: string; endDate: string },
-    { dispatch, rejectWithValue },
+    { startDate, endDate }: { startDate: string; endDate: string },
+    { dispatch, rejectWithValue, getState },
   ) => {
     try {
-      const events = await eventService.getEventsForDateRange(userId, startDate, endDate);
-      dispatch(setEvents(events as FamilyEvent[]));
+      const { familyId } = getCtx(getState);
+      if (!familyId) return [];
+      const events = await eventService.getEventsForDateRange(familyId, startDate, endDate);
+      dispatch(setEvents(events as unknown as FamilyEvent[]));
       return events;
     } catch (e: any) {
       return rejectWithValue(e.message);
@@ -63,21 +79,24 @@ export const fetchEventsForDateRange = createAsyncThunk(
 
 export const createEvent = createAsyncThunk(
   'events/create',
-  async (eventData: any, { rejectWithValue }) => {
+  async (eventData: any, { rejectWithValue, getState }) => {
     try {
-      const id = await eventService.createEvent(eventData);
+      const { familyId, uid } = getCtx(getState);
+      if (!familyId || !uid) return rejectWithValue('Not signed in to a family');
+      const id = await eventService.createEvent(familyId, eventData, uid);
 
       // Track title usage and auto-promote at threshold. Failures here must not
       // block the event create — log and move on.
-      if (eventData.userId && typeof eventData.title === 'string' && eventData.title.trim()) {
+      if (typeof eventData.title === 'string' && eventData.title.trim()) {
         try {
-          const usage = await titleUsageService.recordTitleUse(eventData.userId, eventData.title);
+          const usage = await titleUsageService.recordTitleUse(familyId, eventData.title);
           if (usage) {
             await titlePresetsService.autoPromoteIfThresholdReached(
-              eventData.userId,
+              familyId,
               eventData.title,
               usage.useCount,
               usage.suppressed,
+              uid,
             );
           }
         } catch (err) {
@@ -85,7 +104,7 @@ export const createEvent = createAsyncThunk(
         }
       }
 
-      return { id, ...eventData };
+      return { id, ...eventData, familyId };
     } catch (e: any) {
       return rejectWithValue(e.message);
     }
@@ -94,9 +113,14 @@ export const createEvent = createAsyncThunk(
 
 export const updateEvent = createAsyncThunk(
   'events/update',
-  async ({ eventId, data }: { eventId: string; data: Partial<FamilyEvent> }, { rejectWithValue }) => {
+  async (
+    { eventId, data }: { eventId: string; data: Partial<FamilyEvent> },
+    { rejectWithValue, getState },
+  ) => {
     try {
-      await eventService.updateEvent(eventId, data);
+      const { familyId, uid } = getCtx(getState);
+      if (!familyId || !uid) return rejectWithValue('Not signed in to a family');
+      await eventService.updateEvent(familyId, eventId, data, uid);
       return { eventId, data };
     } catch (e: any) {
       return rejectWithValue(e.message);
@@ -106,9 +130,11 @@ export const updateEvent = createAsyncThunk(
 
 export const deleteEvent = createAsyncThunk(
   'events/delete',
-  async (eventId: string, { rejectWithValue }) => {
+  async (eventId: string, { rejectWithValue, getState }) => {
     try {
-      await eventService.deleteEvent(eventId);
+      const { familyId, uid } = getCtx(getState);
+      if (!familyId || !uid) return rejectWithValue('Not signed in to a family');
+      await eventService.deleteEvent(familyId, eventId, uid);
       return eventId;
     } catch (e: any) {
       return rejectWithValue(e.message);
@@ -130,6 +156,10 @@ const eventSlice = createSlice({
       });
       state.events = { ...state.events, ...eventsMap };
       state.eventsByDate = groupByDate(state.events);
+    },
+    resetEvents: (state) => {
+      state.events = {};
+      state.eventsByDate = {};
     },
   },
   extraReducers: (builder) => {
@@ -175,7 +205,7 @@ const eventSlice = createSlice({
   },
 });
 
-export const { setSelectedEvent, setEvents } = eventSlice.actions;
+export const { setSelectedEvent, setEvents, resetEvents } = eventSlice.actions;
 export default eventSlice.reducer;
 
 export const selectEventsForDate = createSelector(

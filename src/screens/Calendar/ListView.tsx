@@ -141,7 +141,12 @@ export default function ListView({ onAddPress }: ListViewProps = {}) {
           </View>
         )}
         renderItem={({ item, section }) => {
-          const attendee = resolveAttendee(item.familyMemberId, members, userDisplayName);
+          const attendee = resolveAttendee(
+            item.familyMemberId,
+            members,
+            userDisplayName,
+            (item as { attendeeNameSnapshot?: string }).attendeeNameSnapshot,
+          );
           const start = new Date(item.startTime);
           const sameDayAsHeader = isSameDay(start, section.date);
           return (

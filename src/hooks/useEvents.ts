@@ -1,25 +1,26 @@
 import { useEffect, useCallback } from 'react';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
 import { fetchEventsForDateRange, setEvents } from '../store/slices/eventSlice';
+import { selectFamilyId } from '../store/slices/familySlice';
 import { eventService } from '../services/firebase/eventService';
 import { startOfMonth, endOfMonth, format } from 'date-fns';
 
 export function useEvents() {
   const dispatch = useAppDispatch();
-  const { user } = useAppSelector((state) => state.auth);
+  const familyId = useAppSelector(selectFamilyId);
   const { selectedDate } = useAppSelector((state) => state.calendar);
   const { events, eventsByDate, isLoading, error } = useAppSelector((state) => state.events);
 
   // Set up real-time listener for the current month
   useEffect(() => {
-    if (!user) return;
+    if (!familyId) return;
 
     const date = new Date(selectedDate);
     const monthStart = format(startOfMonth(date), 'yyyy-MM-dd');
     const monthEnd = format(endOfMonth(date), 'yyyy-MM-dd');
 
     const unsubscribe = eventService.onEventsChanged(
-      user.uid,
+      familyId,
       monthStart,
       monthEnd,
       (updatedEvents) => {
@@ -28,15 +29,15 @@ export function useEvents() {
     );
 
     return unsubscribe;
-  }, [user, selectedDate, dispatch]);
+  }, [familyId, selectedDate, dispatch]);
 
   const refreshEvents = useCallback(() => {
-    if (!user) return;
+    if (!familyId) return;
     const date = new Date(selectedDate);
     const monthStart = format(startOfMonth(date), 'yyyy-MM-dd');
     const monthEnd = format(endOfMonth(date), 'yyyy-MM-dd');
-    dispatch(fetchEventsForDateRange({ userId: user.uid, startDate: monthStart, endDate: monthEnd }));
-  }, [user, selectedDate, dispatch]);
+    dispatch(fetchEventsForDateRange({ startDate: monthStart, endDate: monthEnd }));
+  }, [familyId, selectedDate, dispatch]);
 
   return { events, eventsByDate, isLoading, error, refreshEvents };
 }

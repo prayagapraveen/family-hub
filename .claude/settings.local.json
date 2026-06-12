@@ -39,7 +39,18 @@
       "Bash(npm run:*)",
       "Bash(npm test:*)",
       "WebSearch",
-      "Bash(openspec *)"
+      "Bash(openspec *)",
+      "Bash(npx jest *)",
+      "Bash(npx tsc *)",
+      "Skill(run)",
+      "Bash(curl -s -o /tmp/fh_index.html -w \"%{http_code}\" http://localhost:8081/ --max-time 90)",
+      "Read(//tmp/**)",
+      "Bash(npx openspec *)",
+      "Bash(curl -s -o /tmp/fh_bundle2.js -w '%{http_code}' 'http://localhost:8081/node_modules/expo/AppEntry.bundle?platform=web&dev=true&hot=false&lazy=true&transform.engine=hermes&transform.routerRoot=src%2Fapp&unstable_transformProfile=hermes-stable' --max-time 300)",
+      "Bash(curl -s -o /tmp/fh_b3.js -w '%{http_code}' 'http://localhost:8081/node_modules/expo/AppEntry.bundle?platform=web&dev=true&hot=false&lazy=true&transform.engine=hermes&transform.routerRoot=src%2Fapp&unstable_transformProfile=hermes-stable' --max-time 300)",
+      "Skill(claude-api)",
+      "Bash(curl -s -o /tmp/fh_b7.js -w '%{http_code}' 'http://localhost:8081/node_modules/expo/AppEntry.bundle?platform=web&dev=true&hot=false&lazy=true&transform.engine=hermes&transform.routerRoot=src%2Fapp&unstable_transformProfile=hermes-stable' --max-time 300)",
+      "Bash(python -c ' *)"
     ]
   }
 }

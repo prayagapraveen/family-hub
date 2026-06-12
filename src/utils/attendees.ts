@@ -13,6 +13,7 @@ export function resolveAttendee(
   attendeeId: string | undefined | null,
   members: FamilyMember[],
   selfDisplayName?: string | null,
+  nameSnapshot?: string | null,
 ): ResolvedAttendee {
   if (attendeeId === ATTENDEE_SELF) {
     return {
@@ -34,13 +35,19 @@ export function resolveAttendee(
     return { id: '', name: 'Someone', color: colors.primary };
   }
   const member = members.find((m) => m.id === attendeeId);
-  if (!member) {
-    return { id: attendeeId, name: 'Someone', color: colors.primary };
+  if (member) {
+    return {
+      id: member.id,
+      name: member.name,
+      emoji: member.emoji,
+      color: member.avatarColor,
+    };
   }
-  return {
-    id: member.id,
-    name: member.name,
-    emoji: member.emoji,
-    color: member.avatarColor,
-  };
+  // Member not found in current family — they were removed. Prefer the snapshot
+  // captured at write time over a generic placeholder.
+  const snap = nameSnapshot?.trim();
+  if (snap) {
+    return { id: attendeeId, name: `${snap} (removed)`, color: colors.textMuted };
+  }
+  return { id: attendeeId, name: 'Removed member', color: colors.textMuted };
 }

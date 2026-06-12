@@ -4,10 +4,11 @@ import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { AuthStackParamList } from '../../navigation/types';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
-import { signIn, clearError } from '../../store/slices/authSlice';
+import { signIn, signInWithGoogle, clearError } from '../../store/slices/authSlice';
 import { validateEmail, validatePassword } from '../../utils/validation';
 import TextInput from '../../components/common/TextInput';
 import Button from '../../components/common/Button';
+import { GoogleSignInButton } from '../../components/GoogleSignInButton';
 import { AuthShell } from '../../components/AuthShell';
 import { colors } from '../../theme/colors';
 import { spacing, borderRadius } from '../../theme/spacing';
@@ -42,6 +43,23 @@ export default function LoginScreen() {
           <Text style={styles.errorText}>{error}</Text>
         </View>
       ) : null}
+
+      <View style={styles.googleRow}>
+        <GoogleSignInButton
+          onPress={() => {
+            dispatch(clearError());
+            dispatch(signInWithGoogle());
+          }}
+          loading={isLoading}
+          disabled={isLoading}
+        />
+      </View>
+
+      <View style={styles.dividerRow}>
+        <View style={styles.divider} />
+        <Text style={styles.dividerText}>or</Text>
+        <View style={styles.divider} />
+      </View>
 
       <TextInput
         label="Email"
@@ -101,6 +119,10 @@ const styles = StyleSheet.create({
     marginBottom: spacing.md,
   },
   errorText: { ...typography.body2, color: colors.error },
+  googleRow: { marginBottom: spacing.md },
+  dividerRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginBottom: spacing.md },
+  divider: { flex: 1, height: 1, backgroundColor: colors.divider },
+  dividerText: { ...typography.caption, color: colors.textMuted, textTransform: 'uppercase', letterSpacing: 1 },
   forgotLink: { alignSelf: 'flex-end', marginBottom: spacing.lg, marginTop: -spacing.xs, padding: spacing.xs },
   buttonRow: { marginTop: spacing.sm },
   footerRow: {

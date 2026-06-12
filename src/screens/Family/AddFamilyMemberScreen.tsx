@@ -1,9 +1,16 @@
-import React, { useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, KeyboardAvoidingView, Platform, Pressable } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
+import React, { useEffect, useState } from 'react';
+import { View, Text, StyleSheet, ScrollView, KeyboardAvoidingView, Platform, Pressable, Alert } from 'react-native';
+import { useNavigation, useRoute } from '@react-navigation/native';
+import type { RouteProp } from '@react-navigation/native';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
-import { addFamilyMember } from '../../store/slices/familySlice';
-import { validateEmail } from '../../utils/validation';
+import {
+  addTrackedMember,
+  updateMember,
+  removeMember,
+  selectFamilyId,
+  selectMemberById,
+} from '../../store/slices/familySlice';
+import type { FamilyStackParamList } from '../../navigation/types';
 import { MEMBER_COLORS, MAX_NAME_LENGTH } from '../../utils/constants';
 import { Relationship } from '../../types/family';
 import TextInput from '../../components/common/TextInput';
@@ -23,20 +30,48 @@ const RELATIONSHIPS: { label: string; value: Relationship }[] = [
   { label: 'Other', value: Relationship.OTHER },
 ];
 
+type EditRoute = RouteProp<FamilyStackParamList, 'EditFamilyMember'>;
+
 export default function AddFamilyMemberScreen() {
   const navigation = useNavigation();
+  const route = useRoute<EditRoute>();
+  const memberId = (route.params as { memberId?: string } | undefined)?.memberId ?? null;
+  const isEdit = !!memberId;
+
   const dispatch = useAppDispatch();
   const userId = useAppSelector((state) => state.auth.user?.uid);
+  const familyId = useAppSelector(selectFamilyId);
   const isLoading = useAppSelector((state) => state.family.isLoading);
+  const existing = useAppSelector((state) =>
+    memberId ? selectMemberById(state, memberId) : undefined,
+  );
+  const isAccountHolder = !!existing?.uid;
 
-  const [name, setName] = useState('');
-  const [relationship, setRelationship] = useState<Relationship>(Relationship.SPOUSE);
-  const [email, setEmail] = useState('');
-  const [phone, setPhone] = useState('');
-  const [avatarColor, setAvatarColor] = useState(MEMBER_COLORS[0]);
-  const [emoji, setEmoji] = useState<string>(RELATIONSHIP_DEFAULT_EMOJI[Relationship.SPOUSE]);
-  const [emojiTouched, setEmojiTouched] = useState(false);
+  const initialRelationship: Relationship =
+    (existing?.relationship as Relationship) || Relationship.SPOUSE;
+
+  const [name, setName] = useState(existing?.name ?? '');
+  const [relationship, setRelationship] = useState<Relationship>(initialRelationship);
+  const [avatarColor, setAvatarColor] = useState<string>(existing?.avatarColor ?? MEMBER_COLORS[0]);
+  const [emoji, setEmoji] = useState<string>(
+    existing?.emoji || RELATIONSHIP_DEFAULT_EMOJI[initialRelationship],
+  );
+  const [emojiTouched, setEmojiTouched] = useState(!!existing?.emoji);
   const [errors, setErrors] = useState<Record<string, string | null>>({});
+
+  // If the user lands here via Edit and the member loads asynchronously, sync.
+  useEffect(() => {
+    if (isEdit && existing) {
+      setName(existing.name);
+      setRelationship((existing.relationship as Relationship) || Relationship.SPOUSE);
+      setAvatarColor(existing.avatarColor || MEMBER_COLORS[0]);
+      if (existing.emoji) {
+        setEmoji(existing.emoji);
+        setEmojiTouched(true);
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [existing?.id]);
 
   const handleRelationshipChange = (next: Relationship) => {
     setRelationship(next);
@@ -54,29 +89,59 @@ export default function AddFamilyMemberScreen() {
     const newErrors: Record<string, string | null> = {};
     if (!name.trim()) newErrors.name = 'Name is required';
     else if (name.length > MAX_NAME_LENGTH) newErrors.name = `Max ${MAX_NAME_LENGTH} characters`;
-    if (email.trim()) {
-      const emailErr = validateEmail(email);
-      if (emailErr) newErrors.email = emailErr;
-    }
     setErrors(newErrors);
     if (Object.values(newErrors).some(Boolean)) return;
 
-    if (!userId) return;
+    if (!userId || !familyId) return;
 
-    await dispatch(
-      addFamilyMember({
-        userId,
-        data: {
-          name: name.trim(),
-          relationship,
-          email: email.trim() || undefined,
-          phone: phone.trim() || undefined,
-          avatarColor,
-          emoji,
-        },
-      }),
-    );
+    if (isEdit && memberId) {
+      await dispatch(
+        updateMember({
+          familyId,
+          memberId,
+          byUid: userId,
+          data: {
+            name: name.trim(),
+            relationship,
+            avatarColor,
+            emoji,
+          },
+        }),
+      );
+    } else {
+      await dispatch(
+        addTrackedMember({
+          familyId,
+          byUid: userId,
+          data: {
+            name: name.trim(),
+            relationship,
+            avatarColor,
+            emoji,
+          },
+        }),
+      );
+    }
     navigation.goBack();
+  };
+
+  const handleRemove = () => {
+    if (!isEdit || !memberId || !familyId || !existing) return;
+    Alert.alert(
+      'Remove member',
+      `Remove ${existing.name} from your family? This cannot be undone.`,
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Remove',
+          style: 'destructive',
+          onPress: async () => {
+            await dispatch(removeMember({ familyId, memberId }));
+            navigation.goBack();
+          },
+        },
+      ],
+    );
   };
 
   return (
@@ -130,26 +195,6 @@ export default function AddFamilyMemberScreen() {
             <EmojiPicker value={emoji} onChange={handleEmojiChange} />
           </View>
 
-          <TextInput
-            label="Email (optional)"
-            value={email}
-            onChangeText={setEmail}
-            error={errors.email}
-            keyboardType="email-address"
-            autoCapitalize="none"
-            placeholder="them@example.com"
-            returnKeyType="next"
-          />
-
-          <TextInput
-            label="Phone (optional)"
-            value={phone}
-            onChangeText={setPhone}
-            keyboardType="phone-pad"
-            placeholder="(555) 555-5555"
-            returnKeyType="done"
-          />
-
           <Text style={styles.fieldLabel}>Avatar color</Text>
           <View style={styles.colorGrid}>
             {MEMBER_COLORS.map((color) => {
@@ -174,13 +219,19 @@ export default function AddFamilyMemberScreen() {
 
           <View style={styles.saveSection}>
             <Button
-              title="Add member"
+              title={isEdit ? 'Save changes' : 'Add member'}
               onPress={handleSave}
               loading={isLoading}
               disabled={isLoading}
               fullWidth
             />
           </View>
+
+          {isEdit && !isAccountHolder ? (
+            <View style={styles.removeSection}>
+              <Button title="Remove member" onPress={handleRemove} variant="outline" fullWidth />
+            </View>
+          ) : null}
         </ScrollView>
       </ResponsiveContainer>
     </KeyboardAvoidingView>
@@ -214,4 +265,5 @@ const styles = StyleSheet.create({
   previewRow: { alignItems: 'center', marginBottom: spacing.lg },
   emojiWrap: { marginBottom: spacing.lg },
   saveSection: { marginTop: spacing.md },
+  removeSection: { marginTop: spacing.lg },
 });

@@ -18,9 +18,9 @@ const initialState: TitlePresetsState = {
 
 export const fetchTitlePresets = createAsyncThunk(
   'titlePresets/fetch',
-  async (uid: string, { rejectWithValue }) => {
+  async (familyId: string, { rejectWithValue }) => {
     try {
-      return await titlePresetsService.getPresets(uid);
+      return await titlePresetsService.getPresets(familyId);
     } catch (e: any) {
       return rejectWithValue(e.message);
     }
@@ -29,10 +29,13 @@ export const fetchTitlePresets = createAsyncThunk(
 
 export const seedTitlePresets = createAsyncThunk(
   'titlePresets/seed',
-  async (uid: string, { dispatch, rejectWithValue }) => {
+  async (familyId: string, { dispatch, rejectWithValue, getState }) => {
     try {
-      const seeded = await titlePresetsService.seedDefaultsIfEmpty(uid);
-      if (seeded) await dispatch(fetchTitlePresets(uid));
+      const state = getState() as { auth: { user: { uid: string } | null } };
+      const byUid = state.auth.user?.uid;
+      if (!byUid) return false;
+      const seeded = await titlePresetsService.seedDefaultsIfEmpty(familyId, byUid);
+      if (seeded) await dispatch(fetchTitlePresets(familyId));
       return seeded;
     } catch (e: any) {
       return rejectWithValue(e.message);
@@ -43,12 +46,12 @@ export const seedTitlePresets = createAsyncThunk(
 export const createTitlePreset = createAsyncThunk(
   'titlePresets/create',
   async (
-    { uid, name, defaultLabelId }: { uid: string; name: string; defaultLabelId?: string },
+    { familyId, byUid, name, defaultLabelId }: { familyId: string; byUid: string; name: string; defaultLabelId?: string },
     { dispatch, rejectWithValue },
   ) => {
     try {
-      await titlePresetsService.addPreset(uid, { name, defaultLabelId, source: 'user' });
-      await dispatch(fetchTitlePresets(uid));
+      await titlePresetsService.addPreset(familyId, { name, defaultLabelId, source: 'user' }, byUid);
+      await dispatch(fetchTitlePresets(familyId));
       return true;
     } catch (e: any) {
       return rejectWithValue(e.message);
@@ -59,12 +62,12 @@ export const createTitlePreset = createAsyncThunk(
 export const updateTitlePresetThunk = createAsyncThunk(
   'titlePresets/update',
   async (
-    { uid, presetId, data }: { uid: string; presetId: string; data: Partial<TitlePreset> },
+    { familyId, byUid, presetId, data }: { familyId: string; byUid: string; presetId: string; data: Partial<TitlePreset> },
     { dispatch, rejectWithValue },
   ) => {
     try {
-      await titlePresetsService.updatePreset(uid, presetId, data);
-      await dispatch(fetchTitlePresets(uid));
+      await titlePresetsService.updatePreset(familyId, presetId, data, byUid);
+      await dispatch(fetchTitlePresets(familyId));
       return true;
     } catch (e: any) {
       return rejectWithValue(e.message);
@@ -75,20 +78,20 @@ export const updateTitlePresetThunk = createAsyncThunk(
 export const deleteTitlePresetThunk = createAsyncThunk(
   'titlePresets/delete',
   async (
-    { uid, preset }: { uid: string; preset: TitlePreset },
+    { familyId, preset }: { familyId: string; preset: TitlePreset },
     { dispatch, rejectWithValue },
   ) => {
     try {
-      await titlePresetsService.deletePreset(uid, preset.id);
+      await titlePresetsService.deletePreset(familyId, preset.id);
       // Suppress re-promotion of the same title if this was an auto preset.
       if (preset.source === 'auto') {
         try {
-          await titleUsageService.markSuppressed(uid, titleIdFor(preset.name));
+          await titleUsageService.markSuppressed(familyId, titleIdFor(preset.name));
         } catch {
           // Usage doc may not exist (edge case); ignore.
         }
       }
-      await dispatch(fetchTitlePresets(uid));
+      await dispatch(fetchTitlePresets(familyId));
       return true;
     } catch (e: any) {
       return rejectWithValue(e.message);

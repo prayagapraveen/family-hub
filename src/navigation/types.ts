@@ -18,6 +18,12 @@ export type FamilyStackParamList = {
   FamilyList: undefined;
   AddFamilyMember: undefined;
   EditFamilyMember: { memberId: string };
+  InvitationShare: undefined;
+};
+
+export type OnboardingStackParamList = {
+  OnboardingHome: undefined;
+  JoinFamily: { code?: string };
 };
 
 export type SettingsStackParamList = {
@@ -28,21 +34,30 @@ export type SettingsStackParamList = {
   TitlePresets: undefined;
 };
 
+export type ShoppingStackParamList = {
+  ShoppingMain: undefined;
+};
+
 export type MainTabParamList = {
   CalendarTab: NavigatorScreenParams<CalendarStackParamList>;
+  ShoppingTab: NavigatorScreenParams<ShoppingStackParamList>;
   FamilyTab: NavigatorScreenParams<FamilyStackParamList>;
   SettingsTab: NavigatorScreenParams<SettingsStackParamList>;
 };
 
 export type RootStackParamList = {
   Auth: NavigatorScreenParams<AuthStackParamList>;
+  Onboarding: NavigatorScreenParams<OnboardingStackParamList>;
   Main: NavigatorScreenParams<MainTabParamList>;
+  Loading: undefined;
 };
 
 export type AuthScreenProps<T extends keyof AuthStackParamList> = NativeStackScreenProps<AuthStackParamList, T>;
 export type CalendarScreenProps<T extends keyof CalendarStackParamList> = NativeStackScreenProps<CalendarStackParamList, T>;
 export type FamilyScreenProps<T extends keyof FamilyStackParamList> = NativeStackScreenProps<FamilyStackParamList, T>;
 export type SettingsScreenProps<T extends keyof SettingsStackParamList> = NativeStackScreenProps<SettingsStackParamList, T>;
+export type ShoppingScreenProps<T extends keyof ShoppingStackParamList> = NativeStackScreenProps<ShoppingStackParamList, T>;
+export type OnboardingScreenProps<T extends keyof OnboardingStackParamList> = NativeStackScreenProps<OnboardingStackParamList, T>;
 
 declare global {
   namespace ReactNavigation {

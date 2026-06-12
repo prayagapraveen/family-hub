@@ -1,71 +1,63 @@
 import {
   collection,
   doc,
-  addDoc,
-  getDocs,
+  setDoc,
+  getDoc,
   updateDoc,
-  deleteDoc,
   onSnapshot,
   serverTimestamp,
+  Unsubscribe,
 } from 'firebase/firestore';
 import { db } from './app';
+import type { Family } from '../../types/family';
+import { defaultFamilyName } from '../../utils/familyName';
 
-interface FamilyMemberData {
-  id: string;
-  name: string;
-  relationship: string;
-  email?: string;
-  phone?: string;
-  avatarColor: string;
-  createdAt: any;
-  updatedAt: any;
-}
+const familyDoc = (familyId: string) => doc(db, 'families', familyId);
+const familiesCollection = () => collection(db, 'families');
 
-const familyCollection = (userId: string) =>
-  collection(db, 'users', userId, 'familyMembers');
+const toFamily = (id: string, data: any): Family => ({
+  familyId: id,
+  name: data.name,
+  createdAt: typeof data.createdAt?.toDate === 'function' ? data.createdAt.toDate().toISOString() : (data.createdAt ?? ''),
+  createdBy: data.createdBy,
+});
 
 export const familyService = {
-  addFamilyMember: async (
-    userId: string,
-    member: Omit<FamilyMemberData, 'id' | 'createdAt' | 'updatedAt'>,
-  ): Promise<string> => {
-    const docRef = await addDoc(familyCollection(userId), {
-      ...member,
+  /**
+   * Creates a new family doc, seeded with a default name derived from the
+   * creator's displayName. Returns the new familyId.
+   */
+  createFamily: async (uid: string, displayName: string): Promise<string> => {
+    const ref = doc(familiesCollection());
+    await setDoc(ref, {
+      name: defaultFamilyName(displayName),
       createdAt: serverTimestamp(),
+      createdBy: uid,
+    });
+    return ref.id;
+  },
+
+  getFamilyById: async (familyId: string): Promise<Family | null> => {
+    const snap = await getDoc(familyDoc(familyId));
+    if (!snap.exists()) return null;
+    return toFamily(snap.id, snap.data());
+  },
+
+  updateFamilyName: async (familyId: string, name: string, byUid: string): Promise<void> => {
+    await updateDoc(familyDoc(familyId), {
+      name,
+      updatedBy: byUid,
       updatedAt: serverTimestamp(),
     });
-    return docRef.id;
   },
 
-  getFamilyMembers: async (userId: string): Promise<FamilyMemberData[]> => {
-    const snapshot = await getDocs(familyCollection(userId));
-    return snapshot.docs.map((d) => ({ id: d.id, ...d.data() } as FamilyMemberData));
-  },
-
-  updateFamilyMember: async (
-    userId: string,
-    memberId: string,
-    data: Partial<FamilyMemberData>,
-  ): Promise<void> => {
-    await updateDoc(doc(familyCollection(userId), memberId), {
-      ...data,
-      updatedAt: serverTimestamp(),
-    });
-  },
-
-  deleteFamilyMember: async (userId: string, memberId: string): Promise<void> => {
-    await deleteDoc(doc(familyCollection(userId), memberId));
-  },
-
-  onFamilyMembersChanged: (
-    userId: string,
-    callback: (members: FamilyMemberData[]) => void,
-  ) => {
-    return onSnapshot(familyCollection(userId), (snapshot) => {
-      const members = snapshot.docs.map(
-        (d) => ({ id: d.id, ...d.data() } as FamilyMemberData),
-      );
-      callback(members);
+  subscribeFamily: (familyId: string, cb: (family: Family | null) => void): Unsubscribe => {
+    return onSnapshot(familyDoc(familyId), (snap) => {
+      if (!snap.exists()) {
+        cb(null);
+        return;
+      }
+      cb(toFamily(snap.id, snap.data()));
     });
   },
 };

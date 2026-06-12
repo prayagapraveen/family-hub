@@ -87,9 +87,12 @@ export default function CreateEditEventScreen() {
     setErrors(newErrors);
     if (Object.values(newErrors).some(Boolean)) return;
 
+    const attendeeForSnapshot = selectedMemberId
+      ? resolveAttendee(selectedMemberId, members, userDisplayName)
+      : null;
     const eventData = {
-      userId: user?.uid || '',
       familyMemberId: selectedMemberId,
+      attendeeNameSnapshot: attendeeForSnapshot?.name,
       title: title.trim(),
       location: location.trim() || undefined,
       startTime: startTime.toISOString(),

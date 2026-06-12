@@ -10,11 +10,20 @@ export function useAuth() {
   useEffect(() => {
     const unsubscribe = authService.onAuthStateChanged((firebaseUser) => {
       if (firebaseUser) {
+        // authProvider here is a best-guess default; AppInitializer will refresh
+        // it from the persisted users/{uid} doc as soon as it loads.
+        const providerId = firebaseUser.providerData[0]?.providerId;
+        const provider = providerId === 'google.com' ? 'google' : 'password';
         dispatch(
           setUser({
             uid: firebaseUser.uid,
             email: firebaseUser.email || '',
-            displayName: firebaseUser.displayName || '',
+            displayName:
+              firebaseUser.displayName ||
+              (firebaseUser.email || '').split('@')[0] ||
+              '',
+            photoURL: firebaseUser.photoURL ?? null,
+            authProvider: provider,
           }),
         );
       } else {

@@ -6,6 +6,7 @@ import {
   createTitlePreset,
   deleteTitlePresetThunk,
 } from '../../store/slices/titlePresetsSlice';
+import { selectFamilyId } from '../../store/slices/familySlice';
 import TextInput from '../../components/common/TextInput';
 import Button from '../../components/common/Button';
 import { ResponsiveContainer } from '../../components/ResponsiveContainer';
@@ -24,17 +25,18 @@ const sourceBadge: Record<TitlePreset['source'], string> = {
 export default function TitlePresetsScreen() {
   const dispatch = useAppDispatch();
   const userId = useAppSelector((state) => state.auth.user?.uid);
+  const familyId = useAppSelector(selectFamilyId);
   const { presets, isLoading } = useAppSelector((state) => state.titlePresets);
 
   const [newName, setNewName] = useState('');
   const [nameError, setNameError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (userId) dispatch(fetchTitlePresets(userId));
-  }, [dispatch, userId]);
+    if (familyId) dispatch(fetchTitlePresets(familyId));
+  }, [dispatch, familyId]);
 
   const handleAdd = async () => {
-    if (!userId) return;
+    if (!familyId || !userId) return;
     const name = newName.trim();
     if (!name) {
       setNameError('Name is required');
@@ -49,12 +51,12 @@ export default function TitlePresetsScreen() {
       return;
     }
     setNameError(null);
-    await dispatch(createTitlePreset({ uid: userId, name }));
+    await dispatch(createTitlePreset({ familyId, byUid: userId, name }));
     setNewName('');
   };
 
   const handleDelete = (preset: TitlePreset) => {
-    if (!userId) return;
+    if (!familyId) return;
     Alert.alert(
       'Delete preset',
       `Remove "${preset.name}" from quick-pick chips?`,
@@ -63,7 +65,7 @@ export default function TitlePresetsScreen() {
         {
           text: 'Delete',
           style: 'destructive',
-          onPress: () => dispatch(deleteTitlePresetThunk({ uid: userId, preset })),
+          onPress: () => dispatch(deleteTitlePresetThunk({ familyId, preset })),
         },
       ],
     );

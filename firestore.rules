@@ -1,0 +1,74 @@
+rules_version = '2';
+
+// Family Hub — multi-user families.
+// See openspec/changes/multi-user-families/design.md (D9) for the design intent.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function userFamilyId() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.familyId;
+    }
+
+    function isInFamily(familyId) {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && userFamilyId() == familyId;
+    }
+
+    // Per-user docs and subcollections — only the user themselves.
+    match /users/{uid} {
+      allow read, write: if isSignedIn() && request.auth.uid == uid;
+      match /{document=**} {
+        allow read, write: if isSignedIn() && request.auth.uid == uid;
+      }
+    }
+
+    // Collection-group rule for invitations.
+    // The join-by-code flow does a collection-group query on `invitations`
+    // (looking for a doc whose `code` field matches), and the invite-share
+    // flow does the same to detect code collisions. Both must be allowed
+    // before the user is in any family — any signed-in user may read.
+    // Writes still go through the path-scoped rule below.
+    match /{path=**}/invitations/{inviteId} {
+      allow read: if isSignedIn();
+    }
+
+    // Family-scoped data.
+    match /families/{familyId} {
+      // The family doc itself.
+      // - read/update/delete: only members of the family
+      // - create: any signed-in user (so a user creating a new family can
+      //   write the doc before their users/{uid} doc points at it).
+      allow read, update, delete: if isInFamily(familyId);
+      allow create: if isSignedIn();
+
+      // Invitations: writes (create / update / delete) only by family members.
+      // Reads are also allowed here for completeness; the collection-group rule
+      // above is what matters for the join flow.
+      match /invitations/{inviteId} {
+        allow read: if isSignedIn();
+        allow create, update, delete: if isInFamily(familyId);
+      }
+
+      // Members: a user can create their *own* account-holder record
+      // (uid == auth.uid) at family-creation or invite-redemption time,
+      // before/while their users/{uid} doc is being written. Other writes
+      // require family membership.
+      match /members/{memberId} {
+        allow read: if isInFamily(familyId);
+        allow create: if isSignedIn() && request.resource.data.uid == request.auth.uid;
+        allow update, delete: if isInFamily(familyId);
+      }
+
+      // All other family-scoped subcollections (events, titlePresets,
+      // titleUsage, …) — members only.
+      match /{collection}/{docId} {
+        allow read, write: if isInFamily(familyId);
+      }
+    }
+  }
+}
