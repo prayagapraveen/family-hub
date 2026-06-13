@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, Pressable } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { AuthStackParamList } from '../../navigation/types';
@@ -18,6 +19,7 @@ import { MAX_NAME_LENGTH } from '../../utils/constants';
 type RegisterNav = NativeStackNavigationProp<AuthStackParamList, 'Register'>;
 
 export default function RegisterScreen() {
+  const { t } = useTranslation();
   const navigation = useNavigation<RegisterNav>();
   const dispatch = useAppDispatch();
   const { isLoading, error } = useAppSelector((state) => state.auth);
@@ -31,18 +33,18 @@ export default function RegisterScreen() {
   const handleRegister = () => {
     dispatch(clearError());
     const newErrors: Record<string, string | null> = {};
-    if (!displayName.trim()) newErrors.name = 'Name is required';
-    else if (displayName.length > MAX_NAME_LENGTH) newErrors.name = `Max ${MAX_NAME_LENGTH} characters`;
+    if (!displayName.trim()) newErrors.name = t('auth.nameRequired');
+    else if (displayName.length > MAX_NAME_LENGTH) newErrors.name = t('auth.nameMax', { count: MAX_NAME_LENGTH });
     newErrors.email = validateEmail(email);
     newErrors.password = validatePassword(password);
-    if (password !== confirmPassword) newErrors.confirm = 'Passwords do not match';
+    if (password !== confirmPassword) newErrors.confirm = t('validation.passwordsNoMatch');
     setErrors(newErrors);
     if (Object.values(newErrors).some(Boolean)) return;
     dispatch(signUp({ email, password, displayName: displayName.trim() }));
   };
 
   return (
-    <AuthShell brand="FAMILY HUB" title="Create your account" subtitle="Start coordinating your family's schedule.">
+    <AuthShell brand="FAMILY HUB" title={t('auth.createAccount')} subtitle={t('auth.registerSubtitle')}>
       {error ? (
         <View style={styles.errorBanner}>
           <Text style={styles.errorText}>{error}</Text>
@@ -57,72 +59,72 @@ export default function RegisterScreen() {
           }}
           loading={isLoading}
           disabled={isLoading}
-          label="Sign up with Google"
+          label={t('auth.signUpGoogle')}
         />
       </View>
 
       <View style={styles.dividerRow}>
         <View style={styles.divider} />
-        <Text style={styles.dividerText}>or</Text>
+        <Text style={styles.dividerText}>{t('auth.or')}</Text>
         <View style={styles.divider} />
       </View>
 
       <TextInput
-        label="Name"
+        label={t('auth.name')}
         value={displayName}
         onChangeText={setDisplayName}
         error={errors.name}
         autoCapitalize="words"
         maxLength={MAX_NAME_LENGTH}
-        placeholder="What should we call you?"
+        placeholder={t('auth.namePlaceholder')}
         returnKeyType="next"
       />
 
       <TextInput
-        label="Email"
+        label={t('auth.email')}
         value={email}
         onChangeText={setEmail}
         error={errors.email}
         keyboardType="email-address"
         autoCapitalize="none"
         autoComplete="email"
-        placeholder="you@example.com"
+        placeholder={t('auth.emailPlaceholder')}
         returnKeyType="next"
       />
 
       <TextInput
-        label="Password"
+        label={t('auth.password')}
         value={password}
         onChangeText={setPassword}
         error={errors.password}
         secureTextEntry
-        helper="At least 8 characters"
-        placeholder="Create a password"
+        helper={t('auth.passwordHelper')}
+        placeholder={t('auth.createPasswordPlaceholder')}
         returnKeyType="next"
       />
 
       <TextInput
-        label="Confirm password"
+        label={t('auth.confirmPassword')}
         value={confirmPassword}
         onChangeText={setConfirmPassword}
         error={errors.confirm}
         secureTextEntry
-        placeholder="Repeat password"
+        placeholder={t('auth.confirmPlaceholder')}
         returnKeyType="done"
         onSubmitEditing={handleRegister}
       />
 
       <View style={styles.buttonRow}>
-        <Button title="Create account" onPress={handleRegister} loading={isLoading} disabled={isLoading} fullWidth />
+        <Button title={t('auth.createAccountBtn')} onPress={handleRegister} loading={isLoading} disabled={isLoading} fullWidth />
       </View>
 
       <View style={styles.footerRow}>
-        <Text style={styles.secondaryText}>Already have an account?</Text>
+        <Text style={styles.secondaryText}>{t('auth.haveAccount')}</Text>
         <Pressable
           onPress={() => navigation.navigate('Login')}
           style={({ hovered }: { hovered?: boolean }) => [styles.footerLink, hovered && styles.linkHovered]}
         >
-          <Text style={styles.linkText}>Sign in</Text>
+          <Text style={styles.linkText}>{t('auth.signIn')}</Text>
         </Pressable>
       </View>
     </AuthShell>

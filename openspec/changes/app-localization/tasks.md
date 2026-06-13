@@ -15,8 +15,8 @@
 ## 3. String externalization (screen by screen)
 
 - [x] 3.1 Navigation: tab labels and stack titles (`MainTabNavigator`, all `*StackNavigator` `title`s, side rail)
-- [~] 3.2 Common/shared: buttons, confirmations (`confirmDestructive`), empty states, validation messages
-- [ ] 3.3 Auth + Onboarding screens
+- [x] 3.2 Common/shared: buttons, confirmations (`confirmDestructive`), empty states, validation messages (validation.ts now i18n)
+- [x] 3.3 Auth + Onboarding screens — incl. validation.ts (i18n singleton) + web-safe onboarding alerts
 - [x] 3.4 Calendar + Event screens (incl. quick-add modal) — also wires date-fns locale so weekday/month names translate
 - [x] 3.5 Shopping screens + modals (list, add/edit, manage shops, receipt review)
 - [x] 3.6 Spending screens (bills list, bill detail, bill review, insights) — incl. interpolation/plurals ("Last 30 days", "N bills", "added by {name}")

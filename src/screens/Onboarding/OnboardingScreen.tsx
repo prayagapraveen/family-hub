@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, ScrollView, KeyboardAvoidingView, Platform, Pressable, Alert } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { OnboardingStackParamList } from '../../navigation/types';
@@ -16,7 +17,14 @@ import { shadows } from '../../theme/shadows';
 
 type OnbNav = NativeStackNavigationProp<OnboardingStackParamList, 'OnboardingHome'>;
 
+// Web-safe info alert: react-native-web's Alert.alert doesn't render in browsers.
+const notify = (title: string, message: string) => {
+  if (Platform.OS === 'web' && typeof window !== 'undefined') window.alert(`${title}\n\n${message}`);
+  else Alert.alert(title, message);
+};
+
 export default function OnboardingScreen() {
+  const { t } = useTranslation();
   const dispatch = useAppDispatch();
   const navigation = useNavigation<OnbNav>();
   const user = useAppSelector((state) => state.auth.user);
@@ -29,7 +37,7 @@ export default function OnboardingScreen() {
   const handleStart = async () => {
     if (!user) return;
     if (!displayName.trim()) {
-      Alert.alert('Your name', 'Please enter the name you go by, so others can see who created the family.');
+      notify(t('onboarding.nameNeededTitle'), t('onboarding.nameNeededMsg'));
       return;
     }
     const result = await dispatch(
@@ -42,7 +50,7 @@ export default function OnboardingScreen() {
       }),
     );
     if (createNewFamily.rejected.match(result)) {
-      Alert.alert('Could not create family', String(result.payload || 'Unexpected error'));
+      notify(t('onboarding.createFailTitle'), String(result.payload || t('onboarding.unexpectedError')));
     }
   };
 
@@ -55,27 +63,26 @@ export default function OnboardingScreen() {
     >
       <ResponsiveContainer>
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-          <Text style={styles.title}>Start a family</Text>
+          <Text style={styles.title}>{t('onboarding.startFamily')}</Text>
           <Text style={styles.subtitle}>
-            One household, one shared calendar. Set up your family below — or jump in with a code
-            someone already shared.
+            {t('onboarding.subtitle')}
           </Text>
 
           <View style={styles.card}>
-            <Text style={styles.cardTitle}>Start a family</Text>
+            <Text style={styles.cardTitle}>{t('onboarding.startFamily')}</Text>
             <Text style={styles.cardBody}>
-              You'll be the first member. Invite others anytime from the Family screen.
+              {t('onboarding.startFamilyBody')}
             </Text>
             <TextInput
-              label="Your name"
+              label={t('onboarding.yourName')}
               value={displayName}
               onChangeText={setDisplayName}
               maxLength={50}
-              placeholder="e.g. Praveen Prayaga"
+              placeholder={t('onboarding.yourNamePlaceholder')}
             />
-            <Text style={styles.preview}>Family name: {previewFamilyName} (you can change later)</Text>
+            <Text style={styles.preview}>{t('onboarding.familyNamePreview', { name: previewFamilyName })}</Text>
             <Button
-              title={isLoading ? 'Creating…' : 'Start a family'}
+              title={isLoading ? t('onboarding.creating') : t('onboarding.startFamily')}
               onPress={handleStart}
               loading={isLoading}
               disabled={isLoading}
@@ -85,17 +92,17 @@ export default function OnboardingScreen() {
 
           <View style={styles.dividerRow}>
             <View style={styles.divider} />
-            <Text style={styles.dividerText}>or</Text>
+            <Text style={styles.dividerText}>{t('auth.or')}</Text>
             <View style={styles.divider} />
           </View>
 
           <View style={styles.card}>
-            <Text style={styles.cardTitle}>Join your family</Text>
+            <Text style={styles.cardTitle}>{t('onboarding.joinFamily')}</Text>
             <Text style={styles.cardBody}>
-              Got a 6-digit code? Use it to join a family that's already set up.
+              {t('onboarding.joinFamilyBody')}
             </Text>
             <Button
-              title="I have a code"
+              title={t('onboarding.haveCode')}
               variant="outline"
               onPress={() => navigation.navigate('JoinFamily', {})}
               fullWidth
@@ -107,16 +114,13 @@ export default function OnboardingScreen() {
             accessibilityRole="button"
             style={styles.helpToggle}
           >
-            <Text style={styles.helpToggleText}>{showHelp ? 'Hide help' : 'Why am I seeing this?'}</Text>
+            <Text style={styles.helpToggleText}>{showHelp ? t('onboarding.hideHelp') : t('onboarding.whySeeing')}</Text>
           </Pressable>
 
           {showHelp ? (
             <View style={styles.helpBox}>
               <Text style={styles.helpText}>
-                Family Hub stores schedules and lists for one household at a time. The first time you
-                sign in, you choose to start a new family (becoming its first member) or join one
-                using a 6-digit code that another member shares with you. Once you're in, everyone in
-                the family sees the same calendar, members, and presets in real time.
+                {t('onboarding.helpText')}
               </Text>
             </View>
           ) : null}

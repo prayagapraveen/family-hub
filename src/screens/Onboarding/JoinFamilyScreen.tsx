@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, KeyboardAvoidingView, Platform, ScrollView, Pressable } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import type { NativeStackNavigationProp, NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { OnboardingStackParamList } from '../../navigation/types';
@@ -17,16 +18,17 @@ import { typography } from '../../theme/typography';
 type JoinFamilyNav = NativeStackNavigationProp<OnboardingStackParamList, 'JoinFamily'>;
 type JoinFamilyRoute = NativeStackScreenProps<OnboardingStackParamList, 'JoinFamily'>['route'];
 
-const errorMessages: Record<string, string> = {
-  invalid: 'That code doesn’t match any invitation. Double-check the digits.',
-  expired: 'That invitation has expired. Ask for a new code.',
-  consumed: 'That invitation has already been used. Ask for a new code.',
-  'already-in-family': 'You are already in a family. Sign out and try again.',
-  unknown: 'Something went wrong. Try again in a moment.',
-  malformed: 'The link you followed didn’t include a valid code. Enter it manually.',
+const ERROR_KEYS: Record<string, string> = {
+  invalid: 'onboarding.errInvalid',
+  expired: 'onboarding.errExpired',
+  consumed: 'onboarding.errConsumed',
+  'already-in-family': 'onboarding.errAlready',
+  unknown: 'onboarding.errUnknown',
+  malformed: 'onboarding.errMalformed',
 };
 
 export default function JoinFamilyScreen() {
+  const { t } = useTranslation();
   const navigation = useNavigation<JoinFamilyNav>();
   const route = useRoute<JoinFamilyRoute>();
   const dispatch = useAppDispatch();
@@ -81,9 +83,9 @@ export default function JoinFamilyScreen() {
     <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ResponsiveContainer>
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-          <Text style={styles.title}>Join an existing family</Text>
+          <Text style={styles.title}>{t('onboarding.joinTitle')}</Text>
           <Text style={styles.subtitle}>
-            Enter the 6-digit code someone in your family shared with you.
+            {t('onboarding.joinSubtitle')}
           </Text>
 
           <View style={styles.codeWrap}>
@@ -101,13 +103,13 @@ export default function JoinFamilyScreen() {
 
           {errorKey ? (
             <View style={styles.errorBanner}>
-              <Text style={styles.errorText}>{errorMessages[errorKey] ?? errorMessages.unknown}</Text>
+              <Text style={styles.errorText}>{t(ERROR_KEYS[errorKey] ?? ERROR_KEYS.unknown)}</Text>
             </View>
           ) : null}
 
           <View style={styles.buttonRow}>
             <Button
-              title={isLoading ? 'Joining…' : 'Join family'}
+              title={isLoading ? t('onboarding.joining') : t('onboarding.joinBtn')}
               onPress={() => handleJoin()}
               loading={isLoading}
               disabled={isLoading || !isValidCodeShape(code)}
@@ -120,7 +122,7 @@ export default function JoinFamilyScreen() {
             accessibilityRole="button"
             style={styles.backLink}
           >
-            <Text style={styles.backLinkText}>Start a new family instead</Text>
+            <Text style={styles.backLinkText}>{t('onboarding.startNewInstead')}</Text>
           </Pressable>
         </ScrollView>
       </ResponsiveContainer>

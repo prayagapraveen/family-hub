@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, Pressable } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { AuthStackParamList } from '../../navigation/types';
@@ -17,6 +18,7 @@ import { typography } from '../../theme/typography';
 type LoginNav = NativeStackNavigationProp<AuthStackParamList, 'Login'>;
 
 export default function LoginScreen() {
+  const { t } = useTranslation();
   const navigation = useNavigation<LoginNav>();
   const dispatch = useAppDispatch();
   const { isLoading, error } = useAppSelector((state) => state.auth);
@@ -37,7 +39,7 @@ export default function LoginScreen() {
   };
 
   return (
-    <AuthShell brand="FAMILY HUB" title="Welcome back" subtitle="Sign in to manage your family schedule.">
+    <AuthShell brand="FAMILY HUB" title={t('auth.welcomeBack')} subtitle={t('auth.loginSubtitle')}>
       {error ? (
         <View style={styles.errorBanner}>
           <Text style={styles.errorText}>{error}</Text>
@@ -57,30 +59,30 @@ export default function LoginScreen() {
 
       <View style={styles.dividerRow}>
         <View style={styles.divider} />
-        <Text style={styles.dividerText}>or</Text>
+        <Text style={styles.dividerText}>{t('auth.or')}</Text>
         <View style={styles.divider} />
       </View>
 
       <TextInput
-        label="Email"
+        label={t('auth.email')}
         value={email}
         onChangeText={setEmail}
         error={emailError}
         keyboardType="email-address"
         autoCapitalize="none"
         autoComplete="email"
-        placeholder="you@example.com"
+        placeholder={t('auth.emailPlaceholder')}
         returnKeyType="next"
       />
 
       <TextInput
-        label="Password"
+        label={t('auth.password')}
         value={password}
         onChangeText={setPassword}
         error={passwordError}
         secureTextEntry
         autoComplete="password"
-        placeholder="Your password"
+        placeholder={t('auth.passwordPlaceholder')}
         returnKeyType="done"
         onSubmitEditing={handleLogin}
       />
@@ -89,20 +91,20 @@ export default function LoginScreen() {
         onPress={() => navigation.navigate('ForgotPassword')}
         style={({ hovered }: { hovered?: boolean }) => [styles.forgotLink, hovered && styles.linkHovered]}
       >
-        <Text style={styles.linkText}>Forgot password?</Text>
+        <Text style={styles.linkText}>{t('auth.forgotPassword')}</Text>
       </Pressable>
 
       <View style={styles.buttonRow}>
-        <Button title="Sign in" onPress={handleLogin} loading={isLoading} disabled={isLoading} fullWidth />
+        <Button title={t('auth.signIn')} onPress={handleLogin} loading={isLoading} disabled={isLoading} fullWidth />
       </View>
 
       <View style={styles.footerRow}>
-        <Text style={styles.secondaryText}>Don't have an account?</Text>
+        <Text style={styles.secondaryText}>{t('auth.noAccount')}</Text>
         <Pressable
           onPress={() => navigation.navigate('Register')}
           style={({ hovered }: { hovered?: boolean }) => [styles.footerLink, hovered && styles.linkHovered]}
         >
-          <Text style={styles.linkText}>Create one</Text>
+          <Text style={styles.linkText}>{t('auth.createOne')}</Text>
         </Pressable>
       </View>
     </AuthShell>

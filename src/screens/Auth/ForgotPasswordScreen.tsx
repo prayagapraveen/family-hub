@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, Pressable } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { AuthStackParamList } from '../../navigation/types';
@@ -16,6 +17,7 @@ import { typography } from '../../theme/typography';
 type ForgotNav = NativeStackNavigationProp<AuthStackParamList, 'ForgotPassword'>;
 
 export default function ForgotPasswordScreen() {
+  const { t } = useTranslation();
   const navigation = useNavigation<ForgotNav>();
   const dispatch = useAppDispatch();
   const { isLoading, error } = useAppSelector((state) => state.auth);
@@ -35,14 +37,14 @@ export default function ForgotPasswordScreen() {
 
   if (sent) {
     return (
-      <AuthShell brand="FAMILY HUB" title="Check your email" subtitle="We sent a password reset link to your inbox.">
+      <AuthShell brand="FAMILY HUB" title={t('auth.checkEmail')} subtitle={t('auth.checkEmailSubtitle')}>
         <View style={styles.successCallout}>
           <Text style={styles.successText}>
-            If you don't see it within a few minutes, check your spam folder.
+            {t('auth.spamHint')}
           </Text>
         </View>
         <View style={styles.buttonRow}>
-          <Button title="Back to sign in" onPress={() => navigation.navigate('Login')} variant="outline" fullWidth />
+          <Button title={t('auth.backToSignIn')} onPress={() => navigation.navigate('Login')} variant="outline" fullWidth />
         </View>
       </AuthShell>
     );
@@ -51,8 +53,8 @@ export default function ForgotPasswordScreen() {
   return (
     <AuthShell
       brand="FAMILY HUB"
-      title="Reset your password"
-      subtitle="Enter your email and we'll send you a reset link."
+      title={t('auth.resetTitle')}
+      subtitle={t('auth.resetSubtitle')}
     >
       {error ? (
         <View style={styles.errorBanner}>
@@ -61,20 +63,20 @@ export default function ForgotPasswordScreen() {
       ) : null}
 
       <TextInput
-        label="Email"
+        label={t('auth.email')}
         value={email}
         onChangeText={setEmail}
         error={emailError}
         keyboardType="email-address"
         autoCapitalize="none"
         autoComplete="email"
-        placeholder="you@example.com"
+        placeholder={t('auth.emailPlaceholder')}
         returnKeyType="done"
         onSubmitEditing={handleReset}
       />
 
       <View style={styles.buttonRow}>
-        <Button title="Send reset link" onPress={handleReset} loading={isLoading} disabled={isLoading} fullWidth />
+        <Button title={t('auth.sendResetLink')} onPress={handleReset} loading={isLoading} disabled={isLoading} fullWidth />
       </View>
 
       <View style={styles.footerRow}>
@@ -82,7 +84,7 @@ export default function ForgotPasswordScreen() {
           onPress={() => navigation.navigate('Login')}
           style={({ hovered }: { hovered?: boolean }) => [styles.footerLink, hovered && styles.linkHovered]}
         >
-          <Text style={styles.linkText}>Back to sign in</Text>
+          <Text style={styles.linkText}>{t('auth.backToSignIn')}</Text>
         </Pressable>
       </View>
     </AuthShell>
