@@ -24,9 +24,9 @@ const KNOWN_SHOPS: Record<string, string> = {
 const NON_ITEM_WORDS = new Set([
   'total', 'subtotal', 'zwischensumme', 'summe', 'saldo', 'betrag', 'tax', 'vat', 'mwst', 'tva',
   'iva', 'change', 'rückgeld', 'ruckgeld', 'cash', 'card', 'karte', 'visa', 'mastercard',
-  'maestro', 'twint', 'balance', 'due', 'loyalty', 'points', 'punkte', 'rabatt', 'discount',
-  'rounding', 'rundung', 'thank', 'danke', 'merci', 'receipt', 'quittung', 'beleg', 'tel',
-  'datum', 'uhr', 'cashier', 'kasse', 'filiale',
+  'maestro', 'twint', 'balance', 'due', 'loyalty', 'points', 'punkte', 'punktestand', 'cumulus',
+  'erhaltene', 'eft', 'buchung', 'rabatt', 'discount', 'rounding', 'rundung', 'thank', 'danke',
+  'merci', 'receipt', 'quittung', 'beleg', 'tel', 'datum', 'uhr', 'cashier', 'kasse', 'filiale',
 ]);
 // Substrings that mark a non-item line regardless of tokenization (URLs).
 const NON_ITEM_SUBSTR = ['http', 'www'];
@@ -38,6 +38,9 @@ const TRAILING_PRICE = /\s*-?\s*(chf|fr\.?|eur|usd|\$|€)?\s*\d+[.,]\d{2}\s*(ch
 // A leading article/SKU code (a long run of digits), e.g. "760123 Milk" → "Milk".
 const LEADING_CODE = /^\s*\d{4,}\s+/;
 const HAS_LETTER = /[a-zA-ZÀ-ÿ]/;
+// Masked card numbers ("XXXXXXXXXXXX1553") and long reference/barcode numbers.
+const MASKED_CARD = /x{4,}/i;
+const LONG_DIGITS = /\d{8,}/;
 // A bare monetary amount, e.g. "12.50", "-2,00".
 const AMOUNT = /-?\d+[.,]\d{2}/;
 // All monetary amounts on a line (the last one is usually the line total).
@@ -83,6 +86,7 @@ const toNumber = (s: string): number => parseFloat(s.replace(',', '.'));
 function isNonItem(line: string): boolean {
   if (PRICE_ONLY.test(line)) return true;
   if (!HAS_LETTER.test(line)) return true; // digits/punctuation only
+  if (MASKED_CARD.test(line) || LONG_DIGITS.test(line)) return true; // card/reference/barcode
   const lower = line.toLowerCase();
   if (NON_ITEM_SUBSTR.some((s) => lower.includes(s))) return true;
   const tokens = lower.split(/[^a-zà-ÿ]+/).filter(Boolean);
@@ -203,14 +207,29 @@ export function parseReceiptText(text: string): ExtractedReceipt {
 
   const shopName = detectShop(lines);
 
+  // Items live above the grand-total line. Everything after it (payment, card
+  // number, loyalty points, tax, reference numbers, footer) is ignored.
+  let stopIndex = lines.length;
+  for (let i = 0; i < lines.length; i++) {
+    const tokens = lines[i].toLowerCase().split(/[^a-zà-ÿ]+/).filter(Boolean);
+    if (tokens.includes('subtotal') || tokens.includes('zwischensumme')) continue;
+    if (tokens.some((t) => TOTAL_WORDS.has(t)) && AMOUNT.test(lines[i])) {
+      stopIndex = i;
+      break;
+    }
+  }
+
   const items: ExtractedItem[] = [];
   lines.forEach((line, idx) => {
+    if (idx >= stopIndex) return; // stop reading after the total
     if (isNonItem(line)) return;
     // In the header region, drop store-name lines and pure-text lines (branch,
     // address, column headers) — real items there would carry a number.
     if (idx < HEADER_LINES && (shopTokenIn(line) || !/\d/.test(line))) return;
     const item = parseItemLine(line);
-    if (item) items.push(item);
+    // Drop zero/negative-amount lines (free-item markers, discounts) — keep
+    // items with no detected price (still a valid name to review).
+    if (item && (item.price == null || item.price > 0)) items.push(item);
   });
 
   return { shopName, items, total: detectTotal(lines) };

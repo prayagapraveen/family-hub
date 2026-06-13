@@ -79,6 +79,23 @@ describe('parseReceiptText', () => {
     expect(items[2]).toEqual({ name: 'Nakd Berry Delight', quantity: 4, unit: null, price: 7.8 });
   });
 
+  it('stops after the total and ignores card/reference/points/zero-amount lines', () => {
+    const text = [
+      'MIGROS',
+      'Heidelbeeren 1 4.45 4.45 1',
+      'Gratisartikel 1 0.00 0.00 1', // zero amount → not a valid item
+      'Total CHF 4.45',
+      'Visa 4.45',
+      'XXXXXXXXXXXX1553',
+      '#32910318*44114457363/033974/NA#',
+      'Punktestand per 05.05.2026 1356.81',
+      '010101500202550705260282000001865',
+    ].join('\n');
+    const { items, total } = parseReceiptText(text);
+    expect(items.map((i) => i.name)).toEqual(['Heidelbeeren']);
+    expect(total).toBe(4.45);
+  });
+
   it('does not drop items that merely contain payment-ish substrings', () => {
     const names = parseReceiptText('Mars Bar 1.50\nFondue 8.90\nTeller 12.00').items.map((i) => i.name);
     expect(names).toEqual(['Mars Bar', 'Fondue', 'Teller']);
