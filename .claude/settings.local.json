@@ -58,7 +58,10 @@
       "PowerShell(npx jest __tests__/i18n/locales.test.ts 2>&1 | Select-Object -Last 25)",
       "PowerShell(git *)",
       "PowerShell(npx tsc --noEmit 2>&1 | Select-String -Pattern \"error TS\" | Measure-Object | Select-Object -ExpandProperty Count; Write-Output \"--- non-hovered errors: ---\"; npx tsc --noEmit 2>&1 | Select-String -Pattern \"error TS\" | Where-Object { $_ -notmatch \"hovered|sceneContainerStyle\" })",
-      "PowerShell(npx jest __tests__/i18n/locales.test.ts 2>&1 | Select-String -Pattern \"Tests:|✕\"; Write-Output \"--- tsc new errors \\(non-baseline\\) ---\"; npx tsc --noEmit 2>&1 | Select-String -Pattern \"error TS\" | Where-Object { $_ -notmatch \"hovered|sceneContainerStyle\" })"
+      "PowerShell(npx jest __tests__/i18n/locales.test.ts 2>&1 | Select-String -Pattern \"Tests:|✕\"; Write-Output \"--- tsc new errors \\(non-baseline\\) ---\"; npx tsc --noEmit 2>&1 | Select-String -Pattern \"error TS\" | Where-Object { $_ -notmatch \"hovered|sceneContainerStyle\" })",
+      "PowerShell($ok=$false; for \\($i=0; $i -lt 30; $i++\\) { Start-Sleep -Seconds 6; try { $r = Invoke-WebRequest -UseBasicParsing \"http://localhost:8099/\" -TimeoutSec 5; if \\($r.StatusCode -eq 200\\) { Write-Output \"HTML 200 at attempt $i\"; $ok=$true; break } } catch {} }; if \\(-not $ok\\) { Write-Output \"no HTML yet\" })",
+      "Bash(powershell -NoProfile -Command \"Get-Job | Stop-Job; Get-Job | Remove-Job\")",
+      "Bash(sed -n '55,110p' src/store/slices/settingsSlice.ts)"
     ]
   }
 }

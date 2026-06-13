@@ -3,7 +3,7 @@ import { View, Text, StyleSheet, ScrollView, Pressable } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useAppDispatch } from '../../store/hooks';
 import { updateLanguage } from '../../store/slices/settingsSlice';
-import { SUPPORTED_LANGUAGES, LANGUAGE_NAMES, type Language } from '../../i18n';
+import { SUPPORTED_LANGUAGES, LANGUAGE_NAMES, setLanguage, type Language } from '../../i18n';
 import { ResponsiveContainer } from '../../components/ResponsiveContainer';
 import { colors } from '../../theme/colors';
 import { spacing } from '../../theme/spacing';
@@ -24,7 +24,10 @@ export default function LanguageScreen() {
             <Pressable
               key={lng}
               style={styles.row}
-              onPress={() => dispatch(updateLanguage(lng))}
+              onPress={() => {
+                setLanguage(lng); // apply immediately for instant re-render
+                dispatch(updateLanguage(lng)); // persist + keep store in sync
+              }}
               accessibilityRole="button"
               accessibilityState={selected ? { selected: true } : {}}
             >

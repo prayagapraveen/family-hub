@@ -63,10 +63,12 @@ export const updateTheme = createAsyncThunk(
 export const updateLanguage = createAsyncThunk(
   'settings/updateLanguage',
   async (language: Language, { getState }) => {
+    // Apply to i18n first so the UI re-renders immediately, even if persistence
+    // is slow or fails (e.g. localStorage disabled in the browser).
+    applyI18nLanguage(language);
     const state = (getState() as any).settings as SettingsState;
     const full = { ...state, language };
     await AsyncStorage.setItem(SETTINGS_KEY, JSON.stringify(full));
-    applyI18nLanguage(language);
     return language;
   },
 );
