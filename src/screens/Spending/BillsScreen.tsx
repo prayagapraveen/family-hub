@@ -22,14 +22,14 @@ import { shadows } from '../../theme/shadows';
 
 type Nav = NativeStackNavigationProp<SpendingStackParamList, 'SpendingMain'>;
 
-function pickReceiptFile(): Promise<File | null> {
+function pickReceiptFiles(): Promise<File[]> {
   return new Promise((resolve) => {
-    if (Platform.OS !== 'web' || typeof document === 'undefined') return resolve(null);
+    if (Platform.OS !== 'web' || typeof document === 'undefined') return resolve([]);
     const input = document.createElement('input');
     input.type = 'file';
     input.accept = 'image/*,application/pdf';
-    (input as unknown as { capture?: string }).capture = 'environment';
-    input.onchange = () => resolve(input.files?.[0] ?? null);
+    input.multiple = true;
+    input.onchange = () => resolve(input.files ? Array.from(input.files) : []);
     input.click();
   });
 }
@@ -52,7 +52,8 @@ export default function BillsScreen() {
   const shops = useAppSelector(selectShops);
 
   const [scanning, setScanning] = useState(false);
-  const [scanResult, setScanResult] = useState<ExtractedReceipt | null>(null);
+  const [scanProgress, setScanProgress] = useState<string | null>(null);
+  const [scanQueue, setScanQueue] = useState<ExtractedReceipt[]>([]);
   const [scanError, setScanError] = useState<string | null>(null);
 
   const flaggedIds = useMemo(
@@ -73,29 +74,37 @@ export default function BillsScreen() {
 
   const handleScan = async () => {
     setScanError(null);
-    const file = await pickReceiptFile();
-    if (!file) return;
+    const files = await pickReceiptFiles();
+    if (!files.length) return;
     setScanning(true);
+    const results: ExtractedReceipt[] = [];
+    const failed: string[] = [];
     try {
-      // eslint-disable-next-line no-console
-      console.log('[receipt scan] file:', file.name, file.type, file.size);
-      const result = await receiptOcrService.recognize(file);
-      // eslint-disable-next-line no-console
-      console.log('[receipt scan] parsed:', result);
-      setScanResult(result);
-    } catch (e) {
-      // eslint-disable-next-line no-console
-      console.error('[receipt scan] failed:', e);
-      setScanError((e as Error)?.message ?? String(e));
+      for (let i = 0; i < files.length; i++) {
+        setScanProgress(files.length > 1 ? `Reading bill ${i + 1} of ${files.length}…` : 'Reading bill…');
+        try {
+          results.push(await receiptOcrService.recognize(files[i]));
+        } catch (e) {
+          // eslint-disable-next-line no-console
+          console.error('[receipt scan] failed for', files[i].name, e);
+          failed.push(files[i].name);
+        }
+      }
+      setScanQueue(results);
+      if (failed.length) setScanError(`Couldn't read ${failed.length} file(s): ${failed.join(', ')}`);
     } finally {
       setScanning(false);
+      setScanProgress(null);
     }
   };
 
+  // Save the current bill and advance to the next scanned one in the batch.
   const handleSave = (input: AddBillInput) => {
     dispatch(addBill({ familyId, byUid: currentUid, input }));
-    setScanResult(null);
+    setScanQueue((q) => q.slice(1));
   };
+
+  const skipCurrent = () => setScanQueue((q) => q.slice(1));
 
   const renderItem = ({ item }: { item: Bill }) => {
     const flagged = flaggedIds.has(item.id);
@@ -126,7 +135,7 @@ export default function BillsScreen() {
           </Pressable>
           {Platform.OS === 'web' ? (
             <Pressable style={[styles.headerBtn, styles.headerBtnPrimary]} onPress={handleScan}>
-              <Text style={styles.headerBtnPrimaryText}>🧾 Scan a bill</Text>
+              <Text style={styles.headerBtnPrimaryText}>🧾 Scan bills</Text>
             </Pressable>
           ) : null}
         </View>
@@ -154,18 +163,19 @@ export default function BillsScreen() {
       </ResponsiveContainer>
 
       <BillReviewModal
-        visible={scanResult !== null}
-        receipt={scanResult}
+        visible={scanQueue.length > 0}
+        receipt={scanQueue[0] ?? null}
         shops={shops}
         todayIso={todayIso}
-        onClose={() => setScanResult(null)}
+        batchRemaining={scanQueue.length}
+        onClose={skipCurrent}
         onSave={handleSave}
       />
 
       {scanning ? (
         <View style={styles.scanOverlay}>
           <ActivityIndicator size="large" color={colors.primary} />
-          <Text style={styles.scanOverlayText}>Reading bill… (on your device)</Text>
+          <Text style={styles.scanOverlayText}>{scanProgress ?? 'Reading bill…'} (on your device)</Text>
         </View>
       ) : null}
     </View>

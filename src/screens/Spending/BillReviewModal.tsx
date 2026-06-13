@@ -27,11 +27,12 @@ interface Props {
   receipt: ExtractedReceipt | null;
   shops: Shop[];
   todayIso: string;
+  batchRemaining?: number;
   onClose: () => void;
   onSave: (input: AddBillInput) => void;
 }
 
-export default function BillReviewModal({ visible, receipt, shops, todayIso, onClose, onSave }: Props) {
+export default function BillReviewModal({ visible, receipt, shops, todayIso, batchRemaining, onClose, onSave }: Props) {
   const [rows, setRows] = useState<Row[]>([]);
   const [storeName, setStoreName] = useState('');
   const [shopId, setShopId] = useState<string | null>(null);
@@ -99,6 +100,9 @@ export default function BillReviewModal({ visible, receipt, shops, todayIso, onC
         <Pressable style={styles.card} onPress={(e) => e.stopPropagation()}>
           <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
             <Text style={styles.heading}>Save this bill</Text>
+            {batchRemaining && batchRemaining > 1 ? (
+              <Text style={styles.batchHint}>{batchRemaining} bills in this batch — Save or Skip to continue.</Text>
+            ) : null}
 
             <Text style={styles.label}>Store</Text>
             <RNTextInput
@@ -181,7 +185,7 @@ export default function BillReviewModal({ visible, receipt, shops, todayIso, onC
 
             <View style={styles.actions}>
               <View style={styles.actionItem}>
-                <Button title="Cancel" onPress={onClose} variant="outline" fullWidth />
+                <Button title={batchRemaining && batchRemaining > 1 ? 'Skip' : 'Cancel'} onPress={onClose} variant="outline" fullWidth />
               </View>
               <View style={styles.actionItem}>
                 <Button title="Save bill" onPress={save} fullWidth />
@@ -198,7 +202,8 @@ const styles = StyleSheet.create({
   backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.4)', justifyContent: 'center', alignItems: 'center', padding: spacing.lg },
   card: { width: '100%', maxWidth: 560, maxHeight: '92%', backgroundColor: colors.surface, borderRadius: borderRadius.lg, ...shadows.md },
   content: { padding: spacing.lg },
-  heading: { ...typography.h2, color: colors.text, marginBottom: spacing.sm },
+  heading: { ...typography.h2, color: colors.text, marginBottom: spacing.xs },
+  batchHint: { ...typography.caption, color: colors.primary, marginBottom: spacing.sm },
   label: { ...typography.label, color: colors.textSecondary, marginTop: spacing.md, marginBottom: spacing.xs },
   input: {
     ...typography.body2,
