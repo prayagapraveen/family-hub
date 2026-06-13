@@ -27,6 +27,7 @@
     "labels": "Etichette",
     "titlePresets": "Modelli di titolo",
     "language": "Lingua",
+    "translateBillItems": "Traduci i nomi degli articoli scansionati",
     "defaultView": "Vista calendario predefinita",
     "signOut": "Esci",
     "signOutConfirm": "Vuoi davvero uscire?",

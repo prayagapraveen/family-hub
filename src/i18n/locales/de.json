@@ -27,6 +27,7 @@
     "labels": "Labels",
     "titlePresets": "Titel-Vorlagen",
     "language": "Sprache",
+    "translateBillItems": "Gescannte Artikelnamen übersetzen",
     "defaultView": "Standard-Kalenderansicht",
     "signOut": "Abmelden",
     "signOutConfirm": "Möchten Sie sich wirklich abmelden?",

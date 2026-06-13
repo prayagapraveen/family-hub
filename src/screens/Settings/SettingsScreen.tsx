@@ -1,12 +1,12 @@
 import React from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Switch } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { SettingsStackParamList } from '../../navigation/types';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
 import { signOut } from '../../store/slices/authSlice';
-import { updateDefaultView } from '../../store/slices/settingsSlice';
+import { updateDefaultView, updateTranslateBillItems } from '../../store/slices/settingsSlice';
 import { confirmDestructive } from '../../utils/confirm';
 import Button from '../../components/common/Button';
 import { ResponsiveContainer } from '../../components/ResponsiveContainer';
@@ -22,6 +22,7 @@ export default function SettingsScreen() {
   const dispatch = useAppDispatch();
   const user = useAppSelector((state) => state.auth.user);
   const defaultView = useAppSelector((state) => state.settings.defaultCalendarView);
+  const translateBillItems = useAppSelector((state) => state.settings.translateBillItems);
 
   const handleSignOut = () =>
     confirmDestructive(t('settings.signOut'), t('settings.signOutConfirm'), () => dispatch(signOut()), t('settings.signOut'));
@@ -60,6 +61,17 @@ export default function SettingsScreen() {
         <NavRow label={t('settings.labels')} onPress={() => navigation.navigate('Labels')} />
         <NavRow label={t('settings.titlePresets')} onPress={() => navigation.navigate('TitlePresets')} />
         <NavRow label={t('settings.language')} onPress={() => navigation.navigate('Language')} />
+        <View style={styles.toggleRow}>
+          <Text style={styles.navLabel}>{t('settings.translateBillItems')}</Text>
+          <Switch
+            value={translateBillItems}
+            onValueChange={(v) => {
+              dispatch(updateTranslateBillItems(v));
+            }}
+            trackColor={{ false: colors.border, true: colors.primary + '80' }}
+            thumbColor={translateBillItems ? colors.primary : '#f4f3f4'}
+          />
+        </View>
       </View>
 
       {/* Default calendar view */}
@@ -102,6 +114,7 @@ const styles = StyleSheet.create({
   profileName: { fontSize: 18, fontWeight: '600', color: colors.text },
   profileEmail: { fontSize: 14, color: colors.textSecondary, marginTop: 2 },
   navRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: colors.surface, borderRadius: 8, paddingHorizontal: spacing.md, paddingVertical: spacing.md, marginBottom: spacing.xs, minHeight: 48 },
+  toggleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: colors.surface, borderRadius: 8, paddingHorizontal: spacing.md, paddingVertical: spacing.sm, marginBottom: spacing.xs, minHeight: 48 },
   navLabel: { fontSize: 16, color: colors.text },
   chevron: { fontSize: 16, color: colors.textSecondary },
   viewRow: { flexDirection: 'row' },

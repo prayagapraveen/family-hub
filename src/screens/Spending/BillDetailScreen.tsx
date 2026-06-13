@@ -12,6 +12,8 @@ import { ResponsiveContainer } from '../../components/ResponsiveContainer';
 import Button from '../../components/common/Button';
 import LoadingIndicator from '../../components/LoadingIndicator';
 import { confirmDestructive } from '../../utils/confirm';
+import { translateItemName } from '../../utils/billDictionary';
+import type { Language } from '../../i18n';
 import { format, parseISO } from 'date-fns';
 import { colors } from '../../theme/colors';
 import { spacing, borderRadius } from '../../theme/spacing';
@@ -23,12 +25,14 @@ type Rt = RouteProp<SpendingStackParamList, 'BillDetail'>;
 const money = (n: number | null, ccy: string) => (n != null ? `${ccy} ${n.toFixed(2)}` : '—');
 
 export default function BillDetailScreen() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const navigation = useNavigation<Nav>();
   const route = useRoute<Rt>();
   const dispatch = useAppDispatch();
   const familyId = useAppSelector(selectFamilyId);
   const bill = useAppSelector((s) => selectBillById(s, route.params.billId));
+  const translateItems = useAppSelector((s) => s.settings.translateBillItems);
+  const lang = i18n.language as Language;
 
   if (!bill) return <LoadingIndicator message={t('common.loading')} />;
   const ccy = bill.currency || 'CHF';
@@ -59,15 +63,21 @@ export default function BillDetailScreen() {
 
         <View style={styles.divider} />
 
-        {bill.items.map((it, i) => (
-          <View key={i} style={styles.itemRow}>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.itemName}>{it.name}</Text>
-              {qtyLabel(it.quantity, it.unit) ? <Text style={styles.itemMeta}>{qtyLabel(it.quantity, it.unit)}</Text> : null}
+        {bill.items.map((it, i) => {
+          // Phase B: optional dictionary translation under the original name,
+          // only when the setting is on and the item is in another language.
+          const translation = translateItems ? translateItemName(it.name, lang) : null;
+          return (
+            <View key={i} style={styles.itemRow}>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.itemName}>{it.name}</Text>
+                {translation ? <Text style={styles.itemTranslation}>{translation.text}</Text> : null}
+                {qtyLabel(it.quantity, it.unit) ? <Text style={styles.itemMeta}>{qtyLabel(it.quantity, it.unit)}</Text> : null}
+              </View>
+              <Text style={styles.itemPrice}>{money(it.price, ccy)}</Text>
             </View>
-            <Text style={styles.itemPrice}>{money(it.price, ccy)}</Text>
-          </View>
-        ))}
+          );
+        })}
         {bill.items.length === 0 ? <Text style={styles.itemMeta}>{t('billDetail.noItems')}</Text> : null}
 
         <View style={styles.actions}>
@@ -87,6 +97,7 @@ const styles = StyleSheet.create({
   divider: { height: 1, backgroundColor: colors.divider, marginVertical: spacing.lg },
   itemRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.divider },
   itemName: { ...typography.subtitle1, color: colors.text },
+  itemTranslation: { ...typography.caption, color: colors.textMuted, fontStyle: 'italic', marginTop: 1 },
   itemMeta: { ...typography.caption, color: colors.textSecondary, marginTop: 2 },
   itemPrice: { ...typography.subtitle1, color: colors.text },
   actions: { marginTop: spacing.xl },

@@ -27,6 +27,7 @@
     "labels": "Labels",
     "titlePresets": "Title presets",
     "language": "Language",
+    "translateBillItems": "Translate scanned item names",
     "defaultView": "Default Calendar View",
     "signOut": "Sign Out",
     "signOutConfirm": "Are you sure you want to sign out?",

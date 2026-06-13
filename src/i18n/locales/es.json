@@ -27,6 +27,7 @@
     "labels": "Etiquetas",
     "titlePresets": "Plantillas de título",
     "language": "Idioma",
+    "translateBillItems": "Traducir nombres de artículos escaneados",
     "defaultView": "Vista de calendario predeterminada",
     "signOut": "Cerrar sesión",
     "signOutConfirm": "¿Seguro que quieres cerrar sesión?",
