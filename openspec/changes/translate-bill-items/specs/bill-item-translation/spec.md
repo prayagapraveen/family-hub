@@ -55,3 +55,14 @@ The system SHALL keep the original scanned item name as the primary label and SH
 #### Scenario: Updates on language switch
 - **WHEN** the user switches the app language while viewing a bill
 - **THEN** the translation lines re-render to the newly chosen language (or disappear when they now match the item's language)
+
+### Requirement: Only translate genuine purchased line items
+On the Bill detail screen the system SHALL show a translation only for line items that have **both** a price and a quantity present. A line missing money or quantity is treated as a non-item (e.g. a parsed heading or noise) and MUST NOT show a translation, even when the word exists in the dictionary.
+
+#### Scenario: Priced, quantified item is translated
+- **WHEN** the setting is on, the user's language is English, and a line reads "Milch" with a quantity and a price
+- **THEN** the "Milk" translation line is shown
+
+#### Scenario: Line missing price or quantity is not translated
+- **WHEN** a line has no price, or no quantity
+- **THEN** no translation line is shown for it, regardless of any dictionary match

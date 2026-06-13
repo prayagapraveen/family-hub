@@ -64,9 +64,13 @@ export default function BillDetailScreen() {
         <View style={styles.divider} />
 
         {bill.items.map((it, i) => {
-          // Phase B: optional dictionary translation under the original name,
-          // only when the setting is on and the item is in another language.
-          const translation = translateItems ? translateItemName(it.name, lang) : null;
+          // Phase B: optional dictionary translation under the original name —
+          // only for genuine purchased lines (both a price and a quantity
+          // present), on when the setting is on and the item is in another
+          // language. Lines missing money or qty are treated as non-items.
+          const isPurchasedItem = it.price != null && it.quantity != null;
+          const translation =
+            translateItems && isPurchasedItem ? translateItemName(it.name, lang) : null;
           return (
             <View key={i} style={styles.itemRow}>
               <View style={{ flex: 1 }}>
