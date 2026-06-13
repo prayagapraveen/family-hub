@@ -7,8 +7,10 @@ import { useAppSelector } from '../../store/hooks';
 import { selectEventsForDate } from '../../store/slices/eventSlice';
 import { selectMemberNameMap } from '../../store/slices/familySlice';
 import { format, parseISO } from 'date-fns';
+import { useTranslation } from 'react-i18next';
 import EventCard from '../../components/EventCard';
 import EmptyState from '../../components/EmptyState';
+import { getDateFnsLocale } from '../../i18n/dateLocale';
 import { colors } from '../../theme/colors';
 import { spacing } from '../../theme/spacing';
 
@@ -19,6 +21,8 @@ interface DayViewProps {
 }
 
 export default function DayView({ onAddPress }: DayViewProps = {}) {
+  const { t } = useTranslation();
+  const locale = getDateFnsLocale();
   const navigation = useNavigation<DayNav>();
   const { selectedDate, filterMemberIds } = useAppSelector((state) => state.calendar);
   const allEvents = useAppSelector((state) => selectEventsForDate(state, selectedDate));
@@ -45,11 +49,11 @@ export default function DayView({ onAddPress }: DayViewProps = {}) {
   if (events.length === 0) {
     return (
       <View style={styles.container}>
-        <Text style={styles.dateHeader}>{format(dateObj, 'EEEE, MMMM d, yyyy')}</Text>
+        <Text style={styles.dateHeader}>{format(dateObj, 'EEEE, MMMM d, yyyy', { locale })}</Text>
         <EmptyState
-          title="No events"
-          message="Nothing scheduled for this day yet."
-          actionLabel="Add appointment"
+          title={t('calendar.noEvents')}
+          message={t('calendar.noEventsMessage')}
+          actionLabel={t('calendar.addAppointment')}
           onAction={() =>
             onAddPress
               ? onAddPress()
@@ -62,8 +66,8 @@ export default function DayView({ onAddPress }: DayViewProps = {}) {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.dateHeader}>{format(dateObj, 'EEEE, MMMM d, yyyy')}</Text>
-      <Text style={styles.eventCount}>{events.length} event{events.length !== 1 ? 's' : ''}</Text>
+      <Text style={styles.dateHeader}>{format(dateObj, 'EEEE, MMMM d, yyyy', { locale })}</Text>
+      <Text style={styles.eventCount}>{t('calendar.events', { count: events.length })}</Text>
 
       <FlatList
         data={events}
@@ -72,7 +76,7 @@ export default function DayView({ onAddPress }: DayViewProps = {}) {
         renderItem={({ item }) => (
           <EventCard
             event={item}
-            memberName={memberNameMap[item.familyMemberId] || 'Unknown'}
+            memberName={memberNameMap[item.familyMemberId] || t('calendar.unknownMember')}
             memberColor={getMemberColor(item.familyMemberId)}
             onPress={() => navigation.navigate('EventDetail', { eventId: item.id })}
           />

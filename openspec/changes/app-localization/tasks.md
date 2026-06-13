@@ -17,8 +17,8 @@
 - [x] 3.1 Navigation: tab labels and stack titles (`MainTabNavigator`, all `*StackNavigator` `title`s, side rail)
 - [~] 3.2 Common/shared: buttons, confirmations (`confirmDestructive`), empty states, validation messages
 - [ ] 3.3 Auth + Onboarding screens
-- [ ] 3.4 Calendar + Event screens (incl. quick-add modal)
-- [ ] 3.5 Shopping screens + modals (list, add/edit, manage shops, receipt review)
+- [x] 3.4 Calendar + Event screens (incl. quick-add modal) — also wires date-fns locale so weekday/month names translate
+- [x] 3.5 Shopping screens + modals (list, add/edit, manage shops, receipt review)
 - [x] 3.6 Spending screens (bills list, bill detail, bill review, insights) — incl. interpolation/plurals ("Last 30 days", "N bills", "added by {name}")
 - [~] 3.7 Family + Settings screens
 

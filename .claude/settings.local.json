@@ -56,7 +56,8 @@
       "Bash(find \"C:\\\\\\\\dev\\\\\\\\BillsToTest\" -iname \"*191*\")",
       "Bash(find \"C:\\\\\\\\dev\\\\\\\\BillsToTest\" -iname \"*.pdf\")",
       "PowerShell(npx jest __tests__/i18n/locales.test.ts 2>&1 | Select-Object -Last 25)",
-      "PowerShell(git *)"
+      "PowerShell(git *)",
+      "PowerShell(npx tsc --noEmit 2>&1 | Select-String -Pattern \"error TS\" | Measure-Object | Select-Object -ExpandProperty Count; Write-Output \"--- non-hovered errors: ---\"; npx tsc --noEmit 2>&1 | Select-String -Pattern \"error TS\" | Where-Object { $_ -notmatch \"hovered|sceneContainerStyle\" })"
     ]
   }
 }

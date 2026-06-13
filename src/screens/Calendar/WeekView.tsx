@@ -1,9 +1,11 @@
 import React, { useMemo } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
 import { startOfWeek, addDays, format, isSameDay, isToday, parseISO } from 'date-fns';
+import { useTranslation } from 'react-i18next';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
 import { setSelectedDate } from '../../store/slices/calendarSlice';
 import { selectEventsForDate } from '../../store/slices/eventSlice';
+import { getDateFnsLocale } from '../../i18n/dateLocale';
 import { colors } from '../../theme/colors';
 import { spacing } from '../../theme/spacing';
 
@@ -12,6 +14,8 @@ interface WeekViewProps {
 }
 
 export default function WeekView({ onDayPress }: WeekViewProps) {
+  const { t } = useTranslation();
+  const locale = getDateFnsLocale();
   const dispatch = useAppDispatch();
   const { selectedDate } = useAppSelector((state) => state.calendar);
   const dateObj = parseISO(selectedDate);
@@ -53,10 +57,10 @@ export default function WeekView({ onDayPress }: WeekViewProps) {
               key={key}
               style={[styles.dayColumn, selected && styles.selectedColumn]}
               onPress={() => handleDayPress(day)}
-              accessibilityLabel={format(day, 'EEEE, MMMM d')}
+              accessibilityLabel={format(day, 'EEEE, MMMM d', { locale })}
             >
               <Text style={[styles.dayName, today && styles.todayLabel]}>
-                {format(day, 'EEE')}
+                {format(day, 'EEE', { locale })}
               </Text>
               <View style={[styles.dateCircle, today && styles.todayCircle, selected && styles.selectedCircle]}>
                 <Text style={[styles.dateNum, today && styles.todayNum, selected && styles.selectedNum]}>
@@ -74,12 +78,12 @@ export default function WeekView({ onDayPress }: WeekViewProps) {
                       {ev.title}
                     </Text>
                     <Text style={styles.eventChipTime}>
-                      {format(new Date(ev.startTime), 'h:mm a')}
+                      {format(new Date(ev.startTime), 'h:mm a', { locale })}
                     </Text>
                   </View>
                 ))}
                 {dayEvents.length > 4 && (
-                  <Text style={styles.moreText}>+{dayEvents.length - 4} more</Text>
+                  <Text style={styles.moreText}>{t('calendar.more', { count: dayEvents.length - 4 })}</Text>
                 )}
               </View>
             </TouchableOpacity>

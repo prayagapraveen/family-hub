@@ -9,6 +9,7 @@ import {
   Platform,
   KeyboardAvoidingView,
 } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
 import { createEvent } from '../../store/slices/eventSlice';
 import { fetchTitlePresets } from '../../store/slices/titlePresetsSlice';
@@ -68,6 +69,7 @@ export function QuickAddEventModal({
   initialDate,
   initialStartTime,
 }: QuickAddEventModalProps) {
+  const { t } = useTranslation();
   const dispatch = useAppDispatch();
   const bp = useBreakpoint();
   const isWide = bp !== 'mobile';
@@ -169,8 +171,8 @@ export function QuickAddEventModal({
 
   const validate = (cleanTitle: string): boolean => {
     const next: { title?: string; member?: string } = {};
-    if (!cleanTitle) next.title = activePreset ? undefined : 'Title is required';
-    if (!memberId) next.member = 'Pick who this is for';
+    if (!cleanTitle) next.title = activePreset ? undefined : t('quickAddEvent.titleRequired');
+    if (!memberId) next.member = t('quickAddEvent.pickMember');
     setErrors(next);
     return !next.title && !next.member;
   };
@@ -213,14 +215,14 @@ export function QuickAddEventModal({
         <Pressable
           style={styles.backdrop}
           onPress={onClose}
-          accessibilityLabel="Close"
+          accessibilityLabel={t('common.close')}
           accessibilityRole="button"
         />
         <View style={sheetStyle}>
           <View style={styles.modeToggle}>
             {([
-              { key: 'appointment', label: '📅 Appointment' },
-              { key: 'shop', label: '🛒 Shop' },
+              { key: 'appointment', label: t('quickAddEvent.modeAppointment') },
+              { key: 'shop', label: t('quickAddEvent.modeShop') },
             ] as { key: QuickAddMode; label: string }[]).map((opt) => {
               const active = mode === opt.key;
               return (
@@ -243,14 +245,14 @@ export function QuickAddEventModal({
           <>
           <View style={styles.header}>
             <View style={styles.headerTopRow}>
-              <Text style={styles.headerTitle}>New Appointment for</Text>
+              <Text style={styles.headerTitle}>{t('quickAddEvent.newAppointmentFor')}</Text>
               <Pressable
                 onPress={onClose}
                 style={({ hovered }: { hovered?: boolean }) => [
                   styles.closeBtn,
                   hovered && styles.closeBtnHover,
                 ]}
-                accessibilityLabel="Close modal"
+                accessibilityLabel={t('common.close')}
                 accessibilityRole="button"
               >
                 <Text style={styles.closeText}>×</Text>
@@ -300,10 +302,10 @@ export function QuickAddEventModal({
                     hovered && styles.memberChipHover,
                   ]}
                   accessibilityRole="button"
-                  accessibilityLabel={`Show ${members.length - MEMBER_VISIBLE_LIMIT} more members`}
+                  accessibilityLabel={t('quickAddEvent.showMoreMembers', { count: members.length - MEMBER_VISIBLE_LIMIT })}
                 >
                   <Text style={styles.memberMoreText}>
-                    +{members.length - MEMBER_VISIBLE_LIMIT} more
+                    {t('quickAddEvent.showMoreMembers', { count: members.length - MEMBER_VISIBLE_LIMIT })}
                   </Text>
                 </Pressable>
               ) : null}
@@ -317,7 +319,7 @@ export function QuickAddEventModal({
           >
             {presets.length > 0 ? (
               <View style={styles.section}>
-                <Text style={styles.sectionLabel}>Quick titles</Text>
+                <Text style={styles.sectionLabel}>{t('quickAddEvent.quickTitles')}</Text>
                 <View style={styles.chipsRow}>
                   {presets.map((p) => {
                     const active = activePresetId === p.id;
@@ -349,7 +351,7 @@ export function QuickAddEventModal({
 
             {activePreset ? (
               <View>
-                <Text style={styles.sectionLabel}>Title</Text>
+                <Text style={styles.sectionLabel}>{t('quickAddEvent.title')}</Text>
                 <View style={styles.presetBar}>
                   <View style={styles.presetPill}>
                     <Text style={styles.presetPillText}>{activePreset.name}</Text>
@@ -357,7 +359,7 @@ export function QuickAddEventModal({
                       onPress={handleClearPreset}
                       style={styles.presetClearBtn}
                       accessibilityRole="button"
-                      accessibilityLabel="Clear preset, type your own title"
+                      accessibilityLabel={t('quickAddEvent.title')}
                       hitSlop={8}
                     >
                       <Text style={styles.presetClearText}>×</Text>
@@ -365,21 +367,21 @@ export function QuickAddEventModal({
                   </View>
                 </View>
                 <TextInput
-                  label="Detail (optional)"
+                  label={t('quickAddEvent.detailOptional')}
                   value={detail}
                   onChangeText={handleDetailChange}
-                  placeholder="e.g. Regular check up"
+                  placeholder={t('quickAddEvent.detailPlaceholder')}
                   maxLength={80}
                   autoFocus
                 />
               </View>
             ) : (
               <TextInput
-                label="Title"
+                label={t('quickAddEvent.title')}
                 value={title}
                 onChangeText={handleTitleChange}
                 error={errors.title}
-                placeholder="What is this for?"
+                placeholder={t('quickAddEvent.titlePlaceholder')}
                 maxLength={100}
                 autoFocus
               />
@@ -389,10 +391,10 @@ export function QuickAddEventModal({
 
             <View style={styles.timeRow}>
               <View style={styles.timeCol}>
-                <DateTimePicker mode="datetime" label="Start" value={start} onChange={handleStartChange} />
+                <DateTimePicker mode="datetime" label={t('event.start')} value={start} onChange={handleStartChange} />
               </View>
               <View style={styles.timeCol}>
-                <DateTimePicker mode="time" label="End" value={end} onChange={setEnd} />
+                <DateTimePicker mode="time" label={t('event.end')} value={end} onChange={setEnd} />
               </View>
             </View>
 
@@ -406,7 +408,7 @@ export function QuickAddEventModal({
                     hovered && styles.timePresetHover,
                   ]}
                   accessibilityRole="button"
-                  accessibilityLabel={`Set duration ${preset.label}`}
+                  accessibilityLabel={preset.label}
                 >
                   <Text style={styles.timePresetText}>{preset.label}</Text>
                 </Pressable>
@@ -414,19 +416,19 @@ export function QuickAddEventModal({
             </View>
 
             <TextInput
-              label="Notes (optional)"
+              label={t('event.notesOptional')}
               value={notes}
               onChangeText={setNotes}
-              placeholder="Anything to remember? e.g. bring soccer cleats, ask about insurance"
+              placeholder={t('event.notesPlaceholder')}
               multiline
               numberOfLines={3}
             />
           </ScrollView>
 
           <View style={styles.footer}>
-            <Button title="Cancel" variant="text" onPress={onClose} />
+            <Button title={t('common.cancel')} variant="text" onPress={onClose} />
             <View style={{ flex: 1 }} />
-            <Button title="Save" onPress={handleSave} loading={submitting} disabled={submitting} />
+            <Button title={t('common.save')} onPress={handleSave} loading={submitting} disabled={submitting} />
           </View>
           </>
           )}

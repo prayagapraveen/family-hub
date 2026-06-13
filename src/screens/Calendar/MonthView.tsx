@@ -14,10 +14,9 @@ import {
 } from 'date-fns';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
 import { setSelectedDate } from '../../store/slices/calendarSlice';
+import { getDateFnsLocale } from '../../i18n/dateLocale';
 import { colors } from '../../theme/colors';
 import { spacing } from '../../theme/spacing';
-
-const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 interface MonthViewProps {
   onDayPress?: (date: string) => void;
@@ -25,6 +24,7 @@ interface MonthViewProps {
 
 export default function MonthView({ onDayPress }: MonthViewProps) {
   const dispatch = useAppDispatch();
+  const locale = getDateFnsLocale();
   const { selectedDate, filterMemberIds } = useAppSelector((state) => state.calendar);
   const eventsByDate = useAppSelector((state) => state.events.eventsByDate);
   const events = useAppSelector((state) => state.events.events);
@@ -59,12 +59,16 @@ export default function MonthView({ onDayPress }: MonthViewProps) {
     }
   };
 
+  // Header names derived from the first week of the grid so they stay aligned
+  // with the columns and follow the active language.
+  const dayNames = calendarDays.slice(0, 7).map((d) => format(d, 'EEE', { locale }));
+
   return (
     <View style={styles.container}>
       {/* Day name headers */}
       <View style={styles.headerRow}>
-        {DAY_NAMES.map((name) => (
-          <View key={name} style={styles.headerCell}>
+        {dayNames.map((name, i) => (
+          <View key={i} style={styles.headerCell}>
             <Text style={styles.headerText}>{name}</Text>
           </View>
         ))}
@@ -83,7 +87,7 @@ export default function MonthView({ onDayPress }: MonthViewProps) {
               key={index}
               style={[styles.dayCell, selected && styles.selectedCell]}
               onPress={() => handleDayPress(day)}
-              accessibilityLabel={format(day, 'EEEE, MMMM d')}
+              accessibilityLabel={format(day, 'EEEE, MMMM d', { locale })}
             >
               <Text
                 style={[

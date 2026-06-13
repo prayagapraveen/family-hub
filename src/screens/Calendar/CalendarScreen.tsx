@@ -12,6 +12,8 @@ import {
   goToToday,
 } from '../../store/slices/calendarSlice';
 import { format, parseISO } from 'date-fns';
+import { useTranslation } from 'react-i18next';
+import { getDateFnsLocale } from '../../i18n/dateLocale';
 import MonthView from './MonthView';
 import WeekView from './WeekView';
 import DayView from './DayView';
@@ -28,6 +30,8 @@ type ViewType = 'day' | 'week' | 'month' | 'list';
 const VIEW_TABS: ViewType[] = ['day', 'week', 'month', 'list'];
 
 export default function CalendarScreen() {
+  const { t } = useTranslation();
+  const locale = getDateFnsLocale();
   // navigation kept for potential future deep-link push (not currently used)
   useNavigation<CalendarNav>();
   const dispatch = useAppDispatch();
@@ -40,12 +44,15 @@ export default function CalendarScreen() {
   const dateObj = parseISO(selectedDate);
   const headerTitle =
     viewType === 'day'
-      ? format(dateObj, 'EEEE, MMM d, yyyy')
+      ? format(dateObj, 'EEEE, MMM d, yyyy', { locale })
       : viewType === 'week'
-        ? `Week of ${format(dateObj, 'MMM d, yyyy')}`
+        ? t('calendar.weekOf', { date: format(dateObj, 'MMM d, yyyy', { locale }) })
         : viewType === 'list'
-          ? 'Upcoming'
-          : format(dateObj, 'MMMM yyyy');
+          ? t('calendar.upcoming')
+          : format(dateObj, 'MMMM yyyy', { locale });
+
+  const tabLabel = (tab: ViewType) =>
+    t(`calendar.tab${tab.charAt(0).toUpperCase() + tab.slice(1)}`);
 
   const openQuickAdd = useCallback((date?: string, startTime?: Date) => {
     setQuickAddDate(date);
@@ -65,13 +72,13 @@ export default function CalendarScreen() {
     <View style={styles.container}>
       <ResponsiveContainer maxWidth={1100}>
         <View style={styles.navHeader}>
-          <TouchableOpacity onPress={() => dispatch(navigateBackward())} style={styles.navBtn} accessibilityLabel="Previous">
+          <TouchableOpacity onPress={() => dispatch(navigateBackward())} style={styles.navBtn} accessibilityLabel={t('calendar.prev')}>
             <Text style={styles.navArrow}>{'<'}</Text>
           </TouchableOpacity>
           <TouchableOpacity onPress={() => dispatch(goToToday())} style={styles.titleBtn}>
             <Text style={styles.headerTitle}>{headerTitle}</Text>
           </TouchableOpacity>
-          <TouchableOpacity onPress={() => dispatch(navigateForward())} style={styles.navBtn} accessibilityLabel="Next">
+          <TouchableOpacity onPress={() => dispatch(navigateForward())} style={styles.navBtn} accessibilityLabel={t('calendar.next')}>
             <Text style={styles.navArrow}>{'>'}</Text>
           </TouchableOpacity>
         </View>
@@ -82,15 +89,15 @@ export default function CalendarScreen() {
               key={tab}
               style={[styles.tab, viewType === tab && styles.activeTab]}
               onPress={() => dispatch(setViewType(tab))}
-              accessibilityLabel={`${tab} view`}
+              accessibilityLabel={t('calendar.viewA11y', { view: tabLabel(tab) })}
             >
               <Text style={[styles.tabText, viewType === tab && styles.activeTabText]}>
-                {tab.charAt(0).toUpperCase() + tab.slice(1)}
+                {tabLabel(tab)}
               </Text>
             </TouchableOpacity>
           ))}
           <TouchableOpacity style={styles.todayBtn} onPress={() => dispatch(goToToday())}>
-            <Text style={styles.todayText}>Today</Text>
+            <Text style={styles.todayText}>{t('calendar.today')}</Text>
           </TouchableOpacity>
         </View>
 
@@ -105,7 +112,7 @@ export default function CalendarScreen() {
       <TouchableOpacity
         style={styles.fab}
         onPress={() => openQuickAdd(selectedDate)}
-        accessibilityLabel="Create event"
+        accessibilityLabel={t('event.createEvent')}
         accessibilityRole="button"
       >
         <Text style={styles.fabText}>+</Text>

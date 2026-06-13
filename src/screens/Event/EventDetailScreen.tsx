@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, Text, StyleSheet, ScrollView, Alert } from 'react-native';
+import { View, Text, StyleSheet, ScrollView } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import type { RouteProp } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -13,12 +14,16 @@ import { ResponsiveContainer } from '../../components/ResponsiveContainer';
 import { colors } from '../../theme/colors';
 import { spacing } from '../../theme/spacing';
 import { format } from 'date-fns';
+import { getDateFnsLocale } from '../../i18n/dateLocale';
+import { confirmDestructive } from '../../utils/confirm';
 import { resolveAttendee } from '../../utils/attendees';
 
 type DetailNav = NativeStackNavigationProp<CalendarStackParamList>;
 type DetailRoute = RouteProp<CalendarStackParamList, 'EventDetail'>;
 
 export default function EventDetailScreen() {
+  const { t } = useTranslation();
+  const locale = getDateFnsLocale();
   const navigation = useNavigation<DetailNav>();
   const route = useRoute<DetailRoute>();
   const dispatch = useAppDispatch();
@@ -31,7 +36,7 @@ export default function EventDetailScreen() {
   const isLoading = useAppSelector((state) => state.events.isLoading);
 
   if (!event) {
-    return <LoadingIndicator message="Loading event..." />;
+    return <LoadingIndicator message={t('event.loadingEvent')} />;
   }
 
   const attendee = resolveAttendee(
@@ -45,31 +50,27 @@ export default function EventDetailScreen() {
   const endDate = new Date(event.endTime);
 
   const handleCancel = () => {
-    Alert.alert('Cancel Event', 'Are you sure you want to cancel this event?', [
-      { text: 'No', style: 'cancel' },
-      {
-        text: 'Cancel Event',
-        style: 'destructive',
-        onPress: () => {
-          dispatch(updateEvent({ eventId, data: { status: 'cancelled' } }));
-          navigation.goBack();
-        },
+    confirmDestructive(
+      t('event.cancelEvent'),
+      t('event.cancelConfirm'),
+      () => {
+        dispatch(updateEvent({ eventId, data: { status: 'cancelled' } }));
+        navigation.goBack();
       },
-    ]);
+      t('event.cancelEvent'),
+    );
   };
 
   const handleDelete = () => {
-    Alert.alert('Delete Event', 'This action cannot be undone. Delete this event?', [
-      { text: 'No', style: 'cancel' },
-      {
-        text: 'Delete',
-        style: 'destructive',
-        onPress: () => {
-          dispatch(deleteEvent(eventId));
-          navigation.goBack();
-        },
+    confirmDestructive(
+      t('event.deleteEvent'),
+      t('event.deleteConfirm'),
+      () => {
+        dispatch(deleteEvent(eventId));
+        navigation.goBack();
       },
-    ]);
+      t('event.delete'),
+    );
   };
 
   const isCancelled = event.status === 'cancelled';
@@ -79,7 +80,7 @@ export default function EventDetailScreen() {
     <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
       {isCancelled && (
         <View style={styles.cancelledBanner}>
-          <Text style={styles.cancelledText}>CANCELLED</Text>
+          <Text style={styles.cancelledText}>{t('event.cancelled')}</Text>
         </View>
       )}
 
@@ -95,32 +96,32 @@ export default function EventDetailScreen() {
           size="medium"
         />
         <View style={styles.rowText}>
-          <Text style={styles.label}>For</Text>
+          <Text style={styles.label}>{t('event.for')}</Text>
           <Text style={styles.value}>{attendee.name}</Text>
         </View>
       </View>
 
       {/* Date & Time */}
       <View style={styles.section}>
-        <Text style={styles.label}>Date</Text>
-        <Text style={styles.value}>{format(startDate, 'EEEE, MMMM d, yyyy')}</Text>
+        <Text style={styles.label}>{t('event.date')}</Text>
+        <Text style={styles.value}>{format(startDate, 'EEEE, MMMM d, yyyy', { locale })}</Text>
       </View>
 
       <View style={styles.timeRow}>
         <View style={styles.timeBlock}>
-          <Text style={styles.label}>Start</Text>
-          <Text style={styles.value}>{format(startDate, 'h:mm a')}</Text>
+          <Text style={styles.label}>{t('event.start')}</Text>
+          <Text style={styles.value}>{format(startDate, 'h:mm a', { locale })}</Text>
         </View>
         <View style={styles.timeBlock}>
-          <Text style={styles.label}>End</Text>
-          <Text style={styles.value}>{format(endDate, 'h:mm a')}</Text>
+          <Text style={styles.label}>{t('event.end')}</Text>
+          <Text style={styles.value}>{format(endDate, 'h:mm a', { locale })}</Text>
         </View>
       </View>
 
       {/* Location */}
       {event.location && (
         <View style={styles.section}>
-          <Text style={styles.label}>Location</Text>
+          <Text style={styles.label}>{t('event.location')}</Text>
           <Text style={styles.value}>{event.location}</Text>
         </View>
       )}
@@ -128,7 +129,7 @@ export default function EventDetailScreen() {
       {/* Notes */}
       {event.notes && (
         <View style={styles.section}>
-          <Text style={styles.label}>Notes</Text>
+          <Text style={styles.label}>{t('event.notes')}</Text>
           <Text style={styles.value}>{event.notes}</Text>
         </View>
       )}
@@ -136,7 +137,7 @@ export default function EventDetailScreen() {
       {/* For someone else */}
       {(event as { externalAttendee?: string }).externalAttendee && (
         <View style={styles.section}>
-          <Text style={styles.label}>For someone else</Text>
+          <Text style={styles.label}>{t('event.forSomeoneElse')}</Text>
           <Text style={styles.value}>{(event as { externalAttendee?: string }).externalAttendee}</Text>
         </View>
       )}
@@ -144,7 +145,7 @@ export default function EventDetailScreen() {
       {/* Things to bring */}
       {(event as { thingsToBring?: string }).thingsToBring && (
         <View style={styles.section}>
-          <Text style={styles.label}>📋 Things to bring</Text>
+          <Text style={styles.label}>{t('event.thingsToBring')}</Text>
           <Text style={styles.value}>{(event as { thingsToBring?: string }).thingsToBring}</Text>
         </View>
       )}
@@ -152,7 +153,7 @@ export default function EventDetailScreen() {
       {/* Label */}
       {label && (
         <View style={styles.section}>
-          <Text style={styles.label}>Label</Text>
+          <Text style={styles.label}>{t('event.label')}</Text>
           <View style={[styles.labelChip, { backgroundColor: label.color + '20' }]}>
             <View style={[styles.labelDot, { backgroundColor: label.color }]} />
             <Text style={styles.labelName}>{label.name}</Text>
@@ -165,11 +166,11 @@ export default function EventDetailScreen() {
         const createdBy = (event as { createdBy?: string }).createdBy;
         if (!createdBy) return null;
         const author = members.find((m) => m.uid === createdBy);
-        const name = author?.name ?? 'a removed member';
+        const name = author?.name ?? t('event.removedMember');
         return (
           <View style={styles.section}>
-            <Text style={styles.label}>Added by</Text>
-            <Text style={styles.value}>{author ? name : `${name}`}</Text>
+            <Text style={styles.label}>{t('event.addedBy')}</Text>
+            <Text style={styles.value}>{name}</Text>
           </View>
         );
       })()}
@@ -178,14 +179,14 @@ export default function EventDetailScreen() {
       {!isCancelled && (
         <View style={styles.actions}>
           <Button
-            title="Edit"
+            title={t('event.edit')}
             onPress={() => navigation.navigate('EditEvent', { eventId })}
             variant="outline"
             fullWidth
           />
           <View style={styles.actionSpacer} />
           <Button
-            title="Cancel Event"
+            title={t('event.cancelEvent')}
             onPress={handleCancel}
             variant="secondary"
             loading={isLoading}
@@ -193,7 +194,7 @@ export default function EventDetailScreen() {
           />
           <View style={styles.actionSpacer} />
           <Button
-            title="Delete"
+            title={t('event.delete')}
             onPress={handleDelete}
             variant="text"
             loading={isLoading}

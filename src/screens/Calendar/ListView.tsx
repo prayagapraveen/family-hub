@@ -12,8 +12,10 @@ import {
   isTomorrow,
   addDays,
 } from 'date-fns';
+import { useTranslation } from 'react-i18next';
 import EmptyState from '../../components/EmptyState';
 import Button from '../../components/common/Button';
+import { getDateFnsLocale } from '../../i18n/dateLocale';
 import { colors } from '../../theme/colors';
 import { spacing, borderRadius } from '../../theme/spacing';
 import { typography } from '../../theme/typography';
@@ -45,13 +47,9 @@ interface DateSection {
 const DEFAULT_RANGE_DAYS = 14;
 const RANGE_INCREMENT = 14;
 
-const formatDateHeader = (d: Date): string => {
-  if (isToday(d)) return 'Today';
-  if (isTomorrow(d)) return 'Tomorrow';
-  return format(d, 'EEE, MMM d');
-};
-
 export default function ListView({ onAddPress }: ListViewProps = {}) {
+  const { t } = useTranslation();
+  const locale = getDateFnsLocale();
   const navigation = useNavigation<ListNav>();
   const events = useAppSelector((state) => state.events.events);
   const eventsByDate = useAppSelector((state) => state.events.eventsByDate);
@@ -60,6 +58,12 @@ export default function ListView({ onAddPress }: ListViewProps = {}) {
   const filterMemberIds = useAppSelector((state) => state.calendar.filterMemberIds);
 
   const [rangeDays, setRangeDays] = useState(DEFAULT_RANGE_DAYS);
+
+  const formatDateHeader = (d: Date): string => {
+    if (isToday(d)) return t('calendar.today');
+    if (isTomorrow(d)) return t('calendar.tomorrow');
+    return format(d, 'EEE, MMM d', { locale });
+  };
 
   const sections = useMemo<DateSection[]>(() => {
     const today = new Date();
@@ -89,7 +93,8 @@ export default function ListView({ onAddPress }: ListViewProps = {}) {
       }
     }
     return out;
-  }, [eventsByDate, events, filterMemberIds, rangeDays]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [eventsByDate, events, filterMemberIds, rangeDays, locale]);
 
   const handleRowPress = (eventId: string) => {
     navigation.navigate('EventDetail', { eventId });
@@ -99,14 +104,14 @@ export default function ListView({ onAddPress }: ListViewProps = {}) {
     return (
       <View style={styles.container}>
         <EmptyState
-          title={`Nothing in the next ${rangeDays} days`}
-          message="Add an appointment or extend the range to see more."
-          actionLabel="Add appointment"
+          title={t('calendar.nothingInDays', { count: rangeDays })}
+          message={t('calendar.extendRangeMessage')}
+          actionLabel={t('calendar.addAppointment')}
           onAction={() => onAddPress?.()}
         />
         <View style={styles.emptyFooter}>
           <Button
-            title="Show 14 more days"
+            title={t('calendar.showMoreDays')}
             variant="outline"
             onPress={() => setRangeDays((r) => r + RANGE_INCREMENT)}
           />
@@ -129,10 +134,10 @@ export default function ListView({ onAddPress }: ListViewProps = {}) {
               hovered && styles.addRowHover,
             ]}
             accessibilityRole="button"
-            accessibilityLabel="Add appointment"
+            accessibilityLabel={t('calendar.addAppointment')}
           >
             <Text style={styles.addRowPlus}>+</Text>
-            <Text style={styles.addRowText}>Add appointment</Text>
+            <Text style={styles.addRowText}>{t('calendar.addAppointment')}</Text>
           </Pressable>
         }
         renderSectionHeader={({ section }) => (
@@ -157,11 +162,11 @@ export default function ListView({ onAddPress }: ListViewProps = {}) {
                 hovered && styles.rowHover,
               ]}
               accessibilityRole="button"
-              accessibilityLabel={`${item.title} for ${attendee.name}`}
+              accessibilityLabel={`${item.title} · ${attendee.name}`}
             >
               <View style={styles.timeCol}>
                 <Text style={styles.timeText}>
-                  {sameDayAsHeader ? format(start, 'h:mm a') : format(start, 'MMM d, h:mm a')}
+                  {sameDayAsHeader ? format(start, 'h:mm a', { locale }) : format(start, 'MMM d, h:mm a', { locale })}
                 </Text>
               </View>
               <View style={styles.bodyCol}>
@@ -176,7 +181,7 @@ export default function ListView({ onAddPress }: ListViewProps = {}) {
                   )}
                   <Text style={styles.memberName}>
                     {attendee.name}
-                    {item.externalAttendee ? ` · for ${item.externalAttendee}` : ''}
+                    {item.externalAttendee ? ` · ${t('calendar.forExternal', { name: item.externalAttendee })}` : ''}
                   </Text>
                 </View>
                 {item.thingsToBring ? (
@@ -191,7 +196,7 @@ export default function ListView({ onAddPress }: ListViewProps = {}) {
         ListFooterComponent={
           <View style={styles.footer}>
             <Button
-              title="Show 14 more days"
+              title={t('calendar.showMoreDays')}
               variant="outline"
               onPress={() => setRangeDays((r) => r + RANGE_INCREMENT)}
             />

@@ -1,5 +1,6 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { View, Text, StyleSheet, ScrollView, KeyboardAvoidingView, Platform, TouchableOpacity, Modal, Alert } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, KeyboardAvoidingView, Platform, TouchableOpacity, Modal } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import type { RouteProp } from '@react-navigation/native';
 import type { CalendarStackParamList } from '../../navigation/types';
@@ -20,6 +21,7 @@ import { ATTENDEE_ALL, ATTENDEE_SELF } from '../../utils/constants';
 import { resolveAttendee } from '../../utils/attendees';
 
 export default function CreateEditEventScreen() {
+  const { t } = useTranslation();
   const navigation = useNavigation();
   const route = useRoute<RouteProp<CalendarStackParamList, 'CreateEvent' | 'EditEvent'>>();
   const dispatch = useAppDispatch();
@@ -82,8 +84,8 @@ export default function CreateEditEventScreen() {
   const handleSave = async () => {
     const newErrors: Record<string, string | null> = {};
     newErrors.title = validateEventTitle(title);
-    if (!selectedMemberId) newErrors.member = 'Please select a family member';
-    if (endTime <= startTime) newErrors.time = 'End time must be after start time';
+    if (!selectedMemberId) newErrors.member = t('event.selectMember');
+    if (endTime <= startTime) newErrors.time = t('event.endAfterStart');
     setErrors(newErrors);
     if (Object.values(newErrors).some(Boolean)) return;
 
@@ -117,8 +119,8 @@ export default function CreateEditEventScreen() {
     ? resolveAttendee(selectedMemberId, members, userDisplayName)
     : null;
 
-  const meOption = { id: ATTENDEE_SELF, name: userDisplayName?.trim() || 'Me', emoji: '🙋', color: colors.primary, relationship: 'me' };
-  const allOption = { id: ATTENDEE_ALL, name: 'Everyone', emoji: '👪', color: colors.secondary, relationship: 'all' };
+  const meOption = { id: ATTENDEE_SELF, name: userDisplayName?.trim() || t('event.me'), emoji: '🙋', color: colors.primary, relationship: 'me' };
+  const allOption = { id: ATTENDEE_ALL, name: t('event.everyone'), emoji: '👪', color: colors.secondary, relationship: 'all' };
 
   return (
     <KeyboardAvoidingView
@@ -129,7 +131,7 @@ export default function CreateEditEventScreen() {
       <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
         {/* Title */}
         <TextInput
-          label="Event Title"
+          label={t('event.eventTitle')}
           value={title}
           onChangeText={setTitle}
           error={errors.title}
@@ -138,11 +140,11 @@ export default function CreateEditEventScreen() {
         />
 
         {/* Who is it for */}
-        <Text style={styles.fieldLabel}>Who is it for?</Text>
+        <Text style={styles.fieldLabel}>{t('event.whoFor')}</Text>
         <TouchableOpacity
           style={[styles.picker, errors.member ? styles.pickerError : null]}
           onPress={() => setShowMemberPicker(true)}
-          accessibilityLabel="Select who this is for"
+          accessibilityLabel={t('event.whoFor')}
         >
           {selectedAttendee ? (
             <View style={styles.selectedMember}>
@@ -150,7 +152,7 @@ export default function CreateEditEventScreen() {
               <Text style={styles.pickerText}>{selectedAttendee.name}</Text>
             </View>
           ) : (
-            <Text style={styles.placeholderText}>Select someone</Text>
+            <Text style={styles.placeholderText}>{t('event.selectSomeone')}</Text>
           )}
         </TouchableOpacity>
         {errors.member && <Text style={styles.errorText}>{errors.member}</Text>}
@@ -159,7 +161,7 @@ export default function CreateEditEventScreen() {
         <Modal visible={showMemberPicker} transparent animationType="fade" onRequestClose={() => setShowMemberPicker(false)}>
           <TouchableOpacity style={styles.modalOverlay} activeOpacity={1} onPress={() => setShowMemberPicker(false)}>
             <View style={styles.modalContent}>
-              <Text style={styles.modalTitle}>Who is it for?</Text>
+              <Text style={styles.modalTitle}>{t('event.whoFor')}</Text>
               <TouchableOpacity
                 key={meOption.id}
                 style={[styles.memberOption, meOption.id === selectedMemberId && styles.memberSelected]}
@@ -194,27 +196,27 @@ export default function CreateEditEventScreen() {
         </Modal>
 
         {/* Date/Time */}
-        <DateTimePicker mode="datetime" value={startTime} onChange={setStartTime} label="Start" />
-        <DateTimePicker mode="datetime" value={endTime} onChange={setEndTime} label="End" minimumDate={startTime} />
+        <DateTimePicker mode="datetime" value={startTime} onChange={setStartTime} label={t('event.start')} />
+        <DateTimePicker mode="datetime" value={endTime} onChange={setEndTime} label={t('event.end')} minimumDate={startTime} />
         {errors.time && <Text style={styles.errorText}>{errors.time}</Text>}
 
         {/* Location */}
-        <TextInput label="Location (optional)" value={location} onChangeText={setLocation} returnKeyType="next" />
+        <TextInput label={t('event.locationOptional')} value={location} onChangeText={setLocation} returnKeyType="next" />
 
         {/* Notes */}
         <TextInput
-          label="Notes (optional)"
+          label={t('event.notesOptional')}
           value={notes}
           onChangeText={setNotes}
           multiline
           numberOfLines={3}
-          placeholder="Anything to remember? e.g. bring soccer cleats, ask about insurance"
+          placeholder={t('event.notesPlaceholder')}
         />
 
         {/* Labels */}
         {labels.length > 0 && (
           <View style={styles.labelsSection}>
-            <Text style={styles.fieldLabel}>Label</Text>
+            <Text style={styles.fieldLabel}>{t('event.label')}</Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false}>
               {labels.map((label) => (
                 <TouchableOpacity
@@ -232,7 +234,7 @@ export default function CreateEditEventScreen() {
         {/* Conflicts */}
         {conflicts.length > 0 && (
           <View style={styles.conflictSection}>
-            <Text style={styles.conflictTitle}>Scheduling Conflicts</Text>
+            <Text style={styles.conflictTitle}>{t('event.conflicts')}</Text>
             {conflicts.map((c, i) => (
               <View key={i} style={styles.conflictCard}>
                 <Text style={styles.conflictMember}>{c.memberName}</Text>
@@ -251,7 +253,7 @@ export default function CreateEditEventScreen() {
         {/* Save */}
         <View style={styles.saveSection}>
           <Button
-            title={isEditMode ? 'Update Event' : 'Create Event'}
+            title={isEditMode ? t('event.updateEvent') : t('event.createEvent')}
             onPress={handleSave}
             loading={isLoading}
             disabled={isLoading}
