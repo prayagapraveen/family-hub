@@ -19,6 +19,7 @@ export interface PricePoint {
   date: string;
   store: string;
   price: number;
+  quantity: number | null;
   change: 'up' | 'down' | 'same' | null; // vs the previous (older) purchase
 }
 
@@ -82,11 +83,11 @@ export function topRepeated(bills: Bill[], n = 5): TopItem[] {
 }
 
 export function priceHistory(bills: Bill[], normalizedName: string): PricePoint[] {
-  const entries: { date: string; store: string; price: number }[] = [];
+  const entries: { date: string; store: string; price: number; quantity: number | null }[] = [];
   for (const b of bills) {
     for (const it of b.items) {
       if (it.normalizedName === normalizedName && typeof it.price === 'number') {
-        entries.push({ date: b.purchasedAt, store: b.storeName, price: it.price });
+        entries.push({ date: b.purchasedAt, store: b.storeName, price: it.price, quantity: it.quantity });
       }
     }
   }

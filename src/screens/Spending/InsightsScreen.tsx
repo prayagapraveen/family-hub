@@ -12,8 +12,6 @@ import {
   topRepeated,
   priceHistory,
   flagHighBills,
-  weekKey,
-  monthKey,
   type PricePoint,
   type TopItem,
 } from '../../utils/spendingInsights';
@@ -49,6 +47,11 @@ const dayLabel = (iso: string) => {
     return iso;
   }
 };
+function isoDaysAgo(iso: string, n: number): string {
+  const d = new Date(`${iso}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() - n);
+  return d.toISOString().slice(0, 10);
+}
 const arrow = (c: PricePoint['change']) => (c === 'up' ? '▲' : c === 'down' ? '▼' : '');
 const changeStyle = (c: PricePoint['change']) => (c === 'up' ? styles.up : c === 'down' ? styles.down : undefined);
 
@@ -64,25 +67,25 @@ function Card({ title, children, alert }: { title: string; children: React.React
 export default function InsightsScreen() {
   const navigation = useNavigation<Nav>();
   const bills = useAppSelector(selectBills);
-  const [scope, setScope] = useState<'week' | 'month' | 'overall'>('month');
+  const [scope, setScope] = useState<'last7' | 'last30' | 'overall'>('last30');
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
 
   const todayIso = new Date().toISOString().slice(0, 10);
-  const wk = weekKey(todayIso);
-  const mo = monthKey(todayIso);
+  const cutoff7 = isoDaysAgo(todayIso, 7);
+  const cutoff30 = isoDaysAgo(todayIso, 30);
 
   const months = useMemo(() => spendByMonth(bills), [bills]);
   const weeks = useMemo(() => spendByWeek(bills), [bills]);
   const flags = useMemo(() => flagHighBills(bills), [bills]);
   const overall = useMemo(() => bills.reduce((s, b) => s + b.total, 0), [bills]);
-  const thisMonth = months.find((m) => m.key === mo)?.total ?? 0;
-  const thisWeek = weeks.find((w) => w.key === wk)?.total ?? 0;
+  const last7 = useMemo(() => bills.filter((b) => b.purchasedAt >= cutoff7).reduce((s, b) => s + b.total, 0), [bills, cutoff7]);
+  const last30 = useMemo(() => bills.filter((b) => b.purchasedAt >= cutoff30).reduce((s, b) => s + b.total, 0), [bills, cutoff30]);
 
   const scopedBills = useMemo(() => {
-    if (scope === 'week') return bills.filter((b) => weekKey(b.purchasedAt) === wk);
-    if (scope === 'month') return bills.filter((b) => monthKey(b.purchasedAt) === mo);
+    if (scope === 'last7') return bills.filter((b) => b.purchasedAt >= cutoff7);
+    if (scope === 'last30') return bills.filter((b) => b.purchasedAt >= cutoff30);
     return bills;
-  }, [bills, scope, wk, mo]);
+  }, [bills, scope, cutoff7, cutoff30]);
 
   const costs = useMemo(() => topCosts(scopedBills, 5), [scopedBills]);
   const repeated = useMemo(() => topRepeated(scopedBills, 5), [scopedBills]);
@@ -94,7 +97,7 @@ export default function InsightsScreen() {
     return map;
   }, [bills, costs, repeated]);
 
-  const scopeLabel = scope === 'week' ? 'this week' : scope === 'month' ? 'this month' : 'overall';
+  const scopeLabel = scope === 'last7' ? 'last 7 days' : scope === 'last30' ? 'last 30 days' : 'overall';
   const toggle = (k: string) =>
     setExpanded((prev) => {
       const next = new Set(prev);
@@ -130,7 +133,9 @@ export default function InsightsScreen() {
             {hist.length ? (
               hist.map((h, i) => (
                 <View key={i} style={styles.histRow}>
-                  <Text style={styles.histLeft}>{dayLabel(h.date)} · {h.store || '—'}</Text>
+                  <Text style={styles.histLeft}>
+                    {dayLabel(h.date)} · {h.store || '—'}{h.quantity ? ` · ${h.quantity}×` : ''}
+                  </Text>
                   <Text style={[styles.histPrice, changeStyle(h.change)]}>
                     {money(h.price)} {arrow(h.change)}
                   </Text>
@@ -160,8 +165,8 @@ export default function InsightsScreen() {
           {/* Summary tiles — tap to scope the breakdown */}
           <View style={styles.tiles}>
             {([
-              { key: 'week', label: 'This week', value: thisWeek },
-              { key: 'month', label: 'This month', value: thisMonth },
+              { key: 'last7', label: 'Last 7 days', value: last7 },
+              { key: 'last30', label: 'Last 30 days', value: last30 },
               { key: 'overall', label: 'Overall', value: overall },
             ] as const).map((t) => {
               const active = scope === t.key;
