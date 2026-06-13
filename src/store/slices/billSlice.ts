@@ -34,6 +34,17 @@ export const deleteBill = createAsyncThunk(
   },
 );
 
+export const deleteAllBills = createAsyncThunk(
+  'bills/deleteAll',
+  async ({ familyId }: { familyId: string }, { rejectWithValue }) => {
+    try {
+      await billService.deleteAllBills(familyId);
+    } catch (e: any) {
+      return rejectWithValue(e?.message ?? 'Failed to delete bills');
+    }
+  },
+);
+
 const billSlice = createSlice({
   name: 'bills',
   initialState,

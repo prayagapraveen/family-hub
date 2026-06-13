@@ -6,8 +6,9 @@ import type { SpendingStackParamList } from '../../navigation/types';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
 import { selectFamilyId } from '../../store/slices/familySlice';
 import { selectShops } from '../../store/slices/shopsSlice';
-import { selectBills, addBill } from '../../store/slices/billSlice';
+import { selectBills, addBill, deleteBill, deleteAllBills } from '../../store/slices/billSlice';
 import { flagHighBills } from '../../utils/spendingInsights';
+import { confirmDestructive } from '../../utils/confirm';
 import { receiptOcrService } from '../../services/receiptOcrService';
 import type { ExtractedReceipt } from '../../types/receipt';
 import type { Bill } from '../../types/bill';
@@ -106,6 +107,20 @@ export default function BillsScreen() {
 
   const skipCurrent = () => setScanQueue((q) => q.slice(1));
 
+  const confirmDeleteBill = (bill: Bill) =>
+    confirmDestructive(
+      'Delete bill',
+      `Delete the ${bill.storeName || 'bill'} (${money(bill.total, bill.currency || 'CHF')})? This updates your insights.`,
+      () => dispatch(deleteBill({ familyId, billId: bill.id })),
+    );
+
+  const confirmClearAll = () =>
+    confirmDestructive(
+      'Delete all bills',
+      `Remove all ${bills.length} bills? This cannot be undone and resets your insights.`,
+      () => dispatch(deleteAllBills({ familyId })),
+    );
+
   const renderItem = ({ item }: { item: Bill }) => {
     const flagged = flaggedIds.has(item.id);
     return (
@@ -122,6 +137,15 @@ export default function BillsScreen() {
         </View>
         {flagged ? <Text style={styles.badge}>⚠ high</Text> : null}
         <Text style={styles.total}>{money(item.total, item.currency || 'CHF')}</Text>
+        <Pressable
+          onPress={() => confirmDeleteBill(item)}
+          hitSlop={8}
+          style={styles.del}
+          accessibilityRole="button"
+          accessibilityLabel={`Delete ${item.storeName || 'bill'}`}
+        >
+          <Text style={styles.delText}>✕</Text>
+        </Pressable>
       </Pressable>
     );
   };
@@ -133,6 +157,11 @@ export default function BillsScreen() {
           <Pressable style={styles.headerBtn} onPress={() => navigation.navigate('Insights')}>
             <Text style={styles.headerBtnText}>📊 Insights</Text>
           </Pressable>
+          {bills.length > 0 ? (
+            <Pressable style={styles.headerBtn} onPress={confirmClearAll} accessibilityLabel="Delete all bills">
+              <Text style={styles.headerBtnDanger}>🗑 Clear all</Text>
+            </Pressable>
+          ) : null}
           {Platform.OS === 'web' ? (
             <Pressable style={[styles.headerBtn, styles.headerBtnPrimary]} onPress={handleScan}>
               <Text style={styles.headerBtnPrimaryText}>🧾 Scan bills</Text>
@@ -187,6 +216,9 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', gap: spacing.sm, paddingHorizontal: spacing.lg, paddingVertical: spacing.md },
   headerBtn: { paddingHorizontal: spacing.md, paddingVertical: 8, borderRadius: borderRadius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
   headerBtnText: { ...typography.subtitle2, color: colors.text },
+  headerBtnDanger: { ...typography.subtitle2, color: colors.error },
+  del: { padding: spacing.sm, marginLeft: spacing.xs },
+  delText: { ...typography.subtitle2, color: colors.textMuted },
   headerBtnPrimary: { backgroundColor: colors.primary, borderColor: colors.primary, marginLeft: 'auto' },
   headerBtnPrimaryText: { ...typography.subtitle2, color: colors.textOnPrimary },
   list: { paddingHorizontal: spacing.lg, paddingBottom: spacing.xxl },

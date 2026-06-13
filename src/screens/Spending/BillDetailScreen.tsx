@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, StyleSheet, ScrollView, Alert } from 'react-native';
+import { View, Text, StyleSheet, ScrollView } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import type { RouteProp } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -10,6 +10,7 @@ import { selectFamilyId } from '../../store/slices/familySlice';
 import { ResponsiveContainer } from '../../components/ResponsiveContainer';
 import Button from '../../components/common/Button';
 import LoadingIndicator from '../../components/LoadingIndicator';
+import { confirmDestructive } from '../../utils/confirm';
 import { format, parseISO } from 'date-fns';
 import { colors } from '../../theme/colors';
 import { spacing, borderRadius } from '../../theme/spacing';
@@ -30,19 +31,11 @@ export default function BillDetailScreen() {
   if (!bill) return <LoadingIndicator message="Loading bill…" />;
   const ccy = bill.currency || 'CHF';
 
-  const handleDelete = () => {
-    Alert.alert('Delete bill', 'Remove this bill? This cannot be undone.', [
-      { text: 'Keep', style: 'cancel' },
-      {
-        text: 'Delete',
-        style: 'destructive',
-        onPress: () => {
-          if (familyId) dispatch(deleteBill({ familyId, billId: bill.id }));
-          navigation.goBack();
-        },
-      },
-    ]);
-  };
+  const handleDelete = () =>
+    confirmDestructive('Delete bill', 'Remove this bill? This cannot be undone.', () => {
+      if (familyId) dispatch(deleteBill({ familyId, billId: bill.id }));
+      navigation.goBack();
+    });
 
   const qtyLabel = (q: number | null, u: string | null) =>
     q != null ? `${q}${u && u !== 'pcs' ? ` ${u}` : u === 'pcs' ? ' pcs' : ''}` : '';

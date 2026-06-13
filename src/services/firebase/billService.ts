@@ -3,6 +3,8 @@ import {
   doc,
   addDoc,
   deleteDoc,
+  getDocs,
+  writeBatch,
   onSnapshot,
   query,
   orderBy,
@@ -78,5 +80,13 @@ export const billService = {
 
   deleteBill: async (familyId: string, billId: string): Promise<void> => {
     await deleteDoc(doc(billsCollection(familyId), billId));
+  },
+
+  deleteAllBills: async (familyId: string): Promise<void> => {
+    const snap = await getDocs(billsCollection(familyId));
+    if (snap.empty) return;
+    const batch = writeBatch(db);
+    snap.docs.forEach((d) => batch.delete(d.ref));
+    await batch.commit();
   },
 };
