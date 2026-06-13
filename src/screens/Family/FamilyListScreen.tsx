@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, FlatList, Pressable, Alert } from 'react-native';
+import { View, Text, StyleSheet, FlatList, Pressable, Platform } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { FamilyStackParamList } from '../../navigation/types';
@@ -19,6 +20,7 @@ import LoadingIndicator from '../../components/LoadingIndicator';
 import { ResponsiveContainer } from '../../components/ResponsiveContainer';
 import Button from '../../components/common/Button';
 import TextInput from '../../components/common/TextInput';
+import { confirmDestructive } from '../../utils/confirm';
 import { colors } from '../../theme/colors';
 import { spacing, borderRadius } from '../../theme/spacing';
 import { typography } from '../../theme/typography';
@@ -26,17 +28,24 @@ import { shadows } from '../../theme/shadows';
 
 type FamilyNav = NativeStackNavigationProp<FamilyStackParamList, 'FamilyList'>;
 
-function timeRemaining(expiresAt: string): string {
-  const ms = Date.parse(expiresAt) - Date.now();
-  if (ms <= 0) return 'Expired';
-  const hours = Math.floor(ms / (60 * 60 * 1000));
-  const mins = Math.floor((ms % (60 * 60 * 1000)) / (60 * 1000));
-  if (hours > 0) return `Expires in ${hours}h ${mins}m`;
-  return `Expires in ${mins}m`;
-}
+// Web-safe info alert: react-native-web's Alert.alert doesn't render in browsers.
+const notify = (title: string, message: string) => {
+  if (Platform.OS === 'web' && typeof window !== 'undefined') window.alert(`${title}\n\n${message}`);
+};
 
 export default function FamilyListScreen() {
+  const { t } = useTranslation();
   const navigation = useNavigation<FamilyNav>();
+
+  const timeRemaining = (expiresAt: string): string => {
+    const ms = Date.parse(expiresAt) - Date.now();
+    if (ms <= 0) return t('family.expired');
+    const hours = Math.floor(ms / (60 * 60 * 1000));
+    const mins = Math.floor((ms % (60 * 60 * 1000)) / (60 * 1000));
+    if (hours > 0) return t('family.expiresInHM', { h: hours, m: mins });
+    return t('family.expiresInM', { m: mins });
+  };
+
   const dispatch = useAppDispatch();
   const family = useAppSelector(selectFamily);
   const familyId = useAppSelector(selectFamilyId);
@@ -69,45 +78,34 @@ export default function FamilyListScreen() {
 
   const handleCancelInvitation = (invitationId: string) => {
     if (!familyId) return;
-    Alert.alert('Cancel invitation', 'Cancel this invitation? The code will stop working.', [
-      { text: 'Keep', style: 'cancel' },
-      {
-        text: 'Cancel invitation',
-        style: 'destructive',
-        onPress: () => dispatch(cancelInvitation({ familyId, invitationId })),
-      },
-    ]);
+    confirmDestructive(
+      t('family.cancelInviteTitle'),
+      t('family.cancelInviteMsg'),
+      () => dispatch(cancelInvitation({ familyId, invitationId })),
+      t('family.cancelInviteTitle'),
+    );
   };
 
   const handleLeaveFamily = () => {
     const me = members.find((m) => m.uid === currentUid);
     if (!familyId || !currentUid || !me) return;
     if (accountHolderCount <= 1) {
-      Alert.alert(
-        'Cannot leave',
-        'You are the only signed-in member. Invite another adult before leaving.',
-      );
+      notify(t('family.cannotLeaveTitle'), t('family.onlyMemberHint'));
       return;
     }
-    Alert.alert(
-      'Leave family',
-      'You will lose access to this family\'s data. This cannot be undone.',
-      [
-        { text: 'Stay', style: 'cancel' },
-        {
-          text: 'Leave family',
-          style: 'destructive',
-          onPress: async () => {
-            await dispatch(leaveFamily({ uid: currentUid, familyId, memberId: me.id }));
-            await dispatch(signOut());
-          },
-        },
-      ],
+    confirmDestructive(
+      t('family.leaveTitle'),
+      t('family.leaveMsg'),
+      async () => {
+        await dispatch(leaveFamily({ uid: currentUid, familyId, memberId: me.id }));
+        await dispatch(signOut());
+      },
+      t('family.leaveFamily'),
     );
   };
 
   if (isLoading && members.length === 0 && !family) {
-    return <LoadingIndicator message="Loading family…" />;
+    return <LoadingIndicator message={t('family.loading')} />;
   }
 
   return (
@@ -124,7 +122,7 @@ export default function FamilyListScreen() {
                   <View style={styles.editNameRow}>
                     <View style={{ flex: 1 }}>
                       <TextInput
-                        label="Family name"
+                        label={t('family.familyName')}
                         value={pendingName}
                         onChangeText={setPendingName}
                         autoFocus
@@ -132,20 +130,20 @@ export default function FamilyListScreen() {
                         onSubmitEditing={saveName}
                       />
                     </View>
-                    <Button title="Save" onPress={saveName} size="sm" />
+                    <Button title={t('common.save')} onPress={saveName} size="sm" />
                   </View>
                 ) : (
                   <Pressable
                     onPress={startEditName}
                     accessibilityRole="button"
-                    accessibilityLabel="Edit family name"
+                    accessibilityLabel={t('family.familyName')}
                     style={({ hovered }: { hovered?: boolean }) => [
                       styles.familyNameRow,
                       hovered && styles.familyNameRowHover,
                     ]}
                   >
-                    <Text style={styles.familyName}>{family?.name ?? 'Your family'}</Text>
-                    <Text style={styles.familyNameEdit}>Edit</Text>
+                    <Text style={styles.familyName}>{family?.name ?? t('family.yourFamily')}</Text>
+                    <Text style={styles.familyNameEdit}>{t('family.edit')}</Text>
                   </Pressable>
                 )}
               </View>
@@ -153,14 +151,14 @@ export default function FamilyListScreen() {
               <View style={styles.actionRow}>
                 <View style={styles.actionItem}>
                   <Button
-                    title="Invite a family member"
+                    title={t('family.invite')}
                     onPress={() => navigation.navigate('InvitationShare')}
                     fullWidth
                   />
                 </View>
                 <View style={styles.actionItem}>
                   <Button
-                    title="Add a kid or someone we track"
+                    title={t('family.addTracked')}
                     onPress={() => navigation.navigate('AddFamilyMember')}
                     variant="outline"
                     fullWidth
@@ -170,7 +168,7 @@ export default function FamilyListScreen() {
 
               {invitations.length > 0 ? (
                 <View style={styles.section}>
-                  <Text style={styles.sectionTitle}>Outstanding invitations</Text>
+                  <Text style={styles.sectionTitle}>{t('family.outstandingInvites')}</Text>
                   {invitations.map((inv) => (
                     <View key={inv.id} style={styles.inviteCard}>
                       <View style={{ flex: 1 }}>
@@ -180,17 +178,17 @@ export default function FamilyListScreen() {
                       <Pressable
                         onPress={() => handleCancelInvitation(inv.id)}
                         accessibilityRole="button"
-                        accessibilityLabel="Cancel invitation"
+                        accessibilityLabel={t('family.cancelInviteTitle')}
                         style={styles.inviteCancel}
                       >
-                        <Text style={styles.inviteCancelText}>Cancel</Text>
+                        <Text style={styles.inviteCancelText}>{t('common.cancel')}</Text>
                       </Pressable>
                     </View>
                   ))}
                 </View>
               ) : null}
 
-              <Text style={styles.sectionTitle}>Members</Text>
+              <Text style={styles.sectionTitle}>{t('family.members')}</Text>
             </View>
           }
           renderItem={({ item }) => {
@@ -200,7 +198,7 @@ export default function FamilyListScreen() {
               <Pressable
                 onPress={() => navigation.navigate('EditFamilyMember', { memberId: item.id })}
                 accessibilityRole="button"
-                accessibilityLabel={`Edit ${item.name}`}
+                accessibilityLabel={item.name}
                 style={({ hovered }: { hovered?: boolean }) => [
                   styles.card,
                   hovered && styles.cardHover,
@@ -215,11 +213,11 @@ export default function FamilyListScreen() {
                 <View style={styles.info}>
                   <Text style={styles.name}>
                     {item.name}
-                    {isYou ? ' (You)' : ''}
+                    {isYou ? ` ${t('family.you')}` : ''}
                   </Text>
                   <Text style={styles.relation}>{String(item.relationship)}</Text>
                   <Text style={[styles.badge, isAccountHolder ? styles.badgeAccount : styles.badgeTracked]}>
-                    {isAccountHolder ? 'Account holder' : 'Tracked'}
+                    {isAccountHolder ? t('family.accountHolder') : t('family.tracked')}
                   </Text>
                   {item.email ? <Text style={styles.contact}>{item.email}</Text> : null}
                 </View>
@@ -234,11 +232,11 @@ export default function FamilyListScreen() {
                 accessibilityRole="button"
                 style={styles.leaveLink}
               >
-                <Text style={styles.leaveText}>Leave family</Text>
+                <Text style={styles.leaveText}>{t('family.leaveFamily')}</Text>
               </Pressable>
               {accountHolderCount <= 1 ? (
                 <Text style={styles.leaveHint}>
-                  You are the only signed-in member. Invite another adult before leaving.
+                  {t('family.onlyMemberHint')}
                 </Text>
               ) : null}
             </View>

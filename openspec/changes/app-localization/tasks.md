@@ -20,11 +20,11 @@
 - [x] 3.4 Calendar + Event screens (incl. quick-add modal) — also wires date-fns locale so weekday/month names translate
 - [x] 3.5 Shopping screens + modals (list, add/edit, manage shops, receipt review)
 - [x] 3.6 Spending screens (bills list, bill detail, bill review, insights) — incl. interpolation/plurals ("Last 30 days", "N bills", "added by {name}")
-- [~] 3.7 Family + Settings screens
+- [x] 3.7 Family + Settings screens (family list, add/edit member, invitation share, title presets, labels, theme, notifications)
 
 ## 4. Translations
 
-- [~] 4.1 Fill `de.json`, `fr.json`, `it.json`, `es.json` from the finalized `en.json` keys
+- [x] 4.1 Fill `de.json`, `fr.json`, `it.json`, `es.json` from the finalized `en.json` keys
 - [x] 4.2 Add a key-parity check (test/script) that fails if any language is missing keys present in `en.json`
 
 ## 5. Verification

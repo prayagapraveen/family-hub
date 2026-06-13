@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, KeyboardAvoidingView, Platform, Pressable, Alert } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, KeyboardAvoidingView, Platform, Pressable } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import type { RouteProp } from '@react-navigation/native';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
@@ -19,20 +20,22 @@ import { ResponsiveContainer } from '../../components/ResponsiveContainer';
 import { EmojiPicker } from '../../components/EmojiPicker';
 import MemberAvatar from '../../components/MemberAvatar';
 import { RELATIONSHIP_DEFAULT_EMOJI } from '../../utils/defaultEmojis';
+import { confirmDestructive } from '../../utils/confirm';
 import { colors } from '../../theme/colors';
 import { spacing, borderRadius } from '../../theme/spacing';
 import { typography } from '../../theme/typography';
 
-const RELATIONSHIPS: { label: string; value: Relationship }[] = [
-  { label: 'Spouse', value: Relationship.SPOUSE },
-  { label: 'Child', value: Relationship.CHILD },
-  { label: 'Parent', value: Relationship.PARENT },
-  { label: 'Other', value: Relationship.OTHER },
+const RELATIONSHIPS: { labelKey: string; value: Relationship }[] = [
+  { labelKey: 'member.relSpouse', value: Relationship.SPOUSE },
+  { labelKey: 'member.relChild', value: Relationship.CHILD },
+  { labelKey: 'member.relParent', value: Relationship.PARENT },
+  { labelKey: 'member.relOther', value: Relationship.OTHER },
 ];
 
 type EditRoute = RouteProp<FamilyStackParamList, 'EditFamilyMember'>;
 
 export default function AddFamilyMemberScreen() {
+  const { t } = useTranslation();
   const navigation = useNavigation();
   const route = useRoute<EditRoute>();
   const memberId = (route.params as { memberId?: string } | undefined)?.memberId ?? null;
@@ -87,8 +90,8 @@ export default function AddFamilyMemberScreen() {
 
   const handleSave = async () => {
     const newErrors: Record<string, string | null> = {};
-    if (!name.trim()) newErrors.name = 'Name is required';
-    else if (name.length > MAX_NAME_LENGTH) newErrors.name = `Max ${MAX_NAME_LENGTH} characters`;
+    if (!name.trim()) newErrors.name = t('auth.nameRequired');
+    else if (name.length > MAX_NAME_LENGTH) newErrors.name = t('auth.nameMax', { count: MAX_NAME_LENGTH });
     setErrors(newErrors);
     if (Object.values(newErrors).some(Boolean)) return;
 
@@ -127,20 +130,14 @@ export default function AddFamilyMemberScreen() {
 
   const handleRemove = () => {
     if (!isEdit || !memberId || !familyId || !existing) return;
-    Alert.alert(
-      'Remove member',
-      `Remove ${existing.name} from your family? This cannot be undone.`,
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Remove',
-          style: 'destructive',
-          onPress: async () => {
-            await dispatch(removeMember({ familyId, memberId }));
-            navigation.goBack();
-          },
-        },
-      ],
+    confirmDestructive(
+      t('member.removeTitle'),
+      t('member.removeMsg', { name: existing.name }),
+      async () => {
+        await dispatch(removeMember({ familyId, memberId }));
+        navigation.goBack();
+      },
+      t('member.removeMember'),
     );
   };
 
@@ -152,25 +149,26 @@ export default function AddFamilyMemberScreen() {
       <ResponsiveContainer>
         <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
           <TextInput
-            label="Name"
+            label={t('auth.name')}
             value={name}
             onChangeText={setName}
             error={errors.name}
             maxLength={MAX_NAME_LENGTH}
             autoCapitalize="words"
-            placeholder="Their name"
+            placeholder={t('member.namePlaceholder')}
             returnKeyType="next"
           />
 
-          <Text style={styles.fieldLabel}>Relationship</Text>
+          <Text style={styles.fieldLabel}>{t('member.relationship')}</Text>
           <View style={styles.relationshipRow}>
             {RELATIONSHIPS.map((rel) => {
               const active = relationship === rel.value;
+              const label = t(rel.labelKey);
               return (
                 <Pressable
                   key={rel.value}
                   onPress={() => handleRelationshipChange(rel.value)}
-                  accessibilityLabel={rel.label}
+                  accessibilityLabel={label}
                   accessibilityRole="button"
                   accessibilityState={active ? { selected: true } : {}}
                   style={({ hovered }: { hovered?: boolean }) => [
@@ -179,23 +177,23 @@ export default function AddFamilyMemberScreen() {
                     hovered && !active && styles.relButtonHover,
                   ]}
                 >
-                  <Text style={[styles.relText, active && styles.relTextActive]}>{rel.label}</Text>
+                  <Text style={[styles.relText, active && styles.relTextActive]}>{label}</Text>
                 </Pressable>
               );
             })}
           </View>
 
           <View style={styles.previewRow}>
-            <Text style={styles.fieldLabel}>Avatar preview</Text>
+            <Text style={styles.fieldLabel}>{t('member.avatarPreview')}</Text>
             <MemberAvatar name={name || '?'} color={avatarColor} emoji={emoji} size="large" />
           </View>
 
-          <Text style={styles.fieldLabel}>Emoji</Text>
+          <Text style={styles.fieldLabel}>{t('member.emoji')}</Text>
           <View style={styles.emojiWrap}>
             <EmojiPicker value={emoji} onChange={handleEmojiChange} />
           </View>
 
-          <Text style={styles.fieldLabel}>Avatar color</Text>
+          <Text style={styles.fieldLabel}>{t('member.avatarColor')}</Text>
           <View style={styles.colorGrid}>
             {MEMBER_COLORS.map((color) => {
               const active = avatarColor === color;
@@ -219,7 +217,7 @@ export default function AddFamilyMemberScreen() {
 
           <View style={styles.saveSection}>
             <Button
-              title={isEdit ? 'Save changes' : 'Add member'}
+              title={isEdit ? t('member.saveChanges') : t('member.addMember')}
               onPress={handleSave}
               loading={isLoading}
               disabled={isLoading}
@@ -229,7 +227,7 @@ export default function AddFamilyMemberScreen() {
 
           {isEdit && !isAccountHolder ? (
             <View style={styles.removeSection}>
-              <Button title="Remove member" onPress={handleRemove} variant="outline" fullWidth />
+              <Button title={t('member.removeMember')} onPress={handleRemove} variant="outline" fullWidth />
             </View>
           ) : null}
         </ScrollView>

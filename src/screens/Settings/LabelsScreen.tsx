@@ -1,10 +1,12 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, FlatList, TouchableOpacity, Alert } from 'react-native';
+import { View, Text, StyleSheet, FlatList, TouchableOpacity } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
 import { fetchLabels, createLabel, deleteLabel } from '../../store/slices/labelSlice';
 import TextInput from '../../components/common/TextInput';
 import Button from '../../components/common/Button';
 import { ResponsiveContainer } from '../../components/ResponsiveContainer';
+import { confirmDestructive } from '../../utils/confirm';
 import { colors } from '../../theme/colors';
 import { spacing } from '../../theme/spacing';
 
@@ -15,6 +17,7 @@ const LABEL_COLORS = [
 ];
 
 export default function LabelsScreen() {
+  const { t } = useTranslation();
   const dispatch = useAppDispatch();
   const userId = useAppSelector((state) => state.auth.user?.uid);
   const { labels, isLoading } = useAppSelector((state) => state.labels);
@@ -29,7 +32,7 @@ export default function LabelsScreen() {
 
   const handleCreate = () => {
     if (!newName.trim()) {
-      setNameError('Label name is required');
+      setNameError(t('labels.nameRequired'));
       return;
     }
     setNameError(null);
@@ -39,10 +42,12 @@ export default function LabelsScreen() {
   };
 
   const handleDelete = (labelId: string, labelName: string) => {
-    Alert.alert('Delete Label', `Delete "${labelName}"? Events using this label will be unaffected.`, [
-      { text: 'Cancel', style: 'cancel' },
-      { text: 'Delete', style: 'destructive', onPress: () => dispatch(deleteLabel(labelId)) },
-    ]);
+    confirmDestructive(
+      t('labels.deleteTitle'),
+      t('labels.deleteMsg', { name: labelName }),
+      () => dispatch(deleteLabel(labelId)),
+      t('common.delete'),
+    );
   };
 
   return (
@@ -52,7 +57,7 @@ export default function LabelsScreen() {
         keyExtractor={(item) => item.id}
         contentContainerStyle={styles.list}
         ListEmptyComponent={
-          <Text style={styles.emptyText}>No labels yet. Create one below.</Text>
+          <Text style={styles.emptyText}>{t('labels.empty')}</Text>
         }
         renderItem={({ item }) => (
           <View style={styles.labelRow}>
@@ -61,7 +66,7 @@ export default function LabelsScreen() {
             <TouchableOpacity
               onPress={() => handleDelete(item.id, item.name)}
               style={styles.deleteBtn}
-              accessibilityLabel={`Delete ${item.name}`}
+              accessibilityLabel={t('labels.deleteTitle')}
             >
               <Text style={styles.deleteText}>X</Text>
             </TouchableOpacity>
@@ -69,10 +74,10 @@ export default function LabelsScreen() {
         )}
         ListFooterComponent={
           <View style={styles.addSection}>
-            <Text style={styles.addTitle}>Add Label</Text>
+            <Text style={styles.addTitle}>{t('labels.addLabel')}</Text>
 
             <TextInput
-              label="Label Name"
+              label={t('labels.labelName')}
               value={newName}
               onChangeText={setNewName}
               error={nameError}
@@ -81,7 +86,7 @@ export default function LabelsScreen() {
               onSubmitEditing={handleCreate}
             />
 
-            <Text style={styles.colorLabel}>Color</Text>
+            <Text style={styles.colorLabel}>{t('labels.color')}</Text>
             <View style={styles.colorGrid}>
               {LABEL_COLORS.map((color) => (
                 <TouchableOpacity
@@ -94,7 +99,7 @@ export default function LabelsScreen() {
             </View>
 
             <Button
-              title="Create Label"
+              title={t('labels.createLabel')}
               onPress={handleCreate}
               loading={isLoading}
               disabled={isLoading}

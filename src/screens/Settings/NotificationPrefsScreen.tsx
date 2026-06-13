@@ -1,5 +1,6 @@
 import React from 'react';
 import { View, Text, StyleSheet, ScrollView, Switch, TouchableOpacity } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
 import { updateNotificationPrefs } from '../../store/slices/settingsSlice';
 import { colors } from '../../theme/colors';
@@ -8,13 +9,14 @@ import { IosInstallBanner } from '../../components/IosInstallBanner';
 import { ResponsiveContainer } from '../../components/ResponsiveContainer';
 
 const REMINDER_OPTIONS = [
-  { label: '15 min', value: 15 },
-  { label: '30 min', value: 30 },
-  { label: '1 hour', value: 60 },
-  { label: '2 hours', value: 120 },
+  { labelKey: 'notifications.min15', value: 15 },
+  { labelKey: 'notifications.min30', value: 30 },
+  { labelKey: 'notifications.hour1', value: 60 },
+  { labelKey: 'notifications.hour2', value: 120 },
 ];
 
 export default function NotificationPrefsScreen() {
+  const { t } = useTranslation();
   const dispatch = useAppDispatch();
   const prefs = useAppSelector((state) => state.settings.notifications);
 
@@ -34,14 +36,14 @@ export default function NotificationPrefsScreen() {
     <ResponsiveContainer style={styles.container}>
     <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
       <ToggleRow
-        label="Daily Summary"
+        label={t('notifications.dailySummary')}
         value={prefs.dailySummaryEnabled}
         onToggle={(v) => dispatch(updateNotificationPrefs({ dailySummaryEnabled: v }))}
       />
 
       {prefs.dailySummaryEnabled && (
         <View style={styles.section}>
-          <Text style={styles.sectionLabel}>Summary Time</Text>
+          <Text style={styles.sectionLabel}>{t('notifications.summaryTime')}</Text>
           <View style={styles.timeRow}>
             {['19:00', '20:00', '20:30', '21:00'].map((time) => (
               <TouchableOpacity
@@ -61,7 +63,7 @@ export default function NotificationPrefsScreen() {
       <View style={styles.divider} />
 
       <View style={styles.section}>
-        <Text style={styles.sectionLabel}>Event Reminder</Text>
+        <Text style={styles.sectionLabel}>{t('notifications.eventReminder')}</Text>
         <View style={styles.optionsRow}>
           {REMINDER_OPTIONS.map((opt) => (
             <TouchableOpacity
@@ -70,7 +72,7 @@ export default function NotificationPrefsScreen() {
               onPress={() => dispatch(updateNotificationPrefs({ eventReminderMinutes: opt.value }))}
             >
               <Text style={[styles.optionText, prefs.eventReminderMinutes === opt.value && styles.optionTextActive]}>
-                {opt.label}
+                {t(opt.labelKey)}
               </Text>
             </TouchableOpacity>
           ))}
@@ -80,7 +82,7 @@ export default function NotificationPrefsScreen() {
       <View style={styles.divider} />
 
       <ToggleRow
-        label="Push Notifications"
+        label={t('notifications.pushNotifications')}
         value={prefs.pushEnabled}
         onToggle={(v) => dispatch(updateNotificationPrefs({ pushEnabled: v }))}
       />

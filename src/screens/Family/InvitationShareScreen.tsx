@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { View, Text, StyleSheet, Pressable, Platform, ScrollView } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
 import { generateInvitation, selectFamilyId } from '../../store/slices/familySlice';
 import { buildJoinUrl } from '../../utils/joinUrl';
@@ -10,15 +11,6 @@ import { colors } from '../../theme/colors';
 import { spacing, borderRadius } from '../../theme/spacing';
 import { typography } from '../../theme/typography';
 import { shadows } from '../../theme/shadows';
-
-function timeRemaining(expiresAt: string): string {
-  const ms = Date.parse(expiresAt) - Date.now();
-  if (ms <= 0) return 'Expired';
-  const hours = Math.floor(ms / (60 * 60 * 1000));
-  const mins = Math.floor((ms % (60 * 60 * 1000)) / (60 * 1000));
-  if (hours > 0) return `Expires in ${hours}h ${mins}m`;
-  return `Expires in ${mins}m`;
-}
 
 async function copyToClipboard(text: string): Promise<boolean> {
   try {
@@ -50,10 +42,20 @@ async function shareOrCopy(payload: { title?: string; text: string; url?: string
 }
 
 export default function InvitationShareScreen() {
+  const { t } = useTranslation();
   const dispatch = useAppDispatch();
   const familyId = useAppSelector(selectFamilyId);
   const userId = useAppSelector((state) => state.auth.user?.uid);
   const family = useAppSelector((state) => state.family.family);
+
+  const timeRemaining = (expiresAt: string): string => {
+    const ms = Date.parse(expiresAt) - Date.now();
+    if (ms <= 0) return t('family.expired');
+    const hours = Math.floor(ms / (60 * 60 * 1000));
+    const mins = Math.floor((ms % (60 * 60 * 1000)) / (60 * 1000));
+    if (hours > 0) return t('family.expiresInHM', { h: hours, m: mins });
+    return t('family.expiresInM', { m: mins });
+  };
 
   const [code, setCode] = useState<string | null>(null);
   const [expiresAt, setExpiresAt] = useState<string | null>(null);
@@ -64,9 +66,9 @@ export default function InvitationShareScreen() {
   const joinUrl = useMemo(() => (code ? buildJoinUrl(code) : ''), [code]);
   const message = useMemo(() => {
     if (!code) return '';
-    const family_name = family?.name ?? 'our family';
-    return `Join ${family_name} on Family Hub. Code: ${code}`;
-  }, [code, family]);
+    const family_name = family?.name ?? t('invite.ourFamily');
+    return t('invite.shareMessage', { family: family_name, code });
+  }, [code, family, t]);
 
   const generate = async () => {
     if (!familyId || !userId) return;
@@ -75,7 +77,7 @@ export default function InvitationShareScreen() {
     const result = await dispatch(generateInvitation({ familyId, byUid: userId }));
     setGenerating(false);
     if (generateInvitation.rejected.match(result)) {
-      setError(String(result.payload || 'Could not create an invitation'));
+      setError(String(result.payload || t('invite.couldNotCreate')));
       return;
     }
     const inv = result.payload as { code: string; expiresAt: string };
@@ -104,34 +106,33 @@ export default function InvitationShareScreen() {
   const onCopyCode = async () => {
     if (!code) return;
     const ok = await copyToClipboard(code);
-    showToast(ok ? 'Code copied' : 'Could not copy. Long-press to select.');
+    showToast(ok ? t('invite.codeCopied') : t('invite.copyFailLong'));
   };
 
   const onCopyLink = async () => {
     if (!joinUrl) return;
     const ok = await copyToClipboard(joinUrl);
-    showToast(ok ? 'Link copied' : 'Could not copy.');
+    showToast(ok ? t('invite.linkCopied') : t('invite.copyFail'));
   };
 
   const onShare = async () => {
     if (!code) return;
     const result = await shareOrCopy({
-      title: 'Join my Family Hub',
+      title: t('invite.shareTitle'),
       text: message,
       url: joinUrl || undefined,
     });
-    if (result === 'copied') showToast('Code & link copied');
-    else if (result === 'failed') showToast('Could not share or copy.');
+    if (result === 'copied') showToast(t('invite.codeLinkCopied'));
+    else if (result === 'failed') showToast(t('invite.shareFail'));
   };
 
   return (
     <View style={styles.container}>
       <ResponsiveContainer>
         <ScrollView contentContainerStyle={styles.content}>
-          <Text style={styles.title}>Invite a family member</Text>
+          <Text style={styles.title}>{t('invite.title')}</Text>
           <Text style={styles.subtitle}>
-            Share this 6-digit code or the join link. After they sign up, they'll tap
-            "I have a code" and enter these digits to join your family.
+            {t('invite.subtitle')}
           </Text>
 
           {error ? (
@@ -142,18 +143,18 @@ export default function InvitationShareScreen() {
 
           <View style={styles.card}>
             {generating || !code ? (
-              <Text style={styles.loadingText}>Generating code…</Text>
+              <Text style={styles.loadingText}>{t('invite.generating')}</Text>
             ) : (
               <>
-                <Text accessibilityLabel={`Family code ${code.split('').join(' ')}`} style={styles.code}>
+                <Text accessibilityLabel={code.split('').join(' ')} style={styles.code}>
                   {code}
                 </Text>
                 {expiresAt ? (
-                  <Text style={styles.meta}>{timeRemaining(expiresAt)} · single-use</Text>
+                  <Text style={styles.meta}>{t('invite.singleUse', { time: timeRemaining(expiresAt) })}</Text>
                 ) : null}
 
                 <View style={styles.qrRow}>
-                  <QrCode value={joinUrl} label="Tap to enlarge" size={120} />
+                  <QrCode value={joinUrl} label={t('invite.tapEnlarge')} size={120} />
                 </View>
 
                 <View style={styles.urlRow}>
@@ -162,14 +163,14 @@ export default function InvitationShareScreen() {
 
                 <View style={styles.buttonRow}>
                   <View style={styles.buttonItem}>
-                    <Button title="Copy code" onPress={onCopyCode} variant="outline" fullWidth />
+                    <Button title={t('invite.copyCode')} onPress={onCopyCode} variant="outline" fullWidth />
                   </View>
                   <View style={styles.buttonItem}>
-                    <Button title="Copy link" onPress={onCopyLink} variant="outline" fullWidth />
+                    <Button title={t('invite.copyLink')} onPress={onCopyLink} variant="outline" fullWidth />
                   </View>
                 </View>
                 <View style={styles.shareRow}>
-                  <Button title="Share invitation" onPress={onShare} fullWidth />
+                  <Button title={t('invite.shareInvite')} onPress={onShare} fullWidth />
                 </View>
 
                 <Pressable
@@ -178,7 +179,7 @@ export default function InvitationShareScreen() {
                   style={styles.regenLink}
                   disabled={generating}
                 >
-                  <Text style={styles.regenText}>Cancel and generate a new code</Text>
+                  <Text style={styles.regenText}>{t('invite.regenerate')}</Text>
                 </Pressable>
               </>
             )}

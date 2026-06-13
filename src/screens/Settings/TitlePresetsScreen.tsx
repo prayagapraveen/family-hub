@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, FlatList, Pressable, Alert } from 'react-native';
+import { View, Text, StyleSheet, FlatList, Pressable } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
 import {
   fetchTitlePresets,
@@ -11,18 +12,20 @@ import TextInput from '../../components/common/TextInput';
 import Button from '../../components/common/Button';
 import { ResponsiveContainer } from '../../components/ResponsiveContainer';
 import LoadingIndicator from '../../components/LoadingIndicator';
+import { confirmDestructive } from '../../utils/confirm';
 import { colors } from '../../theme/colors';
 import { spacing, borderRadius } from '../../theme/spacing';
 import { typography } from '../../theme/typography';
 import { TitlePreset } from '../../types/titlePreset';
 
-const sourceBadge: Record<TitlePreset['source'], string> = {
-  default: 'Default',
-  user: 'Custom',
-  auto: 'Auto',
+const sourceBadgeKey: Record<TitlePreset['source'], string> = {
+  default: 'titlePresets.badgeDefault',
+  user: 'titlePresets.badgeCustom',
+  auto: 'titlePresets.badgeAuto',
 };
 
 export default function TitlePresetsScreen() {
+  const { t } = useTranslation();
   const dispatch = useAppDispatch();
   const userId = useAppSelector((state) => state.auth.user?.uid);
   const familyId = useAppSelector(selectFamilyId);
@@ -39,15 +42,15 @@ export default function TitlePresetsScreen() {
     if (!familyId || !userId) return;
     const name = newName.trim();
     if (!name) {
-      setNameError('Name is required');
+      setNameError(t('titlePresets.nameRequired'));
       return;
     }
     if (name.length > 40) {
-      setNameError('Max 40 characters');
+      setNameError(t('titlePresets.nameMax'));
       return;
     }
     if (presets.some((p) => p.name.toLowerCase() === name.toLowerCase())) {
-      setNameError('That preset already exists');
+      setNameError(t('titlePresets.exists'));
       return;
     }
     setNameError(null);
@@ -57,22 +60,16 @@ export default function TitlePresetsScreen() {
 
   const handleDelete = (preset: TitlePreset) => {
     if (!familyId) return;
-    Alert.alert(
-      'Delete preset',
-      `Remove "${preset.name}" from quick-pick chips?`,
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Delete',
-          style: 'destructive',
-          onPress: () => dispatch(deleteTitlePresetThunk({ familyId, preset })),
-        },
-      ],
+    confirmDestructive(
+      t('titlePresets.deleteTitle'),
+      t('titlePresets.deleteMsg', { name: preset.name }),
+      () => dispatch(deleteTitlePresetThunk({ familyId, preset })),
+      t('common.delete'),
     );
   };
 
   if (isLoading && presets.length === 0) {
-    return <LoadingIndicator message="Loading presets..." />;
+    return <LoadingIndicator message={t('titlePresets.loading')} />;
   }
 
   return (
@@ -83,8 +80,7 @@ export default function TitlePresetsScreen() {
         contentContainerStyle={styles.list}
         ListHeaderComponent={
           <Text style={styles.intro}>
-            Quick-pick chips that pre-fill the event title. Titles you type by hand 3 times are
-            added here automatically.
+            {t('titlePresets.intro')}
           </Text>
         }
         renderItem={({ item }) => (
@@ -95,7 +91,7 @@ export default function TitlePresetsScreen() {
                 <Text
                   style={[styles.badgeText, item.source === 'auto' && styles.badgeTextAuto]}
                 >
-                  {sourceBadge[item.source ?? 'user']}
+                  {t(sourceBadgeKey[item.source ?? 'user'])}
                 </Text>
               </View>
             </View>
@@ -105,7 +101,7 @@ export default function TitlePresetsScreen() {
                 styles.deleteBtn,
                 hovered && styles.deleteBtnHover,
               ]}
-              accessibilityLabel={`Delete preset ${item.name}`}
+              accessibilityLabel={t('titlePresets.deleteTitle')}
               accessibilityRole="button"
             >
               <Text style={styles.deleteText}>×</Text>
@@ -114,18 +110,18 @@ export default function TitlePresetsScreen() {
         )}
         ListFooterComponent={
           <View style={styles.addSection}>
-            <Text style={styles.addTitle}>Add a preset</Text>
+            <Text style={styles.addTitle}>{t('titlePresets.addPreset')}</Text>
             <TextInput
-              label="Title"
+              label={t('titlePresets.title')}
               value={newName}
               onChangeText={setNewName}
               error={nameError}
               maxLength={40}
-              placeholder="e.g. Soccer practice"
+              placeholder={t('titlePresets.titlePlaceholder')}
               returnKeyType="done"
               onSubmitEditing={handleAdd}
             />
-            <Button title="Add preset" onPress={handleAdd} disabled={!newName.trim()} fullWidth />
+            <Button title={t('titlePresets.addPresetBtn')} onPress={handleAdd} disabled={!newName.trim()} fullWidth />
           </View>
         }
       />
