@@ -59,23 +59,38 @@ function Card({ title, children }: { title: string; children: React.ReactNode })
 export default function InsightsScreen() {
   const bills = useAppSelector(selectBills);
 
+  const [scope, setScope] = useState<'week' | 'month' | 'overall'>('month');
+
+  const todayIso = new Date().toISOString().slice(0, 10);
+  const wk = weekKey(todayIso);
+  const mo = monthKey(todayIso);
+
   const months = useMemo(() => spendByMonth(bills), [bills]);
   const weeks = useMemo(() => spendByWeek(bills), [bills]);
-  const costs = useMemo(() => topCosts(bills, 5), [bills]);
-  const repeated = useMemo(() => topRepeated(bills, 5), [bills]);
   const flags = useMemo(() => flagHighBills(bills), [bills]);
+  const overall = useMemo(() => bills.reduce((s, b) => s + b.total, 0), [bills]);
+  const thisMonth = months.find((m) => m.key === mo)?.total ?? 0;
+  const thisWeek = weeks.find((w) => w.key === wk)?.total ?? 0;
+
+  // The selected tile scopes the item breakdown below.
+  const scopedBills = useMemo(() => {
+    if (scope === 'week') return bills.filter((b) => weekKey(b.purchasedAt) === wk);
+    if (scope === 'month') return bills.filter((b) => monthKey(b.purchasedAt) === mo);
+    return bills;
+  }, [bills, scope, wk, mo]);
+
+  const costs = useMemo(() => topCosts(scopedBills, 5), [scopedBills]);
+  const repeated = useMemo(() => topRepeated(scopedBills, 5), [scopedBills]);
   const histories = useMemo(() => {
     const map: Record<string, PricePoint[]> = {};
     for (const it of [...costs, ...repeated]) {
+      // Price history spans all bills so the trend stays complete when scoped.
       if (!map[it.normalizedName]) map[it.normalizedName] = priceHistory(bills, it.normalizedName);
     }
     return map;
   }, [bills, costs, repeated]);
 
-  const overall = useMemo(() => bills.reduce((s, b) => s + b.total, 0), [bills]);
-  const todayIso = new Date().toISOString().slice(0, 10);
-  const thisMonth = months.find((m) => m.key === monthKey(todayIso))?.total ?? 0;
-  const thisWeek = weeks.find((w) => w.key === weekKey(todayIso))?.total ?? 0;
+  const scopeLabel = scope === 'week' ? 'this week' : scope === 'month' ? 'this month' : 'overall';
 
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
   const toggle = (k: string) =>
@@ -135,60 +150,80 @@ export default function InsightsScreen() {
     <View style={styles.container}>
       <ResponsiveContainer maxWidth={760}>
         <ScrollView contentContainerStyle={styles.content}>
-          {/* Summary tiles */}
+          {/* Summary tiles — tap to scope the breakdown below */}
           <View style={styles.tiles}>
-            <View style={styles.tile}>
-              <Text style={styles.tileLabel}>This week</Text>
-              <Text style={styles.tileValue}>{money(thisWeek)}</Text>
-            </View>
-            <View style={styles.tile}>
-              <Text style={styles.tileLabel}>This month</Text>
-              <Text style={styles.tileValue}>{money(thisMonth)}</Text>
-            </View>
-            <View style={styles.tile}>
-              <Text style={styles.tileLabel}>Overall</Text>
-              <Text style={styles.tileValue}>{money(overall)}</Text>
-            </View>
+            {([
+              { key: 'week', label: 'This week', value: thisWeek },
+              { key: 'month', label: 'This month', value: thisMonth },
+              { key: 'overall', label: 'Overall', value: overall },
+            ] as const).map((t) => {
+              const active = scope === t.key;
+              return (
+                <Pressable
+                  key={t.key}
+                  style={[styles.tile, active && styles.tileActive]}
+                  onPress={() => setScope(t.key)}
+                  accessibilityRole="button"
+                  accessibilityState={active ? { selected: true } : {}}
+                >
+                  <Text style={[styles.tileLabel, active && styles.tileTextActive]}>{t.label}</Text>
+                  <Text style={[styles.tileValue, active && styles.tileTextActive]}>{money(t.value)}</Text>
+                </Pressable>
+              );
+            })}
           </View>
 
-          {flags.length > 0 ? (
-            <Card title="⚠ Unusually high bills">
-              {flags.map((f) => (
-                <View key={f.billId} style={styles.spendRow}>
-                  <Text style={styles.spendLabel} numberOfLines={1}>{f.storeName}</Text>
-                  <Text style={[styles.spendValue, styles.up]}>
-                    {money(f.total)} (avg {money(f.average)})
-                  </Text>
-                </View>
-              ))}
-            </Card>
+          <Card title={`Top costs · ${scopeLabel} · tap to see purchases`}>
+            {costs.length ? (
+              costs.map((c) => expandableItem(c, money(c.total)))
+            ) : (
+              <Text style={styles.histEmpty}>No spend recorded {scopeLabel}.</Text>
+            )}
+          </Card>
+
+          <Card title={`Top repeated items · ${scopeLabel} · tap to see purchases`}>
+            {repeated.length ? (
+              repeated.map((r) => expandableItem(r, `×${r.count}`))
+            ) : (
+              <Text style={styles.histEmpty}>No items recorded {scopeLabel}.</Text>
+            )}
+          </Card>
+
+          {/* Trends + anomalies are over all time — shown in the Overall view. */}
+          {scope === 'overall' ? (
+            <>
+              {flags.length > 0 ? (
+                <Card title="⚠ Unusually high bills">
+                  {flags.map((f) => (
+                    <View key={f.billId} style={styles.spendRow}>
+                      <Text style={styles.spendLabel} numberOfLines={1}>{f.storeName}</Text>
+                      <Text style={[styles.spendValue, styles.up]}>
+                        {money(f.total)} (avg {money(f.average)})
+                      </Text>
+                    </View>
+                  ))}
+                </Card>
+              ) : null}
+
+              <Card title="Spend by month">
+                {months.slice(0, 6).map((m) => (
+                  <View key={m.key} style={styles.spendRow}>
+                    <Text style={styles.spendLabel}>{monthLabel(m.key)}</Text>
+                    <Text style={styles.spendValue}>{money(m.total)}</Text>
+                  </View>
+                ))}
+              </Card>
+
+              <Card title="Spend by week">
+                {weeks.slice(0, 6).map((w) => (
+                  <View key={w.key} style={styles.spendRow}>
+                    <Text style={styles.spendLabel}>{weekLabel(w.key)}</Text>
+                    <Text style={styles.spendValue}>{money(w.total)}</Text>
+                  </View>
+                ))}
+              </Card>
+            </>
           ) : null}
-
-          <Card title="Top 5 costs · tap to see purchases">
-            {costs.length ? costs.map((c) => expandableItem(c, money(c.total))) : <Text style={styles.histEmpty}>No priced items yet.</Text>}
-          </Card>
-
-          <Card title="Top 5 repeated items · tap to see purchases">
-            {repeated.map((r) => expandableItem(r, `×${r.count}`))}
-          </Card>
-
-          <Card title="Spend by month">
-            {months.slice(0, 6).map((m) => (
-              <View key={m.key} style={styles.spendRow}>
-                <Text style={styles.spendLabel}>{monthLabel(m.key)}</Text>
-                <Text style={styles.spendValue}>{money(m.total)}</Text>
-              </View>
-            ))}
-          </Card>
-
-          <Card title="Spend by week">
-            {weeks.slice(0, 6).map((w) => (
-              <View key={w.key} style={styles.spendRow}>
-                <Text style={styles.spendLabel}>{weekLabel(w.key)}</Text>
-                <Text style={styles.spendValue}>{money(w.total)}</Text>
-              </View>
-            ))}
-          </Card>
         </ScrollView>
       </ResponsiveContainer>
     </View>
@@ -201,8 +236,10 @@ const styles = StyleSheet.create({
   empty: { ...typography.body1, color: colors.textSecondary, textAlign: 'center', marginTop: spacing.xxl, paddingHorizontal: spacing.lg },
   tiles: { flexDirection: 'row', gap: spacing.sm, marginBottom: spacing.md },
   tile: { flex: 1, backgroundColor: colors.surface, borderRadius: borderRadius.lg, borderWidth: 1, borderColor: colors.border, padding: spacing.md, alignItems: 'center', ...shadows.xs },
+  tileActive: { backgroundColor: colors.primary, borderColor: colors.primary },
   tileLabel: { ...typography.caption, color: colors.textMuted, marginBottom: spacing.xs },
   tileValue: { ...typography.subtitle1, color: colors.text, fontWeight: '700' },
+  tileTextActive: { color: colors.textOnPrimary },
   card: { backgroundColor: colors.surface, borderRadius: borderRadius.lg, borderWidth: 1, borderColor: colors.border, padding: spacing.lg, marginBottom: spacing.md, ...shadows.xs },
   cardTitle: { ...typography.overline, color: colors.textMuted, marginBottom: spacing.sm },
   spendRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: spacing.xs },
