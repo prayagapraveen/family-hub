@@ -47,6 +47,13 @@ const dayLabel = (iso: string) => {
     return iso;
   }
 };
+const shortDay = (iso: string) => {
+  try {
+    return format(parseISO(iso), 'd MMM');
+  } catch {
+    return iso;
+  }
+};
 function isoDaysAgo(iso: string, n: number): string {
   const d = new Date(`${iso}T00:00:00Z`);
   d.setUTCDate(d.getUTCDate() - n);
@@ -80,6 +87,9 @@ export default function InsightsScreen() {
   const overall = useMemo(() => bills.reduce((s, b) => s + b.total, 0), [bills]);
   const last7 = useMemo(() => bills.filter((b) => b.purchasedAt >= cutoff7).reduce((s, b) => s + b.total, 0), [bills, cutoff7]);
   const last30 = useMemo(() => bills.filter((b) => b.purchasedAt >= cutoff30).reduce((s, b) => s + b.total, 0), [bills, cutoff30]);
+  const newest = bills[0]?.purchasedAt ?? todayIso;
+  const oldest = bills[bills.length - 1]?.purchasedAt ?? todayIso;
+  const rangeLabel = (from: string, to: string) => `${shortDay(from)} – ${shortDay(to)}`;
 
   const scopedBills = useMemo(() => {
     if (scope === 'last7') return bills.filter((b) => b.purchasedAt >= cutoff7);
@@ -165,9 +175,9 @@ export default function InsightsScreen() {
           {/* Summary tiles — tap to scope the breakdown */}
           <View style={styles.tiles}>
             {([
-              { key: 'last7', label: 'Last 7 days', value: last7 },
-              { key: 'last30', label: 'Last 30 days', value: last30 },
-              { key: 'overall', label: 'Overall', value: overall },
+              { key: 'last7', label: 'Last 7 days', value: last7, range: rangeLabel(cutoff7, todayIso) },
+              { key: 'last30', label: 'Last 30 days', value: last30, range: rangeLabel(cutoff30, todayIso) },
+              { key: 'overall', label: 'Overall', value: overall, range: rangeLabel(oldest, newest) },
             ] as const).map((t) => {
               const active = scope === t.key;
               return (
@@ -180,73 +190,83 @@ export default function InsightsScreen() {
                 >
                   <Text style={[styles.tileLabel, active && styles.tileTextActive]}>{t.label}</Text>
                   <Text style={[styles.tileValue, active && styles.tileTextActive]}>{money(t.value)}</Text>
+                  <Text style={[styles.tileRange, active && styles.tileTextActive]} numberOfLines={1}>{t.range}</Text>
                 </Pressable>
               );
             })}
           </View>
 
-          {/* Anomaly alert first (Overall) — each links to its bill */}
-          {scope === 'overall' && flags.length > 0 ? (
-            <Card title="⚠ Unusually high bills" alert>
-              {flags.map((f) => (
-                <Pressable
-                  key={f.billId}
-                  style={styles.spendRow}
-                  onPress={() => navigation.navigate('BillDetail', { billId: f.billId })}
-                  accessibilityRole="button"
-                  accessibilityLabel={`Open ${f.storeName} bill`}
-                >
-                  <View style={{ flex: 1 }}>
-                    <Text style={styles.spendLabel} numberOfLines={1}>{f.storeName}</Text>
-                    <Text style={styles.itemSub}>{dayLabel(f.date)} · usual {money(f.average)}</Text>
-                  </View>
-                  <Text style={[styles.spendValue, styles.up]}>{money(f.total)} ›</Text>
-                </Pressable>
-              ))}
-            </Card>
-          ) : null}
-
-          <Card title={`Top costs · ${scopeLabel}`}>
-            {costs.length ? (
-              costs.map((c) => expandableItem(c))
-            ) : (
-              <Text style={styles.histEmpty}>No spend recorded {scopeLabel}.</Text>
-            )}
-          </Card>
-
-          <Card title={`Most bought · ${scopeLabel}`}>
-            {repeated.length ? (
-              repeated.map((r) => expandableItem(r))
-            ) : (
-              <Text style={styles.histEmpty}>No items recorded {scopeLabel}.</Text>
-            )}
-          </Card>
-
-          {/* Trends over all time (Overall) */}
           {scope === 'overall' ? (
-            <View style={styles.trendRow}>
-              <View style={styles.trendCol}>
-                <Card title="By month">
-                  {months.slice(0, 4).map((m) => (
-                    <View key={m.key} style={styles.spendRow}>
-                      <Text style={styles.spendLabelSm} numberOfLines={1}>{monthLabel(m.key)}</Text>
-                      <Text style={styles.spendValueSm}>{money(m.total)}</Text>
-                    </View>
+            <>
+              {/* Trends first */}
+              <View style={styles.trendRow}>
+                <View style={styles.trendCol}>
+                  <Card title="By month">
+                    {months.slice(0, 4).map((m) => (
+                      <View key={m.key} style={styles.spendRow}>
+                        <Text style={styles.spendLabelSm} numberOfLines={1}>{monthLabel(m.key)}</Text>
+                        <Text style={styles.spendValueSm}>{money(m.total)}</Text>
+                      </View>
+                    ))}
+                  </Card>
+                </View>
+                <View style={styles.trendCol}>
+                  <Card title="By week">
+                    {weeks.slice(0, 4).map((w) => (
+                      <View key={w.key} style={styles.spendRow}>
+                        <Text style={styles.spendLabelSm} numberOfLines={1}>{weekLabel(w.key)}</Text>
+                        <Text style={styles.spendValueSm}>{money(w.total)}</Text>
+                      </View>
+                    ))}
+                  </Card>
+                </View>
+              </View>
+
+              {/* High bills — each links to its bill */}
+              {flags.length > 0 ? (
+                <Card title="⚠ Unusually high bills" alert>
+                  {flags.map((f) => (
+                    <Pressable
+                      key={f.billId}
+                      style={styles.spendRow}
+                      onPress={() => navigation.navigate('BillDetail', { billId: f.billId })}
+                      accessibilityRole="button"
+                      accessibilityLabel={`Open ${f.storeName} bill`}
+                    >
+                      <View style={{ flex: 1 }}>
+                        <Text style={styles.spendLabel} numberOfLines={1}>{f.storeName}</Text>
+                        <Text style={styles.itemSub}>{dayLabel(f.date)} · usual {money(f.average)}</Text>
+                      </View>
+                      <Text style={[styles.spendValue, styles.up]}>{money(f.total)} ›</Text>
+                    </Pressable>
                   ))}
                 </Card>
+              ) : null}
+
+              {/* Top costs | Most bought — two columns */}
+              <View style={styles.trendRow}>
+                <View style={styles.trendCol}>
+                  <Card title="Top costs">
+                    {costs.length ? costs.map((c) => expandableItem(c)) : <Text style={styles.histEmpty}>No spend yet.</Text>}
+                  </Card>
+                </View>
+                <View style={styles.trendCol}>
+                  <Card title="Most bought">
+                    {repeated.length ? repeated.map((r) => expandableItem(r)) : <Text style={styles.histEmpty}>No items yet.</Text>}
+                  </Card>
+                </View>
               </View>
-              <View style={styles.trendCol}>
-                <Card title="By week">
-                  {weeks.slice(0, 4).map((w) => (
-                    <View key={w.key} style={styles.spendRow}>
-                      <Text style={styles.spendLabelSm} numberOfLines={1}>{weekLabel(w.key)}</Text>
-                      <Text style={styles.spendValueSm}>{money(w.total)}</Text>
-                    </View>
-                  ))}
-                </Card>
-              </View>
-            </View>
-          ) : null}
+            </>
+          ) : (
+            <>
+              <Card title={`Top costs · ${scopeLabel}`}>
+                {costs.length ? costs.map((c) => expandableItem(c)) : <Text style={styles.histEmpty}>No spend recorded {scopeLabel}.</Text>}
+              </Card>
+              <Card title={`Most bought · ${scopeLabel}`}>
+                {repeated.length ? repeated.map((r) => expandableItem(r)) : <Text style={styles.histEmpty}>No items recorded {scopeLabel}.</Text>}
+              </Card>
+            </>
+          )}
         </ScrollView>
       </ResponsiveContainer>
     </View>
@@ -265,6 +285,7 @@ const styles = StyleSheet.create({
   tileActive: { backgroundColor: colors.primary, borderColor: colors.primary },
   tileLabel: { ...typography.caption, color: colors.textMuted, marginBottom: spacing.xs },
   tileValue: { ...typography.subtitle1, color: colors.text, fontWeight: '700' },
+  tileRange: { ...typography.caption, color: colors.textMuted, marginTop: 2, fontSize: 10 },
   tileTextActive: { color: colors.textOnPrimary },
   card: { backgroundColor: colors.surface, borderRadius: borderRadius.lg, borderWidth: 1, borderColor: colors.border, padding: spacing.lg, marginBottom: spacing.md, ...shadows.xs },
   cardAlert: { borderColor: colors.error, backgroundColor: colors.errorSoft ?? colors.surface },
