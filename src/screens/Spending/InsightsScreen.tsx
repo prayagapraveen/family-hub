@@ -17,6 +17,8 @@ import {
   type TopItem,
 } from '../../utils/spendingInsights';
 import { ResponsiveContainer } from '../../components/ResponsiveContainer';
+import { translateItemName } from '../../utils/billDictionary';
+import type { Language } from '../../i18n';
 import { format, parse, parseISO } from 'date-fns';
 import { colors } from '../../theme/colors';
 import { spacing, borderRadius } from '../../theme/spacing';
@@ -73,9 +75,11 @@ function Card({ title, children, alert }: { title: string; children: React.React
 }
 
 export default function InsightsScreen() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const navigation = useNavigation<Nav>();
   const bills = useAppSelector(selectBills);
+  const translateItems = useAppSelector((s) => s.settings.translateBillItems);
+  const lang = i18n.language as Language;
   const [scope, setScope] = useState<'last7' | 'last30' | 'overall'>('last30');
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
 
@@ -131,12 +135,14 @@ export default function InsightsScreen() {
     const open = expanded.has(it.normalizedName);
     const avg = it.count > 0 ? it.total / it.count : 0;
     const sub = it.total > 0 ? t('insights.unitsAvg', { count: it.count, amount: money(avg) }) : t('insights.units', { count: it.count });
+    const translation = translateItems ? translateItemName(it.name, lang) : null;
     return (
       <View key={it.normalizedName}>
         <Pressable style={styles.itemRow} onPress={() => toggle(it.normalizedName)}>
           <Text style={styles.caret}>{open ? '▾' : '▸'}</Text>
           <View style={styles.itemMain}>
             <Text style={styles.itemName} numberOfLines={1}>{it.name}</Text>
+            {translation ? <Text style={styles.itemTranslation} numberOfLines={1}>{translation.text}</Text> : null}
             <Text style={styles.itemSub}>{sub}</Text>
           </View>
           <Text style={styles.itemValue}>{money(it.total)}</Text>
@@ -304,6 +310,7 @@ const styles = StyleSheet.create({
   caret: { ...typography.caption, color: colors.textMuted, width: 14 },
   itemMain: { flex: 1 },
   itemName: { ...typography.caption, color: colors.text, fontWeight: '600' },
+  itemTranslation: { ...typography.caption, color: colors.textMuted, fontStyle: 'italic', fontSize: 11 },
   itemValue: { ...typography.caption, color: colors.text, fontWeight: '700' },
   itemSub: { ...typography.caption, color: colors.textMuted, marginTop: 1 },
   history: { paddingLeft: spacing.lg, paddingBottom: spacing.sm, borderLeftWidth: 2, borderLeftColor: colors.divider, marginLeft: spacing.xs },

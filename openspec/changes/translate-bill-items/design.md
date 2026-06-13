@@ -17,7 +17,7 @@ This change adds an optional, dictionary-backed translation of those item names.
 - Machine translation, LLMs, or any network call.
 - Persisting a detected bill language or any new Firestore/`Bill` field.
 - Re-translating historical data or editing stored names (display-only overlay).
-- Translating item names inside Insights/Bill-review in this phase (Bill detail only; Insights is a possible later extension).
+- Translating item names inside the Bill-review modal or shopping list (the translation surfaces on Bill detail and the Insights top-item lists only).
 
 ## Decisions
 

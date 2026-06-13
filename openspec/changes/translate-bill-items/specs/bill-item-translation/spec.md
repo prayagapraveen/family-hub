@@ -46,7 +46,7 @@ The system SHALL determine the item's source language from the dictionary match 
 - **THEN** no translation line is shown for that item
 
 ### Requirement: Display the translation as a secondary line
-The system SHALL keep the original scanned item name as the primary label and SHALL render any translation beneath it in a smaller, visually de-emphasized style, on the Bill detail screen. The original name MUST never be replaced or overwritten.
+The system SHALL keep the original scanned item name as the primary label and SHALL render any translation beneath it in a smaller, visually de-emphasized style, wherever scanned item names are shown to the user — the Bill detail screen and the Insights top-cost / most-bought lists. The original name MUST never be replaced or overwritten.
 
 #### Scenario: Original stays primary
 - **WHEN** an item "Eier" is translated for an English user
