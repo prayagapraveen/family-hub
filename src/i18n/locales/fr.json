@@ -60,5 +60,49 @@
     "deleteBillMsg": "Supprimer le reçu {{store}} ({{amount}}) ? Vos analyses seront mises à jour.",
     "deleteAllTitle": "Supprimer tous les reçus",
     "deleteAllMsg": "Supprimer les {{count}} reçus ? Action irréversible qui réinitialise vos analyses."
+  },
+  "insights": {
+    "empty": "Aucun reçu — scannez un reçu payé pour voir les analyses.",
+    "bills_one": "{{count}} reçu",
+    "bills_other": "{{count}} reçus",
+    "total": "au total",
+    "last7": "7 derniers jours",
+    "last30": "30 derniers jours",
+    "overall": "Global",
+    "scopeLast7": "7 derniers jours",
+    "scopeLast30": "30 derniers jours",
+    "scopeOverall": "global",
+    "topCosts": "Plus grosses dépenses",
+    "mostBought": "Les plus achetés",
+    "topCostsScope": "Plus grosses dépenses · {{scope}}",
+    "mostBoughtScope": "Les plus achetés · {{scope}}",
+    "byMonth": "Par mois",
+    "byWeek": "Par semaine",
+    "highBills": "⚠ Reçus anormalement élevés",
+    "usual": "habituel {{amount}}",
+    "unitsAvg": "{{count}}× · moy. {{amount}}",
+    "units": "{{count}}×",
+    "noSpendScope": "Aucune dépense sur {{scope}}.",
+    "noItemsScope": "Aucun article sur {{scope}}.",
+    "noSpendYet": "Aucune dépense.",
+    "noItemsYet": "Aucun article.",
+    "noPriceHistory": "Aucun historique de prix."
+  },
+  "billDetail": {
+    "noItems": "Aucun article détaillé.",
+    "deleteMsg": "Supprimer ce reçu ? Action irréversible."
+  },
+  "billReview": {
+    "title": "Enregistrer ce reçu",
+    "batchHint": "{{count}} reçus dans ce lot — Enregistrer ou Ignorer pour continuer.",
+    "store": "Magasin",
+    "storePlaceholder": "ex. COOP",
+    "date": "Date",
+    "total": "Total ({{ccy}})",
+    "items": "Articles ({{count}})",
+    "itemPlaceholder": "Article",
+    "saveBill": "Enregistrer le reçu",
+    "errStore": "Le nom du magasin est requis.",
+    "errDate": "La date doit être au format AAAA-MM-JJ."
   }
 }

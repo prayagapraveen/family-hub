@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { View, Text, StyleSheet, ScrollView, Pressable } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { SpendingStackParamList } from '../../navigation/types';
@@ -72,6 +73,7 @@ function Card({ title, children, alert }: { title: string; children: React.React
 }
 
 export default function InsightsScreen() {
+  const { t } = useTranslation();
   const navigation = useNavigation<Nav>();
   const bills = useAppSelector(selectBills);
   const [scope, setScope] = useState<'last7' | 'last30' | 'overall'>('last30');
@@ -107,7 +109,8 @@ export default function InsightsScreen() {
     return map;
   }, [bills, costs, repeated]);
 
-  const scopeLabel = scope === 'last7' ? 'last 7 days' : scope === 'last30' ? 'last 30 days' : 'overall';
+  const scopeLabel =
+    scope === 'last7' ? t('insights.scopeLast7') : scope === 'last30' ? t('insights.scopeLast30') : t('insights.scopeOverall');
   const toggle = (k: string) =>
     setExpanded((prev) => {
       const next = new Set(prev);
@@ -118,7 +121,7 @@ export default function InsightsScreen() {
   if (bills.length === 0) {
     return (
       <View style={styles.container}>
-        <Text style={styles.empty}>No bills yet — scan a paid receipt to see insights.</Text>
+        <Text style={styles.empty}>{t('insights.empty')}</Text>
       </View>
     );
   }
@@ -127,7 +130,7 @@ export default function InsightsScreen() {
     const hist = histories[it.normalizedName] ?? [];
     const open = expanded.has(it.normalizedName);
     const avg = it.count > 0 ? it.total / it.count : 0;
-    const sub = it.total > 0 ? `${it.count}× · avg ${money(avg)}` : `${it.count}×`;
+    const sub = it.total > 0 ? t('insights.unitsAvg', { count: it.count, amount: money(avg) }) : t('insights.units', { count: it.count });
     return (
       <View key={it.normalizedName}>
         <Pressable style={styles.itemRow} onPress={() => toggle(it.normalizedName)}>
@@ -152,7 +155,7 @@ export default function InsightsScreen() {
                 </View>
               ))
             ) : (
-              <Text style={styles.histEmpty}>No price history.</Text>
+              <Text style={styles.histEmpty}>{t('insights.noPriceHistory')}</Text>
             )}
           </View>
         ) : null}
@@ -166,31 +169,31 @@ export default function InsightsScreen() {
         <ScrollView contentContainerStyle={styles.content}>
           {/* Heading */}
           <View style={styles.header}>
-            <Text style={styles.title}>Insights</Text>
+            <Text style={styles.title}>{t('spending.insights')}</Text>
             <Text style={styles.subtitle}>
-              {bills.length} {bills.length === 1 ? 'bill' : 'bills'} · {money(overall)} total
+              {t('insights.bills', { count: bills.length })} · {money(overall)} {t('insights.total')}
             </Text>
           </View>
 
           {/* Summary tiles — tap to scope the breakdown */}
           <View style={styles.tiles}>
             {([
-              { key: 'last7', label: 'Last 7 days', value: last7, range: rangeLabel(cutoff7, todayIso) },
-              { key: 'last30', label: 'Last 30 days', value: last30, range: rangeLabel(cutoff30, todayIso) },
-              { key: 'overall', label: 'Overall', value: overall, range: rangeLabel(oldest, newest) },
-            ] as const).map((t) => {
-              const active = scope === t.key;
+              { key: 'last7', labelKey: 'insights.last7', value: last7, range: rangeLabel(cutoff7, todayIso) },
+              { key: 'last30', labelKey: 'insights.last30', value: last30, range: rangeLabel(cutoff30, todayIso) },
+              { key: 'overall', labelKey: 'insights.overall', value: overall, range: rangeLabel(oldest, newest) },
+            ] as const).map((tile) => {
+              const active = scope === tile.key;
               return (
                 <Pressable
-                  key={t.key}
+                  key={tile.key}
                   style={[styles.tile, active && styles.tileActive]}
-                  onPress={() => setScope(t.key)}
+                  onPress={() => setScope(tile.key)}
                   accessibilityRole="button"
                   accessibilityState={active ? { selected: true } : {}}
                 >
-                  <Text style={[styles.tileLabel, active && styles.tileTextActive]}>{t.label}</Text>
-                  <Text style={[styles.tileValue, active && styles.tileTextActive]}>{money(t.value)}</Text>
-                  <Text style={[styles.tileRange, active && styles.tileTextActive]} numberOfLines={1}>{t.range}</Text>
+                  <Text style={[styles.tileLabel, active && styles.tileTextActive]}>{t(tile.labelKey)}</Text>
+                  <Text style={[styles.tileValue, active && styles.tileTextActive]}>{money(tile.value)}</Text>
+                  <Text style={[styles.tileRange, active && styles.tileTextActive]} numberOfLines={1}>{tile.range}</Text>
                 </Pressable>
               );
             })}
@@ -201,7 +204,7 @@ export default function InsightsScreen() {
               {/* Trends first */}
               <View style={styles.trendRow}>
                 <View style={styles.trendCol}>
-                  <Card title="By month">
+                  <Card title={t('insights.byMonth')}>
                     {months.slice(0, 4).map((m) => (
                       <View key={m.key} style={styles.spendRow}>
                         <Text style={styles.spendLabelSm} numberOfLines={1}>{monthLabel(m.key)}</Text>
@@ -211,7 +214,7 @@ export default function InsightsScreen() {
                   </Card>
                 </View>
                 <View style={styles.trendCol}>
-                  <Card title="By week">
+                  <Card title={t('insights.byWeek')}>
                     {weeks.slice(0, 4).map((w) => (
                       <View key={w.key} style={styles.spendRow}>
                         <Text style={styles.spendLabelSm} numberOfLines={1}>{weekLabel(w.key)}</Text>
@@ -224,18 +227,18 @@ export default function InsightsScreen() {
 
               {/* High bills — each links to its bill */}
               {flags.length > 0 ? (
-                <Card title="⚠ Unusually high bills" alert>
+                <Card title={t('insights.highBills')} alert>
                   {flags.map((f) => (
                     <Pressable
                       key={f.billId}
                       style={styles.spendRow}
                       onPress={() => navigation.navigate('BillDetail', { billId: f.billId })}
                       accessibilityRole="button"
-                      accessibilityLabel={`Open ${f.storeName} bill`}
+                      accessibilityLabel={f.storeName}
                     >
                       <View style={{ flex: 1 }}>
                         <Text style={styles.spendLabel} numberOfLines={1}>{f.storeName}</Text>
-                        <Text style={styles.itemSub}>{dayLabel(f.date)} · usual {money(f.average)}</Text>
+                        <Text style={styles.itemSub}>{dayLabel(f.date)} · {t('insights.usual', { amount: money(f.average) })}</Text>
                       </View>
                       <Text style={[styles.spendValue, styles.up]}>{money(f.total)} ›</Text>
                     </Pressable>
@@ -246,24 +249,24 @@ export default function InsightsScreen() {
               {/* Top costs | Most bought — two columns */}
               <View style={styles.trendRow}>
                 <View style={styles.trendCol}>
-                  <Card title="Top costs">
-                    {costs.length ? costs.map((c) => expandableItem(c)) : <Text style={styles.histEmpty}>No spend yet.</Text>}
+                  <Card title={t('insights.topCosts')}>
+                    {costs.length ? costs.map((c) => expandableItem(c)) : <Text style={styles.histEmpty}>{t('insights.noSpendYet')}</Text>}
                   </Card>
                 </View>
                 <View style={styles.trendCol}>
-                  <Card title="Most bought">
-                    {repeated.length ? repeated.map((r) => expandableItem(r)) : <Text style={styles.histEmpty}>No items yet.</Text>}
+                  <Card title={t('insights.mostBought')}>
+                    {repeated.length ? repeated.map((r) => expandableItem(r)) : <Text style={styles.histEmpty}>{t('insights.noItemsYet')}</Text>}
                   </Card>
                 </View>
               </View>
             </>
           ) : (
             <>
-              <Card title={`Top costs · ${scopeLabel}`}>
-                {costs.length ? costs.map((c) => expandableItem(c)) : <Text style={styles.histEmpty}>No spend recorded {scopeLabel}.</Text>}
+              <Card title={t('insights.topCostsScope', { scope: scopeLabel })}>
+                {costs.length ? costs.map((c) => expandableItem(c)) : <Text style={styles.histEmpty}>{t('insights.noSpendScope', { scope: scopeLabel })}</Text>}
               </Card>
-              <Card title={`Most bought · ${scopeLabel}`}>
-                {repeated.length ? repeated.map((r) => expandableItem(r)) : <Text style={styles.histEmpty}>No items recorded {scopeLabel}.</Text>}
+              <Card title={t('insights.mostBoughtScope', { scope: scopeLabel })}>
+                {repeated.length ? repeated.map((r) => expandableItem(r)) : <Text style={styles.histEmpty}>{t('insights.noItemsScope', { scope: scopeLabel })}</Text>}
               </Card>
             </>
           )}

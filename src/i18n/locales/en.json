@@ -60,5 +60,49 @@
     "deleteBillMsg": "Delete the {{store}} ({{amount}})? This updates your insights.",
     "deleteAllTitle": "Delete all bills",
     "deleteAllMsg": "Remove all {{count}} bills? This cannot be undone and resets your insights."
+  },
+  "insights": {
+    "empty": "No bills yet — scan a paid receipt to see insights.",
+    "bills_one": "{{count}} bill",
+    "bills_other": "{{count}} bills",
+    "total": "total",
+    "last7": "Last 7 days",
+    "last30": "Last 30 days",
+    "overall": "Overall",
+    "scopeLast7": "last 7 days",
+    "scopeLast30": "last 30 days",
+    "scopeOverall": "overall",
+    "topCosts": "Top costs",
+    "mostBought": "Most bought",
+    "topCostsScope": "Top costs · {{scope}}",
+    "mostBoughtScope": "Most bought · {{scope}}",
+    "byMonth": "By month",
+    "byWeek": "By week",
+    "highBills": "⚠ Unusually high bills",
+    "usual": "usual {{amount}}",
+    "unitsAvg": "{{count}}× · avg {{amount}}",
+    "units": "{{count}}×",
+    "noSpendScope": "No spend recorded {{scope}}.",
+    "noItemsScope": "No items recorded {{scope}}.",
+    "noSpendYet": "No spend yet.",
+    "noItemsYet": "No items yet.",
+    "noPriceHistory": "No price history."
+  },
+  "billDetail": {
+    "noItems": "No itemized lines.",
+    "deleteMsg": "Remove this bill? This cannot be undone."
+  },
+  "billReview": {
+    "title": "Save this bill",
+    "batchHint": "{{count}} bills in this batch — Save or Skip to continue.",
+    "store": "Store",
+    "storePlaceholder": "e.g. COOP",
+    "date": "Date",
+    "total": "Total ({{ccy}})",
+    "items": "Items ({{count}})",
+    "itemPlaceholder": "Item",
+    "saveBill": "Save bill",
+    "errStore": "Store name is required.",
+    "errDate": "Date must be YYYY-MM-DD."
   }
 }

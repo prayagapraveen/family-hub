@@ -19,7 +19,7 @@
 - [ ] 3.3 Auth + Onboarding screens
 - [ ] 3.4 Calendar + Event screens (incl. quick-add modal)
 - [ ] 3.5 Shopping screens + modals (list, add/edit, manage shops, receipt review)
-- [~] 3.6 Spending screens (bills list, bill detail, bill review, insights) — incl. interpolation/plurals ("Last 30 days", "N bills", "added by {name}")
+- [x] 3.6 Spending screens (bills list, bill detail, bill review, insights) — incl. interpolation/plurals ("Last 30 days", "N bills", "added by {name}")
 - [~] 3.7 Family + Settings screens
 
 ## 4. Translations

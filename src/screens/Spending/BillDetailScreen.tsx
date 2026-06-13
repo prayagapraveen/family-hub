@@ -1,5 +1,6 @@
 import React from 'react';
 import { View, Text, StyleSheet, ScrollView } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import type { RouteProp } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -22,17 +23,18 @@ type Rt = RouteProp<SpendingStackParamList, 'BillDetail'>;
 const money = (n: number | null, ccy: string) => (n != null ? `${ccy} ${n.toFixed(2)}` : '—');
 
 export default function BillDetailScreen() {
+  const { t } = useTranslation();
   const navigation = useNavigation<Nav>();
   const route = useRoute<Rt>();
   const dispatch = useAppDispatch();
   const familyId = useAppSelector(selectFamilyId);
   const bill = useAppSelector((s) => selectBillById(s, route.params.billId));
 
-  if (!bill) return <LoadingIndicator message="Loading bill…" />;
+  if (!bill) return <LoadingIndicator message={t('common.loading')} />;
   const ccy = bill.currency || 'CHF';
 
   const handleDelete = () =>
-    confirmDestructive('Delete bill', 'Remove this bill? This cannot be undone.', () => {
+    confirmDestructive(t('spending.deleteBillTitle'), t('billDetail.deleteMsg'), () => {
       if (familyId) dispatch(deleteBill({ familyId, billId: bill.id }));
       navigation.goBack();
     });
@@ -43,7 +45,7 @@ export default function BillDetailScreen() {
   return (
     <ResponsiveContainer style={styles.container}>
       <ScrollView contentContainerStyle={styles.content}>
-        <Text style={styles.store}>{bill.storeName || 'Bill'}</Text>
+        <Text style={styles.store}>{bill.storeName || '—'}</Text>
         <Text style={styles.meta}>
           {(() => {
             try {
@@ -66,10 +68,10 @@ export default function BillDetailScreen() {
             <Text style={styles.itemPrice}>{money(it.price, ccy)}</Text>
           </View>
         ))}
-        {bill.items.length === 0 ? <Text style={styles.itemMeta}>No itemized lines.</Text> : null}
+        {bill.items.length === 0 ? <Text style={styles.itemMeta}>{t('billDetail.noItems')}</Text> : null}
 
         <View style={styles.actions}>
-          <Button title="Delete bill" onPress={handleDelete} variant="text" fullWidth />
+          <Button title={t('spending.deleteBillTitle')} onPress={handleDelete} variant="text" fullWidth />
         </View>
       </ScrollView>
     </ResponsiveContainer>

@@ -60,5 +60,49 @@
     "deleteBillMsg": "{{store}} ({{amount}}) löschen? Dies aktualisiert Ihre Einblicke.",
     "deleteAllTitle": "Alle Belege löschen",
     "deleteAllMsg": "Alle {{count}} Belege entfernen? Dies kann nicht rückgängig gemacht werden und setzt Ihre Einblicke zurück."
+  },
+  "insights": {
+    "empty": "Noch keine Belege — scannen Sie einen bezahlten Beleg für Einblicke.",
+    "bills_one": "{{count}} Beleg",
+    "bills_other": "{{count}} Belege",
+    "total": "gesamt",
+    "last7": "Letzte 7 Tage",
+    "last30": "Letzte 30 Tage",
+    "overall": "Gesamt",
+    "scopeLast7": "letzte 7 Tage",
+    "scopeLast30": "letzte 30 Tage",
+    "scopeOverall": "gesamt",
+    "topCosts": "Top-Ausgaben",
+    "mostBought": "Am häufigsten gekauft",
+    "topCostsScope": "Top-Ausgaben · {{scope}}",
+    "mostBoughtScope": "Am häufigsten gekauft · {{scope}}",
+    "byMonth": "Nach Monat",
+    "byWeek": "Nach Woche",
+    "highBills": "⚠ Ungewöhnlich hohe Belege",
+    "usual": "üblich {{amount}}",
+    "unitsAvg": "{{count}}× · Ø {{amount}}",
+    "units": "{{count}}×",
+    "noSpendScope": "Keine Ausgaben in {{scope}}.",
+    "noItemsScope": "Keine Artikel in {{scope}}.",
+    "noSpendYet": "Noch keine Ausgaben.",
+    "noItemsYet": "Noch keine Artikel.",
+    "noPriceHistory": "Kein Preisverlauf."
+  },
+  "billDetail": {
+    "noItems": "Keine Einzelposten.",
+    "deleteMsg": "Diesen Beleg entfernen? Dies kann nicht rückgängig gemacht werden."
+  },
+  "billReview": {
+    "title": "Beleg speichern",
+    "batchHint": "{{count}} Belege in diesem Stapel — Speichern oder Überspringen, um fortzufahren.",
+    "store": "Geschäft",
+    "storePlaceholder": "z. B. COOP",
+    "date": "Datum",
+    "total": "Gesamt ({{ccy}})",
+    "items": "Artikel ({{count}})",
+    "itemPlaceholder": "Artikel",
+    "saveBill": "Beleg speichern",
+    "errStore": "Geschäftsname ist erforderlich.",
+    "errDate": "Datum muss JJJJ-MM-TT sein."
   }
 }

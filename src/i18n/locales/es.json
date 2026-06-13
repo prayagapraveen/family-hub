@@ -60,5 +60,49 @@
     "deleteBillMsg": "¿Eliminar el recibo de {{store}} ({{amount}})? Se actualizarán tus análisis.",
     "deleteAllTitle": "Eliminar todos los recibos",
     "deleteAllMsg": "¿Eliminar los {{count}} recibos? Esta acción es irreversible y reinicia tus análisis."
+  },
+  "insights": {
+    "empty": "Aún no hay recibos — escanea un recibo pagado para ver análisis.",
+    "bills_one": "{{count}} recibo",
+    "bills_other": "{{count}} recibos",
+    "total": "en total",
+    "last7": "Últimos 7 días",
+    "last30": "Últimos 30 días",
+    "overall": "Total",
+    "scopeLast7": "últimos 7 días",
+    "scopeLast30": "últimos 30 días",
+    "scopeOverall": "total",
+    "topCosts": "Mayores gastos",
+    "mostBought": "Más comprados",
+    "topCostsScope": "Mayores gastos · {{scope}}",
+    "mostBoughtScope": "Más comprados · {{scope}}",
+    "byMonth": "Por mes",
+    "byWeek": "Por semana",
+    "highBills": "⚠ Recibos inusualmente altos",
+    "usual": "habitual {{amount}}",
+    "unitsAvg": "{{count}}× · prom. {{amount}}",
+    "units": "{{count}}×",
+    "noSpendScope": "Sin gastos en {{scope}}.",
+    "noItemsScope": "Sin artículos en {{scope}}.",
+    "noSpendYet": "Aún sin gastos.",
+    "noItemsYet": "Aún sin artículos.",
+    "noPriceHistory": "Sin historial de precios."
+  },
+  "billDetail": {
+    "noItems": "Sin líneas detalladas.",
+    "deleteMsg": "¿Eliminar este recibo? Esta acción es irreversible."
+  },
+  "billReview": {
+    "title": "Guardar este recibo",
+    "batchHint": "{{count}} recibos en este lote — Guardar u Omitir para continuar.",
+    "store": "Tienda",
+    "storePlaceholder": "p. ej. COOP",
+    "date": "Fecha",
+    "total": "Total ({{ccy}})",
+    "items": "Artículos ({{count}})",
+    "itemPlaceholder": "Artículo",
+    "saveBill": "Guardar recibo",
+    "errStore": "El nombre de la tienda es obligatorio.",
+    "errDate": "La fecha debe tener el formato AAAA-MM-DD."
   }
 }

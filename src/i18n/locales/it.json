@@ -60,5 +60,49 @@
     "deleteBillMsg": "Eliminare lo scontrino {{store}} ({{amount}})? Le analisi verranno aggiornate.",
     "deleteAllTitle": "Elimina tutti gli scontrini",
     "deleteAllMsg": "Rimuovere tutti i {{count}} scontrini? Azione irreversibile che azzera le analisi."
+  },
+  "insights": {
+    "empty": "Ancora nessuno scontrino — scansiona uno scontrino pagato per le analisi.",
+    "bills_one": "{{count}} scontrino",
+    "bills_other": "{{count}} scontrini",
+    "total": "in totale",
+    "last7": "Ultimi 7 giorni",
+    "last30": "Ultimi 30 giorni",
+    "overall": "Totale",
+    "scopeLast7": "ultimi 7 giorni",
+    "scopeLast30": "ultimi 30 giorni",
+    "scopeOverall": "totale",
+    "topCosts": "Spese maggiori",
+    "mostBought": "Più acquistati",
+    "topCostsScope": "Spese maggiori · {{scope}}",
+    "mostBoughtScope": "Più acquistati · {{scope}}",
+    "byMonth": "Per mese",
+    "byWeek": "Per settimana",
+    "highBills": "⚠ Scontrini insolitamente alti",
+    "usual": "di solito {{amount}}",
+    "unitsAvg": "{{count}}× · media {{amount}}",
+    "units": "{{count}}×",
+    "noSpendScope": "Nessuna spesa in {{scope}}.",
+    "noItemsScope": "Nessun articolo in {{scope}}.",
+    "noSpendYet": "Ancora nessuna spesa.",
+    "noItemsYet": "Ancora nessun articolo.",
+    "noPriceHistory": "Nessuno storico prezzi."
+  },
+  "billDetail": {
+    "noItems": "Nessuna voce dettagliata.",
+    "deleteMsg": "Rimuovere questo scontrino? Azione irreversibile."
+  },
+  "billReview": {
+    "title": "Salva questo scontrino",
+    "batchHint": "{{count}} scontrini in questo lotto — Salva o Salta per continuare.",
+    "store": "Negozio",
+    "storePlaceholder": "es. COOP",
+    "date": "Data",
+    "total": "Totale ({{ccy}})",
+    "items": "Articoli ({{count}})",
+    "itemPlaceholder": "Articolo",
+    "saveBill": "Salva scontrino",
+    "errStore": "Il nome del negozio è obbligatorio.",
+    "errDate": "La data deve essere AAAA-MM-GG."
   }
 }

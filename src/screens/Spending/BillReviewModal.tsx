@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, Modal, Pressable, ScrollView, TextInput as RNTextInput, Platform } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import type { Shop, QuantityUnit } from '../../types/shopping';
 import { UNIT_OPTIONS } from '../../types/shopping';
 import type { ExtractedReceipt } from '../../types/receipt';
@@ -33,6 +34,7 @@ interface Props {
 }
 
 export default function BillReviewModal({ visible, receipt, shops, todayIso, batchRemaining, onClose, onSave }: Props) {
+  const { t } = useTranslation();
   const [rows, setRows] = useState<Row[]>([]);
   const [storeName, setStoreName] = useState('');
   const [shopId, setShopId] = useState<string | null>(null);
@@ -70,11 +72,11 @@ export default function BillReviewModal({ visible, receipt, shops, todayIso, bat
 
   const save = () => {
     if (!storeName.trim()) {
-      setError('Store name is required.');
+      setError(t('billReview.errStore'));
       return;
     }
     if (!DATE_RE.test(date.trim())) {
-      setError('Date must be YYYY-MM-DD.');
+      setError(t('billReview.errDate'));
       return;
     }
     const items = rows
@@ -99,12 +101,12 @@ export default function BillReviewModal({ visible, receipt, shops, todayIso, bat
       <Pressable style={styles.backdrop} onPress={onClose}>
         <Pressable style={styles.card} onPress={(e) => e.stopPropagation()}>
           <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-            <Text style={styles.heading}>Save this bill</Text>
+            <Text style={styles.heading}>{t('billReview.title')}</Text>
             {batchRemaining && batchRemaining > 1 ? (
-              <Text style={styles.batchHint}>{batchRemaining} bills in this batch — Save or Skip to continue.</Text>
+              <Text style={styles.batchHint}>{t('billReview.batchHint', { count: batchRemaining })}</Text>
             ) : null}
 
-            <Text style={styles.label}>Store</Text>
+            <Text style={styles.label}>{t('billReview.store')}</Text>
             <RNTextInput
               style={styles.input}
               value={storeName}
@@ -112,7 +114,7 @@ export default function BillReviewModal({ visible, receipt, shops, todayIso, bat
                 setStoreName(t);
                 setShopId(null);
               }}
-              placeholder="e.g. COOP"
+              placeholder={t('billReview.storePlaceholder')}
               placeholderTextColor={colors.textDisabled}
             />
             {shops.length > 0 ? (
@@ -134,7 +136,7 @@ export default function BillReviewModal({ visible, receipt, shops, todayIso, bat
 
             <View style={styles.twoCol}>
               <View style={styles.col}>
-                <Text style={styles.label}>Date</Text>
+                <Text style={styles.label}>{t('billReview.date')}</Text>
                 <RNTextInput
                   style={styles.input}
                   value={date}
@@ -145,7 +147,7 @@ export default function BillReviewModal({ visible, receipt, shops, todayIso, bat
                 />
               </View>
               <View style={styles.col}>
-                <Text style={styles.label}>Total ({DEFAULT_CURRENCY})</Text>
+                <Text style={styles.label}>{t('billReview.total', { ccy: DEFAULT_CURRENCY })}</Text>
                 <RNTextInput
                   style={styles.input}
                   value={total}
@@ -157,7 +159,7 @@ export default function BillReviewModal({ visible, receipt, shops, todayIso, bat
               </View>
             </View>
 
-            <Text style={styles.label}>Items ({checkedCount})</Text>
+            <Text style={styles.label}>{t('billReview.items', { count: checkedCount })}</Text>
             {rows.map((r, i) => (
               <View key={i} style={styles.row}>
                 <Pressable
@@ -169,7 +171,7 @@ export default function BillReviewModal({ visible, receipt, shops, todayIso, bat
                 >
                   {r.checked ? <Text style={styles.check}>✓</Text> : null}
                 </Pressable>
-                <RNTextInput style={[styles.input, styles.nameInput]} value={r.name} onChangeText={(t) => setRow(i, { name: t })} placeholder="Item" placeholderTextColor={colors.textDisabled} />
+                <RNTextInput style={[styles.input, styles.nameInput]} value={r.name} onChangeText={(v) => setRow(i, { name: v })} placeholder={t('billReview.itemPlaceholder')} placeholderTextColor={colors.textDisabled} />
                 <RNTextInput style={[styles.input, styles.qtyInput]} value={r.quantity} onChangeText={(t) => setRow(i, { quantity: t })} placeholder="—" placeholderTextColor={colors.textDisabled} keyboardType="numeric" />
                 <Pressable
                   style={styles.unitPill}
@@ -185,10 +187,10 @@ export default function BillReviewModal({ visible, receipt, shops, todayIso, bat
 
             <View style={styles.actions}>
               <View style={styles.actionItem}>
-                <Button title={batchRemaining && batchRemaining > 1 ? 'Skip' : 'Cancel'} onPress={onClose} variant="outline" fullWidth />
+                <Button title={batchRemaining && batchRemaining > 1 ? t('common.skip') : t('common.cancel')} onPress={onClose} variant="outline" fullWidth />
               </View>
               <View style={styles.actionItem}>
-                <Button title="Save bill" onPress={save} fullWidth />
+                <Button title={t('billReview.saveBill')} onPress={save} fullWidth />
               </View>
             </View>
           </ScrollView>
