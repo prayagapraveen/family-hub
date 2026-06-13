@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { View, Text, StyleSheet, SectionList, Pressable, Platform, ActivityIndicator } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { SpendingStackParamList } from '../../navigation/types';
@@ -54,6 +55,7 @@ const monthLabel = (key: string) => {
 type GroupBy = 'month' | 'store';
 
 export default function BillsScreen() {
+  const { t } = useTranslation();
   const navigation = useNavigation<Nav>();
   const dispatch = useAppDispatch();
   const familyId = useAppSelector(selectFamilyId);
@@ -97,7 +99,7 @@ export default function BillsScreen() {
   if (!familyId || !currentUid) {
     return (
       <View style={styles.container}>
-        <Text style={styles.emptyText}>Loading…</Text>
+        <Text style={styles.emptyText}>{t('common.loading')}</Text>
       </View>
     );
   }
@@ -111,7 +113,7 @@ export default function BillsScreen() {
     const failed: string[] = [];
     try {
       for (let i = 0; i < files.length; i++) {
-        setScanProgress(files.length > 1 ? `Reading bill ${i + 1} of ${files.length}…` : 'Reading bill…');
+        setScanProgress(files.length > 1 ? t('spending.readingN', { i: i + 1, total: files.length }) : t('spending.reading'));
         try {
           results.push(await receiptOcrService.recognize(files[i]));
         } catch (e) {
@@ -121,7 +123,7 @@ export default function BillsScreen() {
         }
       }
       setScanQueue(results);
-      if (failed.length) setScanError(`Couldn't read ${failed.length} file(s): ${failed.join(', ')}`);
+      if (failed.length) setScanError(t('spending.couldNotReadFiles', { count: failed.length, files: failed.join(', ') }));
     } finally {
       setScanning(false);
       setScanProgress(null);
@@ -138,15 +140,15 @@ export default function BillsScreen() {
 
   const confirmDeleteBill = (bill: Bill) =>
     confirmDestructive(
-      'Delete bill',
-      `Delete the ${bill.storeName || 'bill'} (${money(bill.total, bill.currency || 'CHF')})? This updates your insights.`,
+      t('spending.deleteBillTitle'),
+      t('spending.deleteBillMsg', { store: bill.storeName || '—', amount: money(bill.total, bill.currency || 'CHF') }),
       () => dispatch(deleteBill({ familyId, billId: bill.id })),
     );
 
   const confirmClearAll = () =>
     confirmDestructive(
-      'Delete all bills',
-      `Remove all ${bills.length} bills? This cannot be undone and resets your insights.`,
+      t('spending.deleteAllTitle'),
+      t('spending.deleteAllMsg', { count: bills.length }),
       () => dispatch(deleteAllBills({ familyId })),
     );
 
@@ -159,12 +161,12 @@ export default function BillsScreen() {
         style={({ hovered }: { hovered?: boolean }) => [styles.row, hovered && styles.rowHover]}
       >
         <View style={{ flex: 1 }}>
-          <Text style={styles.store}>{item.storeName || 'Bill'}</Text>
+          <Text style={styles.store}>{item.storeName || '—'}</Text>
           <Text style={styles.meta}>
-            {fmtDate(item.purchasedAt)} · {item.items.length} items
+            {fmtDate(item.purchasedAt)} · {t('spending.items', { count: item.items.length })}
           </Text>
         </View>
-        {flagged ? <Text style={styles.badge}>⚠ high</Text> : null}
+        {flagged ? <Text style={styles.badge}>⚠ {t('spending.high')}</Text> : null}
         <Text style={styles.total}>{money(item.total, item.currency || 'CHF')}</Text>
         <Pressable
           onPress={() => confirmDeleteBill(item)}
@@ -184,24 +186,24 @@ export default function BillsScreen() {
       <ResponsiveContainer maxWidth={760}>
         <View style={styles.header}>
           <Pressable style={styles.headerBtn} onPress={() => navigation.navigate('Insights')}>
-            <Text style={styles.headerBtnText}>📊 Insights</Text>
+            <Text style={styles.headerBtnText}>📊 {t('spending.insights')}</Text>
           </Pressable>
           {bills.length > 0 ? (
-            <Pressable style={styles.headerBtn} onPress={confirmClearAll} accessibilityLabel="Delete all bills">
-              <Text style={styles.headerBtnDanger}>🗑 Clear all</Text>
+            <Pressable style={styles.headerBtn} onPress={confirmClearAll} accessibilityLabel={t('spending.clearAll')}>
+              <Text style={styles.headerBtnDanger}>🗑 {t('spending.clearAll')}</Text>
             </Pressable>
           ) : null}
           {Platform.OS === 'web' ? (
             <Pressable style={[styles.headerBtn, styles.headerBtnPrimary]} onPress={handleScan}>
-              <Text style={styles.headerBtnPrimaryText}>🧾 Scan bills</Text>
+              <Text style={styles.headerBtnPrimaryText}>🧾 {t('spending.scanBills')}</Text>
             </Pressable>
           ) : null}
         </View>
 
         {scanError ? (
           <Pressable style={styles.errorBanner} onPress={() => setScanError(null)}>
-            <Text style={styles.errorText}>Could not read the bill: {scanError}</Text>
-            <Text style={styles.errorHint}>Open the browser console (F12) for details. Tap to dismiss.</Text>
+            <Text style={styles.errorText}>{scanError}</Text>
+            <Text style={styles.errorHint}>{t('spending.couldNotReadHint')}</Text>
           </Pressable>
         ) : null}
 
@@ -211,13 +213,13 @@ export default function BillsScreen() {
               style={[styles.togglePill, groupBy === 'month' && styles.togglePillActive]}
               onPress={() => setGroupBy('month')}
             >
-              <Text style={[styles.toggleText, groupBy === 'month' && styles.toggleTextActive]}>By month</Text>
+              <Text style={[styles.toggleText, groupBy === 'month' && styles.toggleTextActive]}>{t('spending.byMonth')}</Text>
             </Pressable>
             <Pressable
               style={[styles.togglePill, groupBy === 'store' && styles.togglePillActive]}
               onPress={() => setGroupBy('store')}
             >
-              <Text style={[styles.toggleText, groupBy === 'store' && styles.toggleTextActive]}>By store</Text>
+              <Text style={[styles.toggleText, groupBy === 'store' && styles.toggleTextActive]}>{t('spending.byStore')}</Text>
             </Pressable>
           </View>
         ) : null}
@@ -239,8 +241,8 @@ export default function BillsScreen() {
           ListEmptyComponent={
             <View style={styles.empty}>
               <Text style={styles.emptyEmoji}>🧾</Text>
-              <Text style={styles.emptyText}>No bills yet.</Text>
-              <Text style={styles.emptyHint}>Scan a paid receipt to start tracking spend.</Text>
+              <Text style={styles.emptyText}>{t('spending.noBills')}</Text>
+              <Text style={styles.emptyHint}>{t('spending.noBillsHint')}</Text>
             </View>
           }
         />
@@ -259,7 +261,7 @@ export default function BillsScreen() {
       {scanning ? (
         <View style={styles.scanOverlay}>
           <ActivityIndicator size="large" color={colors.primary} />
-          <Text style={styles.scanOverlayText}>{scanProgress ?? 'Reading bill…'} (on your device)</Text>
+          <Text style={styles.scanOverlayText}>{scanProgress ?? t('spending.reading')} {t('spending.onDevice')}</Text>
         </View>
       ) : null}
     </View>

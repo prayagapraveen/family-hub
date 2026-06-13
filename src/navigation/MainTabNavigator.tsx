@@ -1,5 +1,6 @@
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Text } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import type { MainTabParamList } from './types';
 import { CalendarStackNavigator } from './CalendarStackNavigator';
 import { ShoppingStackNavigator } from './ShoppingStackNavigator';
@@ -15,6 +16,7 @@ const Tab = createBottomTabNavigator<MainTabParamList>();
 export function MainTabNavigator() {
   const bp = useBreakpoint();
   const isWide = bp !== 'mobile';
+  const { t } = useTranslation();
 
   return (
     <Tab.Navigator
@@ -31,15 +33,15 @@ export function MainTabNavigator() {
       }}
     >
       <Tab.Screen name="CalendarTab" component={CalendarStackNavigator}
-        options={{ tabBarLabel: 'Calendar', tabBarIcon: ({ color }) => <Text style={{ fontSize: 20, color }}>📅</Text> }} />
+        options={{ tabBarLabel: t('tabs.calendar'), tabBarIcon: ({ color }) => <Text style={{ fontSize: 20, color }}>📅</Text> }} />
       <Tab.Screen name="ShoppingTab" component={ShoppingStackNavigator}
-        options={{ tabBarLabel: 'Shopping', tabBarIcon: ({ color }) => <Text style={{ fontSize: 20, color }}>🛒</Text> }} />
+        options={{ tabBarLabel: t('tabs.shopping'), tabBarIcon: ({ color }) => <Text style={{ fontSize: 20, color }}>🛒</Text> }} />
       <Tab.Screen name="SpendingTab" component={SpendingStackNavigator}
-        options={{ tabBarLabel: 'Spending', tabBarIcon: ({ color }) => <Text style={{ fontSize: 20, color }}>💸</Text> }} />
+        options={{ tabBarLabel: t('tabs.spending'), tabBarIcon: ({ color }) => <Text style={{ fontSize: 20, color }}>💸</Text> }} />
       <Tab.Screen name="FamilyTab" component={FamilyStackNavigator}
-        options={{ tabBarLabel: 'Family', tabBarIcon: ({ color }) => <Text style={{ fontSize: 20, color }}>👨‍👩‍👧</Text> }} />
+        options={{ tabBarLabel: t('tabs.family'), tabBarIcon: ({ color }) => <Text style={{ fontSize: 20, color }}>👨‍👩‍👧</Text> }} />
       <Tab.Screen name="SettingsTab" component={SettingsStackNavigator}
-        options={{ tabBarLabel: 'Settings', tabBarIcon: ({ color }) => <Text style={{ fontSize: 20, color }}>⚙️</Text> }} />
+        options={{ tabBarLabel: t('tabs.settings'), tabBarIcon: ({ color }) => <Text style={{ fontSize: 20, color }}>⚙️</Text> }} />
     </Tab.Navigator>
   );
 }

@@ -1,5 +1,6 @@
 import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { setLanguage as applyI18nLanguage, type Language } from '../../i18n';
 
 interface SettingsState {
   notifications: {
@@ -13,6 +14,7 @@ interface SettingsState {
     accentColor: string;
   };
   defaultCalendarView: 'day' | 'week' | 'month';
+  language: Language | null; // null = follow the device locale
   isLoading: boolean;
 }
 
@@ -25,6 +27,7 @@ const initialState: SettingsState = {
   },
   theme: { mode: 'system', accentColor: '#1976D2' },
   defaultCalendarView: 'month',
+  language: null,
   isLoading: false,
 };
 
@@ -57,6 +60,17 @@ export const updateTheme = createAsyncThunk(
   },
 );
 
+export const updateLanguage = createAsyncThunk(
+  'settings/updateLanguage',
+  async (language: Language, { getState }) => {
+    const state = (getState() as any).settings as SettingsState;
+    const full = { ...state, language };
+    await AsyncStorage.setItem(SETTINGS_KEY, JSON.stringify(full));
+    applyI18nLanguage(language);
+    return language;
+  },
+);
+
 const settingsSlice = createSlice({
   name: 'settings',
   initialState,
@@ -77,6 +91,7 @@ const settingsSlice = createSlice({
           state.theme = action.payload.theme || state.theme;
           state.defaultCalendarView =
             action.payload.defaultCalendarView || state.defaultCalendarView;
+          if (action.payload.language) state.language = action.payload.language;
         }
       })
       .addCase(updateNotificationPrefs.fulfilled, (state, action) => {
@@ -84,6 +99,9 @@ const settingsSlice = createSlice({
       })
       .addCase(updateTheme.fulfilled, (state, action) => {
         state.theme = action.payload;
+      })
+      .addCase(updateLanguage.fulfilled, (state, action) => {
+        state.language = action.payload;
       });
   },
 });

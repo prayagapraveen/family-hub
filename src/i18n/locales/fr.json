@@ -1,0 +1,64 @@
+{
+  "common": {
+    "cancel": "Annuler",
+    "save": "Enregistrer",
+    "delete": "Supprimer",
+    "done": "Terminé",
+    "add": "Ajouter",
+    "close": "Fermer",
+    "keep": "Conserver",
+    "skip": "Ignorer",
+    "edit": "Modifier",
+    "loading": "Chargement…"
+  },
+  "tabs": {
+    "calendar": "Calendrier",
+    "shopping": "Courses",
+    "spending": "Dépenses",
+    "family": "Famille",
+    "settings": "Paramètres"
+  },
+  "settings": {
+    "title": "Paramètres",
+    "profile": "Profil",
+    "preferences": "Préférences",
+    "notifications": "Notifications",
+    "theme": "Thème",
+    "labels": "Étiquettes",
+    "titlePresets": "Modèles de titre",
+    "language": "Langue",
+    "defaultView": "Vue calendrier par défaut",
+    "signOut": "Se déconnecter",
+    "signOutConfirm": "Voulez-vous vraiment vous déconnecter ?",
+    "viewDay": "Jour",
+    "viewWeek": "Semaine",
+    "viewMonth": "Mois"
+  },
+  "language": {
+    "title": "Langue",
+    "subtitle": "Choisir la langue de l'application"
+  },
+  "spending": {
+    "title": "Dépenses",
+    "insights": "Analyses",
+    "clearAll": "Tout effacer",
+    "scanBills": "Scanner des reçus",
+    "byMonth": "Par mois",
+    "byStore": "Par magasin",
+    "noBills": "Aucun reçu pour l'instant.",
+    "noBillsHint": "Scannez un reçu payé pour suivre vos dépenses.",
+    "reading": "Lecture du reçu…",
+    "readingN": "Lecture du reçu {{i}} sur {{total}}…",
+    "onDevice": "(sur votre appareil)",
+    "high": "élevé",
+    "items_one": "{{count}} article",
+    "items_other": "{{count}} articles",
+    "couldNotRead": "Impossible de lire le reçu : {{error}}",
+    "couldNotReadFiles": "Impossible de lire {{count}} fichier(s) : {{files}}",
+    "couldNotReadHint": "Ouvrez la console du navigateur (F12) pour plus de détails. Touchez pour fermer.",
+    "deleteBillTitle": "Supprimer le reçu",
+    "deleteBillMsg": "Supprimer le reçu {{store}} ({{amount}}) ? Vos analyses seront mises à jour.",
+    "deleteAllTitle": "Supprimer tous les reçus",
+    "deleteAllMsg": "Supprimer les {{count}} reçus ? Action irréversible qui réinitialise vos analyses."
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "common": {
+    "cancel": "Annulla",
+    "save": "Salva",
+    "delete": "Elimina",
+    "done": "Fatto",
+    "add": "Aggiungi",
+    "close": "Chiudi",
+    "keep": "Mantieni",
+    "skip": "Salta",
+    "edit": "Modifica",
+    "loading": "Caricamento…"
+  },
+  "tabs": {
+    "calendar": "Calendario",
+    "shopping": "Spesa",
+    "spending": "Spese",
+    "family": "Famiglia",
+    "settings": "Impostazioni"
+  },
+  "settings": {
+    "title": "Impostazioni",
+    "profile": "Profilo",
+    "preferences": "Preferenze",
+    "notifications": "Notifiche",
+    "theme": "Tema",
+    "labels": "Etichette",
+    "titlePresets": "Modelli di titolo",
+    "language": "Lingua",
+    "defaultView": "Vista calendario predefinita",
+    "signOut": "Esci",
+    "signOutConfirm": "Vuoi davvero uscire?",
+    "viewDay": "Giorno",
+    "viewWeek": "Settimana",
+    "viewMonth": "Mese"
+  },
+  "language": {
+    "title": "Lingua",
+    "subtitle": "Scegli la lingua dell'app"
+  },
+  "spending": {
+    "title": "Spese",
+    "insights": "Analisi",
+    "clearAll": "Cancella tutto",
+    "scanBills": "Scansiona scontrini",
+    "byMonth": "Per mese",
+    "byStore": "Per negozio",
+    "noBills": "Ancora nessuno scontrino.",
+    "noBillsHint": "Scansiona uno scontrino pagato per monitorare le spese.",
+    "reading": "Lettura scontrino…",
+    "readingN": "Lettura scontrino {{i}} di {{total}}…",
+    "onDevice": "(sul tuo dispositivo)",
+    "high": "alto",
+    "items_one": "{{count}} articolo",
+    "items_other": "{{count}} articoli",
+    "couldNotRead": "Impossibile leggere lo scontrino: {{error}}",
+    "couldNotReadFiles": "Impossibile leggere {{count}} file: {{files}}",
+    "couldNotReadHint": "Apri la console del browser (F12) per i dettagli. Tocca per chiudere.",
+    "deleteBillTitle": "Elimina scontrino",
+    "deleteBillMsg": "Eliminare lo scontrino {{store}} ({{amount}})? Le analisi verranno aggiornate.",
+    "deleteAllTitle": "Elimina tutti gli scontrini",
+    "deleteAllMsg": "Rimuovere tutti i {{count}} scontrini? Azione irreversibile che azzera le analisi."
+  }
+}

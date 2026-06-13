@@ -32,6 +32,7 @@ export type SettingsStackParamList = {
   ThemeSettings: undefined;
   Labels: undefined;
   TitlePresets: undefined;
+  Language: undefined;
 };
 
 export type ShoppingStackParamList = {

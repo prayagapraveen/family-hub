@@ -1,11 +1,13 @@
 import React from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Alert } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { SettingsStackParamList } from '../../navigation/types';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
 import { signOut } from '../../store/slices/authSlice';
 import { updateDefaultView } from '../../store/slices/settingsSlice';
+import { confirmDestructive } from '../../utils/confirm';
 import Button from '../../components/common/Button';
 import { ResponsiveContainer } from '../../components/ResponsiveContainer';
 import { colors } from '../../theme/colors';
@@ -15,17 +17,14 @@ type SettingsNav = NativeStackNavigationProp<SettingsStackParamList, 'SettingsMa
 const VIEWS = ['day', 'week', 'month'] as const;
 
 export default function SettingsScreen() {
+  const { t } = useTranslation();
   const navigation = useNavigation<SettingsNav>();
   const dispatch = useAppDispatch();
   const user = useAppSelector((state) => state.auth.user);
   const defaultView = useAppSelector((state) => state.settings.defaultCalendarView);
 
-  const handleSignOut = () => {
-    Alert.alert('Sign Out', 'Are you sure you want to sign out?', [
-      { text: 'Cancel', style: 'cancel' },
-      { text: 'Sign Out', style: 'destructive', onPress: () => dispatch(signOut()) },
-    ]);
-  };
+  const handleSignOut = () =>
+    confirmDestructive(t('settings.signOut'), t('settings.signOutConfirm'), () => dispatch(signOut()), t('settings.signOut'));
 
   const NavRow = ({ label, onPress }: { label: string; onPress: () => void }) => (
     <TouchableOpacity style={styles.navRow} onPress={onPress} accessibilityRole="button">
@@ -39,7 +38,7 @@ export default function SettingsScreen() {
     <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
       {/* Profile section */}
       <View style={styles.section}>
-        <Text style={styles.sectionHeader}>Profile</Text>
+        <Text style={styles.sectionHeader}>{t('settings.profile')}</Text>
         <View style={styles.profileCard}>
           <View style={styles.avatar}>
             <Text style={styles.avatarText}>
@@ -55,16 +54,17 @@ export default function SettingsScreen() {
 
       {/* Preferences */}
       <View style={styles.section}>
-        <Text style={styles.sectionHeader}>Preferences</Text>
-        <NavRow label="Notification Preferences" onPress={() => navigation.navigate('NotificationPrefs')} />
-        <NavRow label="Theme" onPress={() => navigation.navigate('ThemeSettings')} />
-        <NavRow label="Labels" onPress={() => navigation.navigate('Labels')} />
-        <NavRow label="Title presets" onPress={() => navigation.navigate('TitlePresets')} />
+        <Text style={styles.sectionHeader}>{t('settings.preferences')}</Text>
+        <NavRow label={t('settings.notifications')} onPress={() => navigation.navigate('NotificationPrefs')} />
+        <NavRow label={t('settings.theme')} onPress={() => navigation.navigate('ThemeSettings')} />
+        <NavRow label={t('settings.labels')} onPress={() => navigation.navigate('Labels')} />
+        <NavRow label={t('settings.titlePresets')} onPress={() => navigation.navigate('TitlePresets')} />
+        <NavRow label={t('settings.language')} onPress={() => navigation.navigate('Language')} />
       </View>
 
       {/* Default calendar view */}
       <View style={styles.section}>
-        <Text style={styles.sectionHeader}>Default Calendar View</Text>
+        <Text style={styles.sectionHeader}>{t('settings.defaultView')}</Text>
         <View style={styles.viewRow}>
           {VIEWS.map((view) => (
             <TouchableOpacity
@@ -73,7 +73,7 @@ export default function SettingsScreen() {
               onPress={() => dispatch(updateDefaultView(view))}
             >
               <Text style={[styles.viewBtnText, defaultView === view && styles.viewBtnTextActive]}>
-                {view.charAt(0).toUpperCase() + view.slice(1)}
+                {t(`settings.view${view.charAt(0).toUpperCase()}${view.slice(1)}`)}
               </Text>
             </TouchableOpacity>
           ))}
@@ -82,7 +82,7 @@ export default function SettingsScreen() {
 
       {/* Sign out */}
       <View style={styles.signOutSection}>
-        <Button title="Sign Out" onPress={handleSignOut} variant="outline" fullWidth />
+        <Button title={t('settings.signOut')} onPress={handleSignOut} variant="outline" fullWidth />
       </View>
     </ScrollView>
     </ResponsiveContainer>

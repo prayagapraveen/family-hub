@@ -1,0 +1,64 @@
+{
+  "common": {
+    "cancel": "Cancelar",
+    "save": "Guardar",
+    "delete": "Eliminar",
+    "done": "Hecho",
+    "add": "Añadir",
+    "close": "Cerrar",
+    "keep": "Mantener",
+    "skip": "Omitir",
+    "edit": "Editar",
+    "loading": "Cargando…"
+  },
+  "tabs": {
+    "calendar": "Calendario",
+    "shopping": "Compras",
+    "spending": "Gastos",
+    "family": "Familia",
+    "settings": "Ajustes"
+  },
+  "settings": {
+    "title": "Ajustes",
+    "profile": "Perfil",
+    "preferences": "Preferencias",
+    "notifications": "Notificaciones",
+    "theme": "Tema",
+    "labels": "Etiquetas",
+    "titlePresets": "Plantillas de título",
+    "language": "Idioma",
+    "defaultView": "Vista de calendario predeterminada",
+    "signOut": "Cerrar sesión",
+    "signOutConfirm": "¿Seguro que quieres cerrar sesión?",
+    "viewDay": "Día",
+    "viewWeek": "Semana",
+    "viewMonth": "Mes"
+  },
+  "language": {
+    "title": "Idioma",
+    "subtitle": "Elige el idioma de la app"
+  },
+  "spending": {
+    "title": "Gastos",
+    "insights": "Análisis",
+    "clearAll": "Borrar todo",
+    "scanBills": "Escanear recibos",
+    "byMonth": "Por mes",
+    "byStore": "Por tienda",
+    "noBills": "Aún no hay recibos.",
+    "noBillsHint": "Escanea un recibo pagado para controlar tus gastos.",
+    "reading": "Leyendo recibo…",
+    "readingN": "Leyendo recibo {{i}} de {{total}}…",
+    "onDevice": "(en tu dispositivo)",
+    "high": "alto",
+    "items_one": "{{count}} artículo",
+    "items_other": "{{count}} artículos",
+    "couldNotRead": "No se pudo leer el recibo: {{error}}",
+    "couldNotReadFiles": "No se pudieron leer {{count}} archivo(s): {{files}}",
+    "couldNotReadHint": "Abre la consola del navegador (F12) para más detalles. Toca para cerrar.",
+    "deleteBillTitle": "Eliminar recibo",
+    "deleteBillMsg": "¿Eliminar el recibo de {{store}} ({{amount}})? Se actualizarán tus análisis.",
+    "deleteAllTitle": "Eliminar todos los recibos",
+    "deleteAllMsg": "¿Eliminar los {{count}} recibos? Esta acción es irreversible y reinicia tus análisis."
+  }
+}

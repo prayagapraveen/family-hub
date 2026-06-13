@@ -1,0 +1,64 @@
+{
+  "common": {
+    "cancel": "Abbrechen",
+    "save": "Speichern",
+    "delete": "Löschen",
+    "done": "Fertig",
+    "add": "Hinzufügen",
+    "close": "Schließen",
+    "keep": "Behalten",
+    "skip": "Überspringen",
+    "edit": "Bearbeiten",
+    "loading": "Wird geladen…"
+  },
+  "tabs": {
+    "calendar": "Kalender",
+    "shopping": "Einkaufen",
+    "spending": "Ausgaben",
+    "family": "Familie",
+    "settings": "Einstellungen"
+  },
+  "settings": {
+    "title": "Einstellungen",
+    "profile": "Profil",
+    "preferences": "Präferenzen",
+    "notifications": "Benachrichtigungen",
+    "theme": "Design",
+    "labels": "Labels",
+    "titlePresets": "Titel-Vorlagen",
+    "language": "Sprache",
+    "defaultView": "Standard-Kalenderansicht",
+    "signOut": "Abmelden",
+    "signOutConfirm": "Möchten Sie sich wirklich abmelden?",
+    "viewDay": "Tag",
+    "viewWeek": "Woche",
+    "viewMonth": "Monat"
+  },
+  "language": {
+    "title": "Sprache",
+    "subtitle": "App-Sprache wählen"
+  },
+  "spending": {
+    "title": "Ausgaben",
+    "insights": "Einblicke",
+    "clearAll": "Alle löschen",
+    "scanBills": "Belege scannen",
+    "byMonth": "Nach Monat",
+    "byStore": "Nach Geschäft",
+    "noBills": "Noch keine Belege.",
+    "noBillsHint": "Scannen Sie einen bezahlten Beleg, um Ausgaben zu erfassen.",
+    "reading": "Beleg wird gelesen…",
+    "readingN": "Beleg {{i}} von {{total}} wird gelesen…",
+    "onDevice": "(auf Ihrem Gerät)",
+    "high": "hoch",
+    "items_one": "{{count}} Artikel",
+    "items_other": "{{count}} Artikel",
+    "couldNotRead": "Beleg konnte nicht gelesen werden: {{error}}",
+    "couldNotReadFiles": "{{count}} Datei(en) konnten nicht gelesen werden: {{files}}",
+    "couldNotReadHint": "Öffnen Sie die Browser-Konsole (F12) für Details. Zum Schließen tippen.",
+    "deleteBillTitle": "Beleg löschen",
+    "deleteBillMsg": "{{store}} ({{amount}}) löschen? Dies aktualisiert Ihre Einblicke.",
+    "deleteAllTitle": "Alle Belege löschen",
+    "deleteAllMsg": "Alle {{count}} Belege entfernen? Dies kann nicht rückgängig gemacht werden und setzt Ihre Einblicke zurück."
+  }
+}

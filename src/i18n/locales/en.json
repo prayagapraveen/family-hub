@@ -1,0 +1,64 @@
+{
+  "common": {
+    "cancel": "Cancel",
+    "save": "Save",
+    "delete": "Delete",
+    "done": "Done",
+    "add": "Add",
+    "close": "Close",
+    "keep": "Keep",
+    "skip": "Skip",
+    "edit": "Edit",
+    "loading": "Loading…"
+  },
+  "tabs": {
+    "calendar": "Calendar",
+    "shopping": "Shopping",
+    "spending": "Spending",
+    "family": "Family",
+    "settings": "Settings"
+  },
+  "settings": {
+    "title": "Settings",
+    "profile": "Profile",
+    "preferences": "Preferences",
+    "notifications": "Notification Preferences",
+    "theme": "Theme",
+    "labels": "Labels",
+    "titlePresets": "Title presets",
+    "language": "Language",
+    "defaultView": "Default Calendar View",
+    "signOut": "Sign Out",
+    "signOutConfirm": "Are you sure you want to sign out?",
+    "viewDay": "Day",
+    "viewWeek": "Week",
+    "viewMonth": "Month"
+  },
+  "language": {
+    "title": "Language",
+    "subtitle": "Choose the app language"
+  },
+  "spending": {
+    "title": "Spending",
+    "insights": "Insights",
+    "clearAll": "Clear all",
+    "scanBills": "Scan bills",
+    "byMonth": "By month",
+    "byStore": "By store",
+    "noBills": "No bills yet.",
+    "noBillsHint": "Scan a paid receipt to start tracking spend.",
+    "reading": "Reading bill…",
+    "readingN": "Reading bill {{i}} of {{total}}…",
+    "onDevice": "(on your device)",
+    "high": "high",
+    "items_one": "{{count}} item",
+    "items_other": "{{count}} items",
+    "couldNotRead": "Could not read the bill: {{error}}",
+    "couldNotReadFiles": "Couldn't read {{count}} file(s): {{files}}",
+    "couldNotReadHint": "Open the browser console (F12) for details. Tap to dismiss.",
+    "deleteBillTitle": "Delete bill",
+    "deleteBillMsg": "Delete the {{store}} ({{amount}})? This updates your insights.",
+    "deleteAllTitle": "Delete all bills",
+    "deleteAllMsg": "Remove all {{count}} bills? This cannot be undone and resets your insights."
+  }
+}

@@ -24,11 +24,20 @@ import { shopsService } from '../services/firebase/shopsService';
 import { shoppingPresetsService } from '../services/firebase/shoppingPresetsService';
 import { billService } from '../services/firebase/billService';
 import { parseJoinUrl } from '../utils/joinUrl';
+import * as Localization from 'expo-localization';
+import { resolveInitialLanguage, setLanguage } from '../i18n';
 
 export function AppInitializer() {
   const dispatch = useAppDispatch();
   const userId = useAppSelector((state) => state.auth.user?.uid);
   const familyId = useAppSelector((state) => state.auth.userDoc?.familyId ?? null);
+  const language = useAppSelector((state) => state.settings.language);
+
+  // Apply the UI language: saved preference → device locale → English.
+  useEffect(() => {
+    const deviceTag = Localization.getLocales?.()[0]?.languageCode ?? null;
+    setLanguage(resolveInitialLanguage(language, deviceTag));
+  }, [language]);
 
   // Listen for auth state changes
   useAuth();
