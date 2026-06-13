@@ -60,6 +60,15 @@ Features that depend on it:
 - **Insights layout** — single scrollable screen of cards chosen for Phase 1;
   sub-tabs (Spend / Items / Prices) deferred.
 
+### D2. Known parser limitation — discount netting (deferred)
+The receipt parser currently **drops** discount / Aktion / deduction lines, so an
+item keeps its **pre-discount (gross) price**. It does not yet **net** a discount
+into the item above it (e.g. "Item 5.00" then "Aktion −1.00" → 4.00). Proper
+netting needs to associate a discount line with the preceding item, and the
+format varies by store. To implement: collect a real receipt that contains a
+discount line and tune against it. Until then, prices may be slightly high on
+discounted items (correctable in the review step before saving).
+
 ### E. Explicitly out of scope (any phase, unless revisited)
 - **Multi-currency** normalization (bills assume a single currency, default CHF).
 - **Editing historical bills** beyond delete.

@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { View, Text, StyleSheet, FlatList, Pressable, Platform, ActivityIndicator } from 'react-native';
+import { View, Text, StyleSheet, SectionList, Pressable, Platform, ActivityIndicator } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { SpendingStackParamList } from '../../navigation/types';
@@ -15,7 +15,7 @@ import type { Bill } from '../../types/bill';
 import type { AddBillInput } from '../../services/firebase/billService';
 import { ResponsiveContainer } from '../../components/ResponsiveContainer';
 import BillReviewModal from './BillReviewModal';
-import { format, parseISO } from 'date-fns';
+import { format, parse, parseISO } from 'date-fns';
 import { colors } from '../../theme/colors';
 import { spacing, borderRadius } from '../../theme/spacing';
 import { typography } from '../../theme/typography';
@@ -43,6 +43,15 @@ const fmtDate = (iso: string) => {
     return iso;
   }
 };
+const monthLabel = (key: string) => {
+  try {
+    return format(parse(key, 'yyyy-MM', new Date()), 'MMMM yyyy');
+  } catch {
+    return key;
+  }
+};
+
+type GroupBy = 'month' | 'store';
 
 export default function BillsScreen() {
   const navigation = useNavigation<Nav>();
@@ -56,6 +65,26 @@ export default function BillsScreen() {
   const [scanProgress, setScanProgress] = useState<string | null>(null);
   const [scanQueue, setScanQueue] = useState<ExtractedReceipt[]>([]);
   const [scanError, setScanError] = useState<string | null>(null);
+  const [groupBy, setGroupBy] = useState<GroupBy>('month');
+
+  const sections = useMemo(() => {
+    const groups = new Map<string, Bill[]>();
+    for (const b of bills) {
+      const key = groupBy === 'month' ? (b.purchasedAt || '').slice(0, 7) : b.storeName || 'Unknown store';
+      const arr = groups.get(key) ?? [];
+      arr.push(b);
+      groups.set(key, arr);
+    }
+    const entries = [...groups.entries()].map(([key, data]) => ({
+      key,
+      title: groupBy === 'month' ? monthLabel(key) : key,
+      total: data.reduce((s, b) => s + b.total, 0),
+      data,
+    }));
+    // Month: most-recent first. Store: biggest spend first.
+    entries.sort((a, b) => (groupBy === 'month' ? b.key.localeCompare(a.key) : b.total - a.total));
+    return entries;
+  }, [bills, groupBy]);
 
   const flaggedIds = useMemo(
     () => new Set(flagHighBills(bills).map((f) => f.billId)),
@@ -176,10 +205,36 @@ export default function BillsScreen() {
           </Pressable>
         ) : null}
 
-        <FlatList
-          data={bills}
+        {bills.length > 0 ? (
+          <View style={styles.toggleRow}>
+            <Pressable
+              style={[styles.togglePill, groupBy === 'month' && styles.togglePillActive]}
+              onPress={() => setGroupBy('month')}
+            >
+              <Text style={[styles.toggleText, groupBy === 'month' && styles.toggleTextActive]}>By month</Text>
+            </Pressable>
+            <Pressable
+              style={[styles.togglePill, groupBy === 'store' && styles.togglePillActive]}
+              onPress={() => setGroupBy('store')}
+            >
+              <Text style={[styles.toggleText, groupBy === 'store' && styles.toggleTextActive]}>By store</Text>
+            </Pressable>
+          </View>
+        ) : null}
+
+        <SectionList
+          sections={sections}
           keyExtractor={(b) => b.id}
           renderItem={renderItem}
+          stickySectionHeadersEnabled={false}
+          renderSectionHeader={({ section }) => (
+            <View style={styles.sectionHeader}>
+              <Text style={styles.sectionTitle}>{section.title}</Text>
+              <Text style={styles.sectionTotal}>
+                {money(section.total, 'CHF')} · {section.data.length}
+              </Text>
+            </View>
+          )}
           contentContainerStyle={styles.list}
           ListEmptyComponent={
             <View style={styles.empty}>
@@ -221,6 +276,14 @@ const styles = StyleSheet.create({
   delText: { ...typography.subtitle2, color: colors.textMuted },
   headerBtnPrimary: { backgroundColor: colors.primary, borderColor: colors.primary, marginLeft: 'auto' },
   headerBtnPrimaryText: { ...typography.subtitle2, color: colors.textOnPrimary },
+  toggleRow: { flexDirection: 'row', gap: spacing.xs, paddingHorizontal: spacing.lg, paddingBottom: spacing.sm },
+  togglePill: { paddingHorizontal: spacing.md, paddingVertical: 6, borderRadius: borderRadius.full, backgroundColor: colors.surfaceVariant },
+  togglePillActive: { backgroundColor: colors.primary },
+  toggleText: { ...typography.subtitle2, color: colors.textSecondary },
+  toggleTextActive: { color: colors.textOnPrimary },
+  sectionHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: spacing.md, paddingBottom: spacing.xs },
+  sectionTitle: { ...typography.overline, color: colors.textMuted },
+  sectionTotal: { ...typography.caption, color: colors.textSecondary, fontWeight: '700' },
   list: { paddingHorizontal: spacing.lg, paddingBottom: spacing.xxl },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, backgroundColor: colors.surface, borderRadius: borderRadius.md, borderWidth: 1, borderColor: colors.border, padding: spacing.md, marginBottom: spacing.xs, ...shadows.xs },
   rowHover: { backgroundColor: colors.surfaceHover },
