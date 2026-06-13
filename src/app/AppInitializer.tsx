@@ -15,6 +15,16 @@ import { setUserDoc, loadUserDoc, setPendingJoinCode } from '../store/slices/aut
 import { setShoppingItems, setShoppingPresets, resetShopping } from '../store/slices/shoppingSlice';
 import { setShops, resetShops } from '../store/slices/shopsSlice';
 import { setBills, resetBills } from '../store/slices/billSlice';
+import {
+  setChores,
+  setChoreCompletions,
+  setRewards,
+  setRewardRedemptions,
+  resetChores,
+} from '../store/slices/choreSlice';
+import { choreService } from '../services/firebase/choreService';
+import { choreCompletionService } from '../services/firebase/choreCompletionService';
+import { rewardService } from '../services/firebase/rewardService';
 import { familyService } from '../services/firebase/familyService';
 import { memberService } from '../services/firebase/memberService';
 import { invitationService } from '../services/firebase/invitationService';
@@ -88,6 +98,7 @@ export function AppInitializer() {
       dispatch(resetShopping());
       dispatch(resetShops());
       dispatch(resetBills());
+      dispatch(resetChores());
       return;
     }
 
@@ -121,6 +132,20 @@ export function AppInitializer() {
       dispatch(setBills(bills));
     });
 
+    // Chore board + gamification feeds.
+    const unsubChores = choreService.subscribeChores(familyId, (chores) => {
+      dispatch(setChores(chores));
+    });
+    const unsubCompletions = choreCompletionService.subscribeCompletions(familyId, (rows) => {
+      dispatch(setChoreCompletions(rows));
+    });
+    const unsubRewards = rewardService.subscribeRewards(familyId, (rows) => {
+      dispatch(setRewards(rows));
+    });
+    const unsubRedemptions = rewardService.subscribeRedemptions(familyId, (rows) => {
+      dispatch(setRewardRedemptions(rows));
+    });
+
     return () => {
       unsubFamily();
       unsubMembers();
@@ -129,6 +154,10 @@ export function AppInitializer() {
       unsubItems();
       unsubPresets();
       unsubBills();
+      unsubChores();
+      unsubCompletions();
+      unsubRewards();
+      unsubRedemptions();
     };
   }, [dispatch, familyId]);
 

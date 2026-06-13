@@ -39,6 +39,15 @@ export type ShoppingStackParamList = {
   ShoppingMain: undefined;
 };
 
+export type ChoresStackParamList = {
+  ChoresMain: undefined;
+  AddEditChore: { choreId?: string } | undefined;
+  Leaderboard: undefined;
+  Rewards: undefined;
+  Fairness: undefined;
+  MemberProgress: { memberId: string };
+};
+
 export type SpendingStackParamList = {
   SpendingMain: undefined;
   BillDetail: { billId: string };
@@ -49,6 +58,7 @@ export type MainTabParamList = {
   CalendarTab: NavigatorScreenParams<CalendarStackParamList>;
   ShoppingTab: NavigatorScreenParams<ShoppingStackParamList>;
   SpendingTab: NavigatorScreenParams<SpendingStackParamList>;
+  ChoresTab: NavigatorScreenParams<ChoresStackParamList>;
   FamilyTab: NavigatorScreenParams<FamilyStackParamList>;
   SettingsTab: NavigatorScreenParams<SettingsStackParamList>;
 };
@@ -65,6 +75,7 @@ export type CalendarScreenProps<T extends keyof CalendarStackParamList> = Native
 export type FamilyScreenProps<T extends keyof FamilyStackParamList> = NativeStackScreenProps<FamilyStackParamList, T>;
 export type SettingsScreenProps<T extends keyof SettingsStackParamList> = NativeStackScreenProps<SettingsStackParamList, T>;
 export type ShoppingScreenProps<T extends keyof ShoppingStackParamList> = NativeStackScreenProps<ShoppingStackParamList, T>;
+export type ChoresScreenProps<T extends keyof ChoresStackParamList> = NativeStackScreenProps<ChoresStackParamList, T>;
 export type SpendingScreenProps<T extends keyof SpendingStackParamList> = NativeStackScreenProps<SpendingStackParamList, T>;
 export type OnboardingScreenProps<T extends keyof OnboardingStackParamList> = NativeStackScreenProps<OnboardingStackParamList, T>;
 

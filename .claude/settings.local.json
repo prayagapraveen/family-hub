@@ -74,7 +74,11 @@
       "PowerShell(npx tsc --noEmit 2>&1 | Select-String -Pattern \"error TS\" | Where-Object { $_ -notmatch \"hovered|sceneContainerStyle\" }; Write-Output \"--- validate ---\"; npx openspec validate \"translate-bill-items\" --strict 2>&1 | Select-Object -Last 2)",
       "PowerShell(npx tsc --noEmit 2>&1 | Select-String -Pattern \"error TS\" | Where-Object { $_ -notmatch \"hovered|sceneContainerStyle\" }; Write-Output \"--- full suite ---\"; npx jest 2>&1 | Select-String -Pattern \"Tests:|Test Suites:|FAIL\")",
       "Bash(python -c \"import sys,json; d=json.load\\(sys.stdin\\); print\\('\\\\n'.join\\(c['name'] if isinstance\\(c,dict\\) else str\\(c\\) for c in \\(d if isinstance\\(d,list\\) else d.get\\('changes',[]\\)\\)\\)\\)\")",
-      "Bash(python -c \"import sys,json; d=json.load\\(sys.stdin\\); print\\('schema:',d['schemaName']\\); print\\('\\\\n'.join\\(f\\\\\" {a['id']}: {a['status']}\\\\\" for a in d['artifacts']\\)\\)\")"
+      "Bash(python -c \"import sys,json; d=json.load\\(sys.stdin\\); print\\('schema:',d['schemaName']\\); print\\('\\\\n'.join\\(f\\\\\" {a['id']}: {a['status']}\\\\\" for a in d['artifacts']\\)\\)\")",
+      "Bash(python -c \"import sys,json; d=json.load\\(sys.stdin\\); print\\('applyRequires:',d['applyRequires']\\); print\\('\\\\n'.join\\(f\\\\\" {a['id']}: {a['status']}\\\\\" for a in d['artifacts']\\)\\)\")",
+      "Bash(python -c \"import sys,json; d=json.load\\(sys.stdin\\); print\\('apply-ready:', all\\(a['status']=='done' for a in d['artifacts'] if a['id'] in d['applyRequires']\\)\\); print\\('\\\\n'.join\\(f\\\\\" {a['id']}: {a['status']}\\\\\" for a in d['artifacts']\\)\\)\")",
+      "PowerShell(npx jest __tests__/i18n/locales.test.ts __tests__/utils/chore.test.ts 2>&1 | Select-String -Pattern \"Tests:|Test Suites:|✕|missing|extra\"; Write-Output \"--- tsc new errors \\(non-baseline\\) ---\"; npx tsc --noEmit 2>&1 | Select-String -Pattern \"error TS\" | Where-Object { $_ -notmatch \"hovered|sceneContainerStyle\" })",
+      "PowerShell(npx tsc --noEmit 2>&1 | Select-String -Pattern \"error TS\" | Where-Object { $_ -notmatch \"hovered|sceneContainerStyle\" }; Write-Output \"--- count ---\"; \\(npx tsc --noEmit 2>&1 | Select-String -Pattern \"error TS\" | Measure-Object\\).Count2)"
     ]
   }
 }
