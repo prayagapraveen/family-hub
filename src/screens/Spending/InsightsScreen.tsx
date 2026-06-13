@@ -108,23 +108,20 @@ export default function InsightsScreen() {
     );
   }
 
-  const expandableItem = (it: TopItem, right: string) => {
+  const expandableItem = (it: TopItem, headline: string) => {
     const hist = histories[it.normalizedName] ?? [];
     const open = expanded.has(it.normalizedName);
-    const latest = hist[0];
+    const avg = it.count > 0 ? it.total / it.count : 0;
+    const sub = it.total > 0 ? `${it.count}× · avg ${money(avg)}` : `${it.count}×`;
     return (
       <View key={it.normalizedName}>
         <Pressable style={styles.itemRow} onPress={() => toggle(it.normalizedName)}>
           <Text style={styles.caret}>{open ? '▾' : '▸'}</Text>
-          <Text style={styles.itemName} numberOfLines={1}>{it.name}</Text>
-          <View style={styles.itemRight}>
-            <Text style={styles.itemValue}>{right}</Text>
-            {latest ? (
-              <Text style={[styles.itemSub, changeStyle(latest.change)]}>
-                {money(latest.price)} {arrow(latest.change)}
-              </Text>
-            ) : null}
+          <View style={styles.itemMain}>
+            <Text style={styles.itemName} numberOfLines={1}>{it.name}</Text>
+            <Text style={styles.itemSub}>{sub}</Text>
           </View>
+          <Text style={styles.itemValue}>{headline}</Text>
         </Pressable>
         {open ? (
           <View style={styles.history}>
@@ -245,12 +242,12 @@ const styles = StyleSheet.create({
   spendRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: spacing.xs },
   spendLabel: { ...typography.body2, color: colors.textSecondary, flex: 1 },
   spendValue: { ...typography.subtitle1, color: colors.text, fontWeight: '700' },
-  itemRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: spacing.sm, gap: spacing.xs },
+  itemRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 6, gap: spacing.xs },
   caret: { ...typography.caption, color: colors.textMuted, width: 14 },
-  itemName: { ...typography.subtitle2, color: colors.text, flex: 1 },
-  itemRight: { alignItems: 'flex-end' },
-  itemValue: { ...typography.subtitle2, color: colors.text, fontWeight: '700' },
-  itemSub: { ...typography.caption, color: colors.textSecondary, marginTop: 1 },
+  itemMain: { flex: 1 },
+  itemName: { ...typography.caption, color: colors.text, fontWeight: '600' },
+  itemValue: { ...typography.caption, color: colors.text, fontWeight: '700' },
+  itemSub: { ...typography.caption, color: colors.textMuted, marginTop: 1 },
   history: { paddingLeft: spacing.lg, paddingBottom: spacing.sm, borderLeftWidth: 2, borderLeftColor: colors.divider, marginLeft: spacing.xs },
   histRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 3 },
   histLeft: { ...typography.caption, color: colors.textSecondary, flex: 1 },
