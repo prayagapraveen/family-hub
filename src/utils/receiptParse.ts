@@ -40,6 +40,10 @@ const LEADING_CODE = /^\s*\d{4,}\s+/;
 const HAS_LETTER = /[a-zA-ZÀ-ÿ]/;
 // A bare monetary amount, e.g. "12.50", "-2,00".
 const AMOUNT = /-?\d+[.,]\d{2}/;
+// All monetary amounts on a line (the last one is usually the line total).
+const AMOUNT_ALL = /-?\d+[.,]\d{2}/g;
+// A token that is purely a number (integer or decimal) — a numeric column.
+const PURE_NUMBER = /^-?\d+([.,]\d+)?$/;
 // Keywords that label the grand total (excluding sub-totals).
 const TOTAL_WORDS = new Set(['total', 'summe', 'saldo', 'betrag', 'gesamt', 'gesamtbetrag', 'totale']);
 // Quantity + unit anywhere in the line, e.g. "1.230 kg", "0,5 L", "500 ml".
@@ -110,36 +114,58 @@ function cleanName(s: string): string {
     .trim();
 }
 
+// Handles both layouts:
+//   - simple:   "Bananas 2.30" / "2 x Milk 2.90" / "Apfelsaft 0,5 L 1.90"
+//   - columnar: "Heidelbeeren 1 4.45 4.45 1"  (name, Menge, Preis, Total, #)
 function parseItemLine(raw: string): ExtractedItem | null {
-  let line = raw.replace(LEADING_CODE, '').trim();
-
-  // Capture the line price before it is stripped from the name.
-  let price: number | null = null;
-  const pm = line.match(TRAILING_PRICE);
-  if (pm) {
-    const amt = pm[0].match(AMOUNT);
-    if (amt) price = toNumber(amt[0]);
-  }
+  let working = raw.replace(LEADING_CODE, '').trim();
 
   let quantity: number | null = null;
   let unit: QuantityUnit | null = null;
 
-  // Prefer an explicit unit (kg/g/L/ml/pack); fall back to a leading "N x" multiplier.
-  const unitMatch = line.match(QTY_UNIT);
-  if (unitMatch) {
-    quantity = toNumber(unitMatch[1]);
-    unit = mapUnit(unitMatch[2]);
-    line = (line.slice(0, unitMatch.index) + line.slice((unitMatch.index ?? 0) + unitMatch[0].length)).trim();
-  } else {
-    const mult = line.match(LEADING_MULTIPLIER);
-    if (mult) {
-      quantity = toNumber(mult[1]);
-      unit = 'pcs';
-      line = mult[2];
-    }
+  // 1. Leading "N x" multiplier (e.g. "2 x Milk").
+  const mult = working.match(LEADING_MULTIPLIER);
+  if (mult) {
+    quantity = toNumber(mult[1]);
+    unit = 'pcs';
+    working = mult[2];
   }
 
-  const name = cleanName(line);
+  // 2. Explicit weight/volume unit anywhere (e.g. "1.2 kg", "0,5 L").
+  const um = working.match(QTY_UNIT);
+  if (um) {
+    if (quantity == null) {
+      quantity = toNumber(um[1]);
+      unit = mapUnit(um[2]);
+    }
+    working = (working.slice(0, um.index) + ' ' + working.slice((um.index ?? 0) + um[0].length)).trim();
+  }
+
+  // 3. Price = the LAST money amount on the line (the total column on columnar
+  //    receipts; the only amount on simple ones).
+  let price: number | null = null;
+  const amounts = working.match(AMOUNT_ALL);
+  if (amounts && amounts.length) price = toNumber(amounts[amounts.length - 1]);
+
+  // 4. Name = the text before the first numeric column.
+  const tokens = working.split(/\s+/).filter(Boolean);
+  let cut = tokens.length;
+  for (let i = 0; i < tokens.length; i++) {
+    if (PURE_NUMBER.test(tokens[i])) {
+      cut = i;
+      break;
+    }
+  }
+  let name = tokens.slice(0, cut).join(' ');
+  if (!name) name = working.replace(/[\d.,%]+/g, ' ');
+
+  // 5. Quantity from the first integer in the numeric tail (the Menge column).
+  if (quantity == null) {
+    const firstInt = tokens.slice(cut).find((t) => /^\d+$/.test(t));
+    if (firstInt) quantity = Number(firstInt);
+  }
+
+  name = cleanName(name);
   if (!HAS_LETTER.test(name) || name.length < 2) return null;
   return {
     name,
@@ -180,8 +206,9 @@ export function parseReceiptText(text: string): ExtractedReceipt {
   const items: ExtractedItem[] = [];
   lines.forEach((line, idx) => {
     if (isNonItem(line)) return;
-    // Drop the store-name line(s) in the header region so the header isn't an item.
-    if (idx < HEADER_LINES && shopTokenIn(line)) return;
+    // In the header region, drop store-name lines and pure-text lines (branch,
+    // address, column headers) — real items there would carry a number.
+    if (idx < HEADER_LINES && (shopTokenIn(line) || !/\d/.test(line))) return;
     const item = parseItemLine(line);
     if (item) items.push(item);
   });

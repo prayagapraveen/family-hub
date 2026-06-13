@@ -54,6 +54,31 @@ describe('parseReceiptText', () => {
     expect(parseReceiptText(text).total).toBe(3.55);
   });
 
+  it('parses a Migros-style columnar receipt (name + Menge/Preis/Total/#)', () => {
+    const text = [
+      'GENOSSENSCHAFT MIGROS ZÜRICH',
+      'MM Seebach',
+      'Artikelbezeichnung Menge Preis Gespart Total #',
+      'Heidelbeeren 1 4.45 4.45 1',
+      'Fairtrade Limetten 1 2.30 2.30 1',
+      'Nakd Berry Delight 4 1.95 7.80 1',
+      'Blévita Hot&Smoky Pap. 1 4.10 4.10 1',
+      'Total CHF 18.65',
+      'Visa 18.65',
+    ].join('\n');
+    const { shopName, items, total } = parseReceiptText(text);
+    expect(shopName).toBe('Migros');
+    expect(total).toBe(18.65);
+    expect(items.map((i) => i.name)).toEqual([
+      'Heidelbeeren',
+      'Fairtrade Limetten',
+      'Nakd Berry Delight',
+      'Blévita Hot&Smoky Pap',
+    ]);
+    expect(items[0]).toEqual({ name: 'Heidelbeeren', quantity: 1, unit: null, price: 4.45 });
+    expect(items[2]).toEqual({ name: 'Nakd Berry Delight', quantity: 4, unit: null, price: 7.8 });
+  });
+
   it('does not drop items that merely contain payment-ish substrings', () => {
     const names = parseReceiptText('Mars Bar 1.50\nFondue 8.90\nTeller 12.00').items.map((i) => i.name);
     expect(names).toEqual(['Mars Bar', 'Fondue', 'Teller']);

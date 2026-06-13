@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { View, Text, StyleSheet, FlatList, Pressable, Platform, ActivityIndicator, Alert } from 'react-native';
+import { View, Text, StyleSheet, FlatList, Pressable, Platform, ActivityIndicator } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { SpendingStackParamList } from '../../navigation/types';
@@ -53,6 +53,7 @@ export default function BillsScreen() {
 
   const [scanning, setScanning] = useState(false);
   const [scanResult, setScanResult] = useState<ExtractedReceipt | null>(null);
+  const [scanError, setScanError] = useState<string | null>(null);
 
   const flaggedIds = useMemo(
     () => new Set(flagHighBills(bills).map((f) => f.billId)),
@@ -71,13 +72,21 @@ export default function BillsScreen() {
   }
 
   const handleScan = async () => {
+    setScanError(null);
     const file = await pickReceiptFile();
     if (!file) return;
     setScanning(true);
     try {
-      setScanResult(await receiptOcrService.recognize(file));
+      // eslint-disable-next-line no-console
+      console.log('[receipt scan] file:', file.name, file.type, file.size);
+      const result = await receiptOcrService.recognize(file);
+      // eslint-disable-next-line no-console
+      console.log('[receipt scan] parsed:', result);
+      setScanResult(result);
     } catch (e) {
-      Alert.alert('Could not read bill', (e as Error)?.message ?? 'Please try a clearer photo.');
+      // eslint-disable-next-line no-console
+      console.error('[receipt scan] failed:', e);
+      setScanError((e as Error)?.message ?? String(e));
     } finally {
       setScanning(false);
     }
@@ -121,6 +130,13 @@ export default function BillsScreen() {
             </Pressable>
           ) : null}
         </View>
+
+        {scanError ? (
+          <Pressable style={styles.errorBanner} onPress={() => setScanError(null)}>
+            <Text style={styles.errorText}>Could not read the bill: {scanError}</Text>
+            <Text style={styles.errorHint}>Open the browser console (F12) for details. Tap to dismiss.</Text>
+          </Pressable>
+        ) : null}
 
         <FlatList
           data={bills}
@@ -176,4 +192,7 @@ const styles = StyleSheet.create({
   emptyHint: { ...typography.caption, color: colors.textMuted, marginTop: spacing.xs },
   scanOverlay: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(15,23,42,0.45)', alignItems: 'center', justifyContent: 'center', gap: spacing.md },
   scanOverlayText: { ...typography.subtitle2, color: colors.textOnPrimary },
+  errorBanner: { marginHorizontal: spacing.lg, marginBottom: spacing.sm, padding: spacing.md, borderRadius: borderRadius.md, backgroundColor: colors.errorSoft ?? '#FEE2E2', borderWidth: 1, borderColor: colors.error },
+  errorText: { ...typography.body2, color: colors.error },
+  errorHint: { ...typography.caption, color: colors.textSecondary, marginTop: 2 },
 });
