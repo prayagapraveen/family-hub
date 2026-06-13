@@ -29,10 +29,10 @@ export interface FlaggedBill {
   average: number; // the store's prior average this exceeded
 }
 
-const monthKey = (iso: string): string => iso.slice(0, 7);
+export const monthKey = (iso: string): string => iso.slice(0, 7);
 
 // The Monday (UTC) of the week containing `iso` — deterministic week grouping.
-function weekKey(iso: string): string {
+export function weekKey(iso: string): string {
   const d = new Date(`${iso}T00:00:00Z`);
   if (Number.isNaN(d.getTime())) return iso;
   const day = d.getUTCDay(); // 0 Sun … 6 Sat
