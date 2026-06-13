@@ -43,6 +43,15 @@ export default function ChoreBoardScreen() {
     [chores],
   );
 
+  // Pad to a multiple of 3 so the last grid row stays left-aligned (placeholder
+  // tiles are rendered invisibly to keep column widths consistent).
+  const NUM_COLUMNS = 3;
+  const gridData = useMemo(() => {
+    const rem = sorted.length % NUM_COLUMNS;
+    if (rem === 0) return sorted as (Chore | null)[];
+    return [...sorted, ...Array(NUM_COLUMNS - rem).fill(null)] as (Chore | null)[];
+  }, [sorted]);
+
   if (!familyId || !currentUid) {
     return (
       <View style={styles.container}>
@@ -82,24 +91,31 @@ export default function ChoreBoardScreen() {
     }
   };
 
-  const renderItem = ({ item }: { item: Chore }) => {
+  const renderTile = ({ item }: { item: Chore | null }) => {
+    // Invisible placeholder to keep the last row's columns aligned.
+    if (!item) return <View style={[styles.tile, styles.tilePlaceholder]} />;
     const owner = item.assigneeMemberId ? nameMap[item.assigneeMemberId] : null;
     return (
-      <View style={styles.row}>
-        <Text style={styles.catEmoji}>{CATEGORY_EMOJI[item.category] ?? '•'}</Text>
-        <View style={styles.rowBody}>
-          <Text style={styles.choreName} numberOfLines={1}>{item.name}</Text>
-          <Text style={styles.choreMeta}>
-            {t(`chores.category_${item.category}`)} · {owner ? t('chores.ownedBy', { name: owner }) : t('chores.unassigned')}
-          </Text>
+      <View style={styles.tile}>
+        <Pressable
+          style={styles.tileEdit}
+          onPress={() => navigation.navigate('AddEditChore', { choreId: item.id })}
+          accessibilityLabel={t('common.edit')}
+          hitSlop={8}
+        >
+          <Text style={styles.tileEditText}>✎</Text>
+        </Pressable>
+        <Text style={styles.tileEmoji}>{CATEGORY_EMOJI[item.category] ?? '•'}</Text>
+        <Text style={styles.tileName} numberOfLines={2}>{item.name}</Text>
+        <Text style={styles.tileOwner} numberOfLines={1}>
+          {owner ? t('chores.ownedBy', { name: owner }) : t('chores.unassigned')}
+        </Text>
+        <View style={styles.tileFooter}>
+          <View style={styles.pointsPill}><Text style={styles.pointsText}>{item.points}</Text></View>
+          <Pressable style={styles.doneBtn} onPress={() => onDone(item)} accessibilityRole="button" accessibilityLabel={t('chores.markDone')}>
+            <Text style={styles.doneText}>✓</Text>
+          </Pressable>
         </View>
-        <View style={styles.pointsPill}><Text style={styles.pointsText}>{item.points}</Text></View>
-        <Pressable style={styles.doneBtn} onPress={() => onDone(item)} accessibilityRole="button" accessibilityLabel={t('chores.markDone')}>
-          <Text style={styles.doneText}>✓</Text>
-        </Pressable>
-        <Pressable style={styles.editBtn} onPress={() => navigation.navigate('AddEditChore', { choreId: item.id })} accessibilityLabel={t('common.edit')}>
-          <Text style={styles.editText}>✎</Text>
-        </Pressable>
       </View>
     );
   };
@@ -114,9 +130,12 @@ export default function ChoreBoardScreen() {
         </ScrollView>
 
         <FlatList
-          data={sorted}
-          keyExtractor={(c) => c.id}
-          renderItem={renderItem}
+          data={gridData}
+          key="chore-grid-3"
+          numColumns={NUM_COLUMNS}
+          columnWrapperStyle={styles.gridRow}
+          keyExtractor={(c, i) => c?.id ?? `placeholder-${i}`}
+          renderItem={renderTile}
           contentContainerStyle={styles.list}
           ListEmptyComponent={
             <View style={styles.empty}>
@@ -159,17 +178,28 @@ const styles = StyleSheet.create({
   linkChip: { paddingHorizontal: spacing.md, paddingVertical: 6, borderRadius: borderRadius.full, backgroundColor: colors.surfaceVariant },
   linkChipText: { ...typography.subtitle2, color: colors.textSecondary },
   list: { paddingHorizontal: spacing.lg, paddingBottom: 96 },
-  row: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surface, borderRadius: borderRadius.md, borderWidth: 1, borderColor: colors.border, paddingHorizontal: spacing.md, paddingVertical: spacing.sm, marginBottom: spacing.xs, ...shadows.xs },
-  catEmoji: { fontSize: 18, marginRight: spacing.sm },
-  rowBody: { flex: 1 },
-  choreName: { ...typography.subtitle1, color: colors.text },
-  choreMeta: { ...typography.caption, color: colors.textSecondary, marginTop: 1 },
-  pointsPill: { minWidth: 30, paddingHorizontal: spacing.sm, paddingVertical: 2, borderRadius: borderRadius.full, backgroundColor: colors.primarySoft, alignItems: 'center', marginHorizontal: spacing.xs },
+  gridRow: { gap: spacing.sm, marginBottom: spacing.sm },
+  tile: {
+    flex: 1,
+    minHeight: 132,
+    backgroundColor: colors.surface,
+    borderRadius: borderRadius.md,
+    borderWidth: 1,
+    borderColor: colors.border,
+    padding: spacing.sm,
+    ...shadows.xs,
+  },
+  tilePlaceholder: { backgroundColor: 'transparent', borderColor: 'transparent', ...({ shadowOpacity: 0 } as object) },
+  tileEdit: { position: 'absolute', top: 2, right: 4, padding: 4, zIndex: 1 },
+  tileEditText: { ...typography.caption, color: colors.textMuted },
+  tileEmoji: { fontSize: 22 },
+  tileName: { ...typography.subtitle2, color: colors.text, marginTop: spacing.xs },
+  tileOwner: { ...typography.caption, color: colors.textSecondary, marginTop: 2 },
+  tileFooter: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 'auto', paddingTop: spacing.sm },
+  pointsPill: { minWidth: 28, paddingHorizontal: spacing.sm, paddingVertical: 2, borderRadius: borderRadius.full, backgroundColor: colors.primarySoft, alignItems: 'center' },
   pointsText: { ...typography.caption, color: colors.primary, fontWeight: '700' },
-  doneBtn: { width: 32, height: 32, borderRadius: 16, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center', marginLeft: spacing.xs },
+  doneBtn: { width: 32, height: 32, borderRadius: 16, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
   doneText: { color: colors.textOnPrimary, fontWeight: '700' },
-  editBtn: { padding: spacing.xs, marginLeft: 2 },
-  editText: { ...typography.subtitle2, color: colors.textMuted },
   empty: { alignItems: 'center', paddingTop: spacing.xxl, gap: spacing.sm },
   emptyEmoji: { fontSize: 40 },
   seedBtn: { marginTop: spacing.sm, paddingHorizontal: spacing.lg, paddingVertical: spacing.sm, borderRadius: borderRadius.md, backgroundColor: colors.primary },
