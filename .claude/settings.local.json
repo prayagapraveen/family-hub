@@ -71,7 +71,8 @@
       "PowerShell(npx jest __tests__/i18n/locales.test.ts __tests__/utils/billDictionary.test.ts 2>&1 | Select-String -Pattern \"Tests:|Test Suites:|✕\"; Write-Output \"--- tsc new errors \\(non-baseline\\) ---\"; npx tsc --noEmit 2>&1 | Select-String -Pattern \"error TS\" | Where-Object { $_ -notmatch \"hovered|sceneContainerStyle\" })",
       "PowerShell(npx tsc --noEmit 2>&1 | Select-String -Pattern \"error TS\" | Where-Object { $_ -notmatch \"hovered|sceneContainerStyle\" }; Write-Output \"--- count ---\"; \\(npx tsc --noEmit 2>&1 | Select-String -Pattern \"error TS\" | Measure-Object\\).Count)",
       "PowerShell(npx tsc --noEmit 2>&1 | Select-String -Pattern \"error TS\" | Where-Object { $_ -notmatch \"hovered|sceneContainerStyle\" }; Write-Output \"--- validate ---\"; npx openspec validate \"translate-bill-items\" --strict 2>&1 | Select-Object -Last 32)",
-      "PowerShell(npx tsc --noEmit 2>&1 | Select-String -Pattern \"error TS\" | Where-Object { $_ -notmatch \"hovered|sceneContainerStyle\" }; Write-Output \"--- validate ---\"; npx openspec validate \"translate-bill-items\" --strict 2>&1 | Select-Object -Last 2)"
+      "PowerShell(npx tsc --noEmit 2>&1 | Select-String -Pattern \"error TS\" | Where-Object { $_ -notmatch \"hovered|sceneContainerStyle\" }; Write-Output \"--- validate ---\"; npx openspec validate \"translate-bill-items\" --strict 2>&1 | Select-Object -Last 2)",
+      "PowerShell(npx tsc --noEmit 2>&1 | Select-String -Pattern \"error TS\" | Where-Object { $_ -notmatch \"hovered|sceneContainerStyle\" }; Write-Output \"--- full suite ---\"; npx jest 2>&1 | Select-String -Pattern \"Tests:|Test Suites:|FAIL\")"
     ]
   }
 }

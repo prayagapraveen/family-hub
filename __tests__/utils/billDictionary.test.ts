@@ -26,6 +26,19 @@ describe('translateItemName', () => {
     expect(translateItemName('Pane', 'es')).toEqual({ text: 'Pan', sourceLang: 'it' });
   });
 
+  it('matches a known word inside a branded/descriptive name', () => {
+    expect(translateItemName('M-Classic Jogurt', 'en')).toEqual({ text: 'Yogurt', sourceLang: 'de' });
+    expect(translateItemName('Bio Vollmilch Milch', 'en')?.text).toBe('Milk');
+    expect(translateItemName('Joghurt Nature', 'fr')?.text).toBe('Yaourt');
+  });
+
+  it('matches Swiss spelling variants via aliases', () => {
+    expect(translateItemName('Jogurt', 'en')).toEqual({ text: 'Yogurt', sourceLang: 'de' });
+    expect(translateItemName('Rüebli', 'en')).toEqual({ text: 'Carrots', sourceLang: 'de' });
+    // alias still suppressed when already in the user's language
+    expect(translateItemName('Jogurt', 'de')).toBeNull();
+  });
+
   it('returns null when the entry has no form for the target language', () => {
     // Construct via a real entry: every seeded entry currently has all 5 forms,
     // so a missing-form case is exercised by unknown input returning null above.

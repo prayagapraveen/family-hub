@@ -11,7 +11,17 @@ import type { Language } from '../i18n';
 // entry and the language it belongs to, so a scanned token in any language can
 // be matched and rendered in the user's chosen language.
 
-type DictEntry = Partial<Record<Language, string>>;
+interface DictEntry {
+  en?: string;
+  de?: string;
+  fr?: string;
+  it?: string;
+  es?: string;
+  // Extra spelling variants that map to this entry (e.g. Swiss "Jogurt" for
+  // German "Joghurt"). Each carries the language it should count as, so the
+  // same-language suppression still works.
+  aliases?: { form: string; lang: Language }[];
+}
 
 // Display forms (properly cased). ~40 common grocery staples — grow as needed.
 const ENTRIES: DictEntry[] = [
@@ -44,9 +54,9 @@ const ENTRIES: DictEntry[] = [
   { en: 'Potatoes', de: 'Kartoffeln', fr: 'Pommes de terre', it: 'Patate', es: 'Patatas' },
   { en: 'Onion', de: 'Zwiebel', fr: 'Oignon', it: 'Cipolla', es: 'Cebolla' },
   { en: 'Carrot', de: 'Karotte', fr: 'Carotte', it: 'Carota', es: 'Zanahoria' },
-  { en: 'Carrots', de: 'Karotten', fr: 'Carottes', it: 'Carote', es: 'Zanahorias' },
+  { en: 'Carrots', de: 'Karotten', fr: 'Carottes', it: 'Carote', es: 'Zanahorias', aliases: [{ form: 'Rüebli', lang: 'de' }] },
   { en: 'Salad', de: 'Salat', fr: 'Salade', it: 'Insalata', es: 'Ensalada' },
-  { en: 'Yogurt', de: 'Joghurt', fr: 'Yaourt', it: 'Yogurt', es: 'Yogur' },
+  { en: 'Yogurt', de: 'Joghurt', fr: 'Yaourt', it: 'Yogurt', es: 'Yogur', aliases: [{ form: 'Jogurt', lang: 'de' }] },
   { en: 'Cream', de: 'Sahne', fr: 'Crème', it: 'Panna', es: 'Nata' },
   { en: 'Chocolate', de: 'Schokolade', fr: 'Chocolat', it: 'Cioccolato', es: 'Chocolate' },
   { en: 'Juice', de: 'Saft', fr: 'Jus', it: 'Succo', es: 'Zumo' },
@@ -64,13 +74,14 @@ const SUPPORTED: Language[] = ['en', 'de', 'fr', 'it', 'es'];
 // same-language guard in translateItemName collapses most such no-ops anyway.
 const REVERSE_INDEX: Map<string, { entryIndex: number; lang: Language }> = (() => {
   const map = new Map<string, { entryIndex: number; lang: Language }>();
+  const add = (form: string | undefined, entryIndex: number, lang: Language) => {
+    if (!form) return;
+    const key = normalizeTitle(form);
+    if (!map.has(key)) map.set(key, { entryIndex, lang });
+  };
   ENTRIES.forEach((entry, entryIndex) => {
-    for (const lang of SUPPORTED) {
-      const form = entry[lang];
-      if (!form) continue;
-      const key = normalizeTitle(form);
-      if (!map.has(key)) map.set(key, { entryIndex, lang });
-    }
+    for (const lang of SUPPORTED) add(entry[lang], entryIndex, lang);
+    for (const alias of entry.aliases ?? []) add(alias.form, entryIndex, alias.lang);
   });
   return map;
 })();
@@ -80,16 +91,32 @@ export interface ItemTranslation {
   sourceLang: Language; // the language the scanned name was matched in
 }
 
+// Receipts wrap the dictionary word in brand prefixes / descriptors
+// ("M-Classic Jogurt", "Bio Vollmilch", "Pommes-Frites"). Split on spaces and
+// common separators so a known word inside the line can still be matched.
+const tokenize = (s: string): string[] => s.split(/[\s\-./,]+/).filter(Boolean);
+
 /**
  * Translate a scanned bill item name into `targetLang` using only the bundled
  * dictionary. Returns `null` (no translation shown) when:
- *  - the item isn't in the dictionary,
- *  - it's already in the user's language (matched source === target), or
+ *  - no word in the item is in the dictionary,
+ *  - the match is already in the user's language (matched source === target), or
  *  - the matched entry has no form for the target language.
- * Matching is case/whitespace-insensitive (same normalization as normalizedName).
+ * Matching is case/whitespace-insensitive (same normalization as normalizedName)
+ * and tries the whole name first, then each word (so brand prefixes don't block).
  */
 export function translateItemName(name: string, targetLang: Language): ItemTranslation | null {
-  const hit = REVERSE_INDEX.get(normalizeTitle(name));
+  const normalized = normalizeTitle(name);
+  let hit = REVERSE_INDEX.get(normalized);
+  if (!hit) {
+    for (const token of tokenize(normalized)) {
+      const tokenHit = REVERSE_INDEX.get(token);
+      if (tokenHit) {
+        hit = tokenHit;
+        break;
+      }
+    }
+  }
   if (!hit) return null;
   if (hit.lang === targetLang) return null;
   const text = ENTRIES[hit.entryIndex][targetLang];
