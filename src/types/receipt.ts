@@ -10,10 +10,11 @@ export interface ExtractedItem {
   price: number | null;
 }
 
-// The result of reading a receipt: a best-effort shop name, candidate items, and
-// the bill total (used by bill capture; null when not detected).
+// The result of reading a receipt: a best-effort shop name, candidate items, the
+// bill total, and the purchase date (ISO yyyy-MM-dd) — all null when not detected.
 export interface ExtractedReceipt {
   shopName: string | null;
   items: ExtractedItem[];
   total: number | null;
+  date: string | null;
 }

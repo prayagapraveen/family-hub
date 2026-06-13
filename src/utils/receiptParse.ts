@@ -49,6 +49,32 @@ const AMOUNT_ALL = /-?\d+[.,]\d{2}/g;
 const PURE_NUMBER = /^-?\d+([.,]\d+)?$/;
 // Keywords that label the grand total (excluding sub-totals).
 const TOTAL_WORDS = new Set(['total', 'summe', 'saldo', 'betrag', 'gesamt', 'gesamtbetrag', 'totale']);
+// Dates: European "07.05.2026" / "07/05/26" (day first) and ISO "2026-05-07".
+const DATE_DMY = /\b(\d{1,2})[.\/](\d{1,2})[.\/](\d{2,4})\b/;
+const DATE_ISO = /\b(\d{4})-(\d{2})-(\d{2})\b/;
+const pad2 = (n: number): string => String(n).padStart(2, '0');
+
+// The first plausible date anywhere on the receipt, as ISO yyyy-MM-dd.
+function detectDate(lines: string[]): string | null {
+  for (const line of lines) {
+    const iso = line.match(DATE_ISO);
+    if (iso) {
+      const y = +iso[1];
+      const m = +iso[2];
+      const d = +iso[3];
+      if (y >= 2000 && y <= 2100 && m >= 1 && m <= 12 && d >= 1 && d <= 31) return `${iso[1]}-${iso[2]}-${iso[3]}`;
+    }
+    const dmy = line.match(DATE_DMY);
+    if (dmy) {
+      const d = +dmy[1];
+      const m = +dmy[2];
+      let y = +dmy[3];
+      if (y < 100) y += 2000;
+      if (y >= 2000 && y <= 2100 && m >= 1 && m <= 12 && d >= 1 && d <= 31) return `${y}-${pad2(m)}-${pad2(d)}`;
+    }
+  }
+  return null;
+}
 // Quantity + unit anywhere in the line, e.g. "1.230 kg", "0,5 L", "500 ml".
 const QTY_UNIT = /(\d+(?:[.,]\d+)?)\s*(kg|g|gr|ml|lt|ltr|l|stk|stck|pcs|pc|pkg|pk|pack)\b/i;
 // Leading multiplier, e.g. "2 x Milk", "3x Eggs".
@@ -232,5 +258,5 @@ export function parseReceiptText(text: string): ExtractedReceipt {
     if (item && (item.price == null || item.price > 0)) items.push(item);
   });
 
-  return { shopName, items, total: detectTotal(lines) };
+  return { shopName, items, total: detectTotal(lines), date: detectDate(lines) };
 }

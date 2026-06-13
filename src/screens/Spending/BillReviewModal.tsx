@@ -55,7 +55,7 @@ export default function BillReviewModal({ visible, receipt, shops, todayIso, bat
     const match = detected ? shops.find((s) => s.name.toLowerCase() === detected.toLowerCase()) : undefined;
     setShopId(match?.id ?? null);
     setStoreName(match?.name ?? detected);
-    setDate(todayIso);
+    setDate(receipt.date ?? todayIso);
     setTotal(receipt.total != null ? String(receipt.total) : '');
     setError(null);
   }, [visible, receipt, shops, todayIso]);

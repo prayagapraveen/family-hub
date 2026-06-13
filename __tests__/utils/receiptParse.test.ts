@@ -2,8 +2,15 @@ import { parseReceiptText } from '../../src/utils/receiptParse';
 
 describe('parseReceiptText', () => {
   it('returns empty result for empty input', () => {
-    expect(parseReceiptText('')).toEqual({ shopName: null, items: [], total: null });
-    expect(parseReceiptText('   \n  \n')).toEqual({ shopName: null, items: [], total: null });
+    expect(parseReceiptText('')).toEqual({ shopName: null, items: [], total: null, date: null });
+    expect(parseReceiptText('   \n  \n')).toEqual({ shopName: null, items: [], total: null, date: null });
+  });
+
+  it('detects the purchase date (European day-first and ISO)', () => {
+    expect(parseReceiptText('Milk 1.45\n07.05.2026 18:31:51').date).toBe('2026-05-07');
+    expect(parseReceiptText('Milk 1.45\n07/05/26').date).toBe('2026-05-07');
+    expect(parseReceiptText('Milk 1.45\n2026-05-07').date).toBe('2026-05-07');
+    expect(parseReceiptText('Milk 1.45').date).toBeNull();
   });
 
   it('detects a known shop from the header', () => {
