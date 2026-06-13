@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, StyleSheet, Modal, Pressable, ScrollView, TextInput as RNTextInput, Platform } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import type { Shop, ShoppingItem, ShoppingPreset, QuantityUnit } from '../../types/shopping';
 import { UNIT_OPTIONS } from '../../types/shopping';
 import type { AddShoppingItemInput } from '../../services/firebase/shoppingService';
@@ -30,6 +31,7 @@ export default function AddEditItemModal({
   initial,
   initialShopId,
 }: Props) {
+  const { t } = useTranslation();
   const [title, setTitle] = useState('');
   const [quantity, setQuantity] = useState('');
   const [unit, setUnit] = useState<QuantityUnit | null>(null);
@@ -58,16 +60,16 @@ export default function AddEditItemModal({
   const submit = () => {
     const trimmed = title.trim();
     if (!trimmed) {
-      setError('Item name is required.');
+      setError(t('addItem.errName'));
       return;
     }
     if (neededBy && !DATE_RE.test(neededBy.trim())) {
-      setError('Need-by date must be YYYY-MM-DD, or leave it empty.');
+      setError(t('addItem.errDate'));
       return;
     }
     const qty = quantity.trim() ? Number(quantity.trim()) : null;
     if (qty != null && (Number.isNaN(qty) || qty <= 0)) {
-      setError('Quantity must be a positive number, or leave it empty.');
+      setError(t('addItem.errQty'));
       return;
     }
     onSubmit({
@@ -98,25 +100,25 @@ export default function AddEditItemModal({
       <Pressable style={styles.backdrop} onPress={onClose}>
         <Pressable style={styles.card} onPress={(e) => e.stopPropagation()}>
           <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-            <Text style={styles.heading}>{isEdit ? 'Edit item' : 'Add item'}</Text>
+            <Text style={styles.heading}>{isEdit ? t('addItem.editTitle') : t('addItem.addTitle')}</Text>
 
             {/* Title */}
-            <Text style={styles.label}>Item *</Text>
+            <Text style={styles.label}>{t('addItem.itemLabel')}</Text>
             <RNTextInput
               ref={titleRef}
               style={styles.input}
               value={title}
               onChangeText={setTitle}
-              placeholder="e.g. Milk"
+              placeholder={t('addItem.itemPlaceholder')}
               placeholderTextColor={colors.textDisabled}
               autoFocus
               maxLength={80}
               returnKeyType={isEdit ? 'done' : 'next'}
               blurOnSubmit={isEdit}
               onSubmitEditing={submit}
-              accessibilityLabel="Item name"
+              accessibilityLabel={t('addItem.itemLabel')}
             />
-            {!isEdit && justAdded ? <Text style={styles.addedHint}>Added “{justAdded}” ✓</Text> : null}
+            {!isEdit && justAdded ? <Text style={styles.addedHint}>{t('addItem.added', { name: justAdded })}</Text> : null}
 
             {/* Preset quick-picks */}
             {!isEdit && presets.length > 0 ? (
@@ -130,7 +132,7 @@ export default function AddEditItemModal({
             ) : null}
 
             {/* Quantity + unit */}
-            <Text style={styles.label}>Quantity</Text>
+            <Text style={styles.label}>{t('addItem.quantity')}</Text>
             <View style={styles.qtyRow}>
               <RNTextInput
                 style={[styles.input, styles.qtyInput]}
@@ -139,7 +141,7 @@ export default function AddEditItemModal({
                 placeholder="—"
                 placeholderTextColor={colors.textDisabled}
                 keyboardType="numeric"
-                accessibilityLabel="Quantity amount"
+                accessibilityLabel={t('addItem.quantity')}
               />
               <View style={styles.chipRowInline}>
                 {UNIT_OPTIONS.map((u) => (
@@ -157,7 +159,7 @@ export default function AddEditItemModal({
             {/* Shop */}
             {shops.length > 0 ? (
               <>
-                <Text style={styles.label}>Shop</Text>
+                <Text style={styles.label}>{t('addItem.shop')}</Text>
                 <View style={styles.chipWrap}>
                   {shops.map((s) => (
                     <Pressable
@@ -173,38 +175,38 @@ export default function AddEditItemModal({
             ) : null}
 
             {/* Need by */}
-            <Text style={styles.label}>Need by (optional)</Text>
+            <Text style={styles.label}>{t('addItem.needBy')}</Text>
             <RNTextInput
               style={styles.input}
               value={neededBy}
               onChangeText={setNeededBy}
-              placeholder="YYYY-MM-DD"
+              placeholder={t('addItem.datePlaceholder')}
               placeholderTextColor={colors.textDisabled}
               {...(Platform.OS === 'web' ? ({ type: 'date' } as object) : {})}
-              accessibilityLabel="Need by date"
+              accessibilityLabel={t('addItem.needBy')}
             />
 
             {/* Notes */}
-            <Text style={styles.label}>Notes (optional)</Text>
+            <Text style={styles.label}>{t('addItem.notes')}</Text>
             <RNTextInput
               style={[styles.input, styles.notesInput]}
               value={notes}
               onChangeText={setNotes}
-              placeholder="e.g. the organic one"
+              placeholder={t('addItem.notesPlaceholder')}
               placeholderTextColor={colors.textDisabled}
               maxLength={200}
               multiline
-              accessibilityLabel="Notes"
+              accessibilityLabel={t('addItem.notes')}
             />
 
             {error ? <Text style={styles.error}>{error}</Text> : null}
 
             <View style={styles.actions}>
               <View style={styles.actionItem}>
-                <Button title={isEdit ? 'Cancel' : 'Done'} onPress={onClose} variant="outline" fullWidth />
+                <Button title={isEdit ? t('common.cancel') : t('common.done')} onPress={onClose} variant="outline" fullWidth />
               </View>
               <View style={styles.actionItem}>
-                <Button title={isEdit ? 'Save' : 'Add'} onPress={submit} fullWidth />
+                <Button title={isEdit ? t('common.save') : t('common.add')} onPress={submit} fullWidth />
               </View>
             </View>
           </ScrollView>

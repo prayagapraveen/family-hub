@@ -38,6 +38,61 @@
     "title": "Langue",
     "subtitle": "Choisir la langue de l'application"
   },
+  "shoppingList": {
+    "all": "Tous",
+    "manage": "Gérer",
+    "scanReceipt": "Scanner un reçu",
+    "addedBy": "ajouté par {{name}}",
+    "you": "Vous",
+    "emptyAll": "Votre liste de courses est vide.",
+    "emptyShop": "Rien pour ce magasin pour l'instant.",
+    "emptyHint": "Touchez + pour ajouter le premier article.",
+    "noShop": "Aucun magasin",
+    "by": "pour le {{date}}"
+  },
+  "addItem": {
+    "addTitle": "Ajouter un article",
+    "editTitle": "Modifier l'article",
+    "itemLabel": "Article *",
+    "itemPlaceholder": "ex. Lait",
+    "quantity": "Quantité",
+    "shop": "Magasin",
+    "needBy": "Besoin avant (facultatif)",
+    "datePlaceholder": "AAAA-MM-JJ",
+    "notes": "Notes (facultatif)",
+    "notesPlaceholder": "ex. la version bio",
+    "added": "« {{name}} » ajouté ✓",
+    "errName": "Le nom de l'article est requis.",
+    "errDate": "La date doit être au format AAAA-MM-JJ, ou laissez vide.",
+    "errQty": "La quantité doit être un nombre positif, ou laissez vide."
+  },
+  "manageShops": {
+    "title": "Gérer les magasins",
+    "addPlaceholder": "Ajouter un magasin (ex. Aldi)",
+    "remove": "Supprimer",
+    "removeTitle": "Supprimer le magasin",
+    "removeMsg": "Supprimer « {{name}} » ? Les articles associés restent dans la liste mais perdent l'association.",
+    "empty": "Aucun magasin. Ajoutez-en un ci-dessus."
+  },
+  "receiptReview": {
+    "title": "Vérifier les articles scannés",
+    "couldNotRead": "Impossible de lire ce reçu.",
+    "tryClearer": "Essayez une photo plus nette ou ajoutez les articles manuellement.",
+    "addManually": "Ajouter manuellement",
+    "shop": "Magasin",
+    "none": "Aucun",
+    "itemsSelected": "Articles ({{count}} sélectionnés)",
+    "addN": "Ajouter {{count}}"
+  },
+  "quickAddShop": {
+    "title": "Ajouter à la liste de courses",
+    "shopOptional": "Magasin (facultatif)",
+    "any": "Tous",
+    "item": "Article",
+    "placeholder": "Tapez un article, appuyez sur Entrée",
+    "quickItems": "Articles rapides",
+    "addedNow": "Ajouté maintenant ({{count}})"
+  },
   "spending": {
     "title": "Dépenses",
     "insights": "Analyses",

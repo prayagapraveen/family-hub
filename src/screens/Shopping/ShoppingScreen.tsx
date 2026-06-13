@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { View, Text, StyleSheet, SectionList, Pressable, ScrollView, Platform, ActivityIndicator, Alert } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
 import { selectFamilyId, selectMembers } from '../../store/slices/familySlice';
 import {
@@ -64,6 +65,7 @@ function pickReceiptFile(): Promise<File | null> {
 }
 
 export default function ShoppingScreen() {
+  const { t } = useTranslation();
   const dispatch = useAppDispatch();
   const familyId = useAppSelector(selectFamilyId);
   const currentUid = useAppSelector((state) => state.auth.user?.uid);
@@ -111,14 +113,14 @@ export default function ShoppingScreen() {
       if (data && data.length) out.push({ key: s.id, title: s.name, data });
     }
     const none = byShop.get('__none__');
-    if (none && none.length) out.push({ key: '__none__', title: 'No shop', data: none });
+    if (none && none.length) out.push({ key: '__none__', title: t('shoppingList.noShop'), data: none });
     return out;
-  }, [items, shops]);
+  }, [items, shops, t]);
 
   if (!familyId || !currentUid) {
     return (
       <View style={styles.container}>
-        <Text style={styles.emptyText}>Loading…</Text>
+        <Text style={styles.emptyText}>{t('common.loading')}</Text>
       </View>
     );
   }
@@ -137,7 +139,7 @@ export default function ShoppingScreen() {
       const result = await receiptOcrService.recognize(file);
       setScanResult(result);
     } catch (e) {
-      Alert.alert('Could not read receipt', (e as Error)?.message ?? 'Please try a clearer photo.');
+      Alert.alert(t('receiptReview.couldNotRead'), (e as Error)?.message ?? t('receiptReview.tryClearer'));
     } finally {
       setScanning(false);
     }
@@ -188,7 +190,7 @@ export default function ShoppingScreen() {
     const qtyLabel =
       item.quantity != null ? `${item.quantity}${item.unit && item.unit !== 'pcs' ? ` ${item.unit}` : item.unit === 'pcs' ? ' pcs' : ''}` : null;
     const adder = item.addedBy ? memberByUid[item.addedBy] : null;
-    const adderName = adder ? adder.name : item.addedBy === currentUid ? 'You' : null;
+    const adderName = adder ? adder.name : item.addedBy === currentUid ? t('shoppingList.you') : null;
     return (
       <Pressable
         onPress={() => setEditTarget(item)}
@@ -216,7 +218,7 @@ export default function ShoppingScreen() {
           {qtyLabel || item.neededBy ? (
             <View style={styles.metaRow}>
               {qtyLabel ? <Text style={styles.metaText}>{qtyLabel}</Text> : null}
-              {item.neededBy ? <Text style={styles.metaText}>· by {formatNeededBy(item.neededBy)}</Text> : null}
+              {item.neededBy ? <Text style={styles.metaText}>· {t('shoppingList.by', { date: formatNeededBy(item.neededBy) })}</Text> : null}
             </View>
           ) : null}
         </View>
@@ -250,7 +252,7 @@ export default function ShoppingScreen() {
             style={[styles.filterChip, activeShopId === null && styles.filterChipActive]}
             onPress={() => dispatch(setActiveShop(null))}
           >
-            <Text style={[styles.filterChipText, activeShopId === null && styles.filterChipTextActive]}>All</Text>
+            <Text style={[styles.filterChipText, activeShopId === null && styles.filterChipTextActive]}>{t('shoppingList.all')}</Text>
           </Pressable>
           {shops.map((s) => (
             <Pressable
@@ -261,12 +263,12 @@ export default function ShoppingScreen() {
               <Text style={[styles.filterChipText, activeShopId === s.id && styles.filterChipTextActive]}>{s.name}</Text>
             </Pressable>
           ))}
-          <Pressable style={styles.manageChip} onPress={() => setManageOpen(true)} accessibilityLabel="Manage shops">
-            <Text style={styles.manageChipText}>⚙ Manage</Text>
+          <Pressable style={styles.manageChip} onPress={() => setManageOpen(true)} accessibilityLabel={t('manageShops.title')}>
+            <Text style={styles.manageChipText}>⚙ {t('shoppingList.manage')}</Text>
           </Pressable>
           {Platform.OS === 'web' ? (
-            <Pressable style={styles.manageChip} onPress={handleScan} accessibilityLabel="Scan a receipt">
-              <Text style={styles.manageChipText}>🧾 Scan receipt</Text>
+            <Pressable style={styles.manageChip} onPress={handleScan} accessibilityLabel={t('shoppingList.scanReceipt')}>
+              <Text style={styles.manageChipText}>🧾 {t('shoppingList.scanReceipt')}</Text>
             </Pressable>
           ) : null}
         </ScrollView>
@@ -290,9 +292,9 @@ export default function ShoppingScreen() {
             <View style={styles.empty}>
               <Text style={styles.emptyEmoji}>🛒</Text>
               <Text style={styles.emptyText}>
-                {activeShopId ? 'Nothing for this shop yet.' : 'Your shopping list is empty.'}
+                {activeShopId ? t('shoppingList.emptyShop') : t('shoppingList.emptyAll')}
               </Text>
-              <Text style={styles.emptyHint}>Tap + to add the first item.</Text>
+              <Text style={styles.emptyHint}>{t('shoppingList.emptyHint')}</Text>
             </View>
           }
         />
@@ -301,7 +303,7 @@ export default function ShoppingScreen() {
       <Pressable
         style={styles.fab}
         onPress={() => setAddOpen(true)}
-        accessibilityLabel="Add shopping item"
+        accessibilityLabel={t('addItem.addTitle')}
         accessibilityRole="button"
       >
         <Text style={styles.fabText}>+</Text>
@@ -349,7 +351,7 @@ export default function ShoppingScreen() {
       {scanning ? (
         <View style={styles.scanOverlay}>
           <ActivityIndicator size="large" color={colors.primary} />
-          <Text style={styles.scanOverlayText}>Reading receipt… (on your device)</Text>
+          <Text style={styles.scanOverlayText}>{t('spending.reading')} {t('spending.onDevice')}</Text>
         </View>
       ) : null}
     </View>

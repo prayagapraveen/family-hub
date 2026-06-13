@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, ScrollView, Pressable, TextInput as RNTextInput, Platform } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
 import { selectFamilyId } from '../../store/slices/familySlice';
 import { selectShops } from '../../store/slices/shopsSlice';
@@ -29,6 +30,7 @@ interface AddedRef {
  * "Added now" strip you can undo. Items default to title-only for speed.
  */
 export function QuickAddShoppingPanel({ onClose }: Props) {
+  const { t } = useTranslation();
   const dispatch = useAppDispatch();
   const familyId = useAppSelector(selectFamilyId);
   const currentUid = useAppSelector((state) => state.auth.user?.uid);
@@ -72,8 +74,8 @@ export function QuickAddShoppingPanel({ onClose }: Props) {
   return (
     <>
       <View style={styles.header}>
-        <Text style={styles.headerTitle}>Add to shopping list</Text>
-        <Pressable onPress={onClose} style={styles.closeBtn} accessibilityRole="button" accessibilityLabel="Close modal">
+        <Text style={styles.headerTitle}>{t('quickAddShop.title')}</Text>
+        <Pressable onPress={onClose} style={styles.closeBtn} accessibilityRole="button" accessibilityLabel={t('common.close')}>
           <Text style={styles.closeText}>×</Text>
         </Pressable>
       </View>
@@ -82,13 +84,13 @@ export function QuickAddShoppingPanel({ onClose }: Props) {
         {/* Optional shop tag applied to items added next */}
         {shops.length > 0 ? (
           <View style={styles.section}>
-            <Text style={styles.sectionLabel}>Shop (optional)</Text>
+            <Text style={styles.sectionLabel}>{t('quickAddShop.shopOptional')}</Text>
             <View style={styles.chipsRow}>
               <Pressable
                 style={[styles.chip, shopId === null && styles.chipActive]}
                 onPress={() => setShopId(null)}
               >
-                <Text style={[styles.chipText, shopId === null && styles.chipTextActive]}>Any</Text>
+                <Text style={[styles.chipText, shopId === null && styles.chipTextActive]}>{t('quickAddShop.any')}</Text>
               </Pressable>
               {shops.map((s) => (
                 <Pressable
@@ -104,28 +106,28 @@ export function QuickAddShoppingPanel({ onClose }: Props) {
         ) : null}
 
         {/* Item input — Enter adds and clears for the next */}
-        <Text style={styles.sectionLabel}>Item</Text>
+        <Text style={styles.sectionLabel}>{t('quickAddShop.item')}</Text>
         <View style={styles.addRow}>
           <RNTextInput
             style={styles.input}
             value={text}
             onChangeText={setText}
-            placeholder="Type an item, press Enter"
+            placeholder={t('quickAddShop.placeholder')}
             placeholderTextColor={colors.textDisabled}
             autoFocus
             maxLength={80}
             returnKeyType="done"
             blurOnSubmit={false}
             onSubmitEditing={() => addItem(text)}
-            accessibilityLabel="Shopping item"
+            accessibilityLabel={t('quickAddShop.item')}
           />
-          <Button title="Add" onPress={() => addItem(text)} size="sm" disabled={busy || !text.trim()} />
+          <Button title={t('common.add')} onPress={() => addItem(text)} size="sm" disabled={busy || !text.trim()} />
         </View>
 
         {/* Frequently-added presets — tap to add instantly */}
         {presets.length > 0 ? (
           <View style={styles.section}>
-            <Text style={styles.sectionLabel}>Quick items</Text>
+            <Text style={styles.sectionLabel}>{t('quickAddShop.quickItems')}</Text>
             <View style={styles.chipsRow}>
               {presets.map((p) => (
                 <Pressable key={p.id} style={styles.presetChip} onPress={() => addItem(p.name)}>
@@ -139,12 +141,12 @@ export function QuickAddShoppingPanel({ onClose }: Props) {
         {/* Running list of what was added in this session */}
         {added.length > 0 ? (
           <View style={styles.section}>
-            <Text style={styles.sectionLabel}>Added now ({added.length})</Text>
+            <Text style={styles.sectionLabel}>{t('quickAddShop.addedNow', { count: added.length })}</Text>
             <View style={styles.chipsRow}>
               {added.map((a) => (
                 <View key={a.id} style={styles.addedChip}>
                   <Text style={styles.addedChipText} numberOfLines={1}>{a.title}</Text>
-                  <Pressable onPress={() => undo(a)} hitSlop={8} accessibilityRole="button" accessibilityLabel={`Undo ${a.title}`}>
+                  <Pressable onPress={() => undo(a)} hitSlop={8} accessibilityRole="button" accessibilityLabel={a.title}>
                     <Text style={styles.addedChipX}>×</Text>
                   </Pressable>
                 </View>
@@ -156,7 +158,7 @@ export function QuickAddShoppingPanel({ onClose }: Props) {
 
       <View style={styles.footer}>
         <View style={{ flex: 1 }} />
-        <Button title="Done" onPress={onClose} />
+        <Button title={t('common.done')} onPress={onClose} />
       </View>
     </>
   );

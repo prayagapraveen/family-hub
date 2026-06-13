@@ -38,6 +38,61 @@
     "title": "Sprache",
     "subtitle": "App-Sprache wählen"
   },
+  "shoppingList": {
+    "all": "Alle",
+    "manage": "Verwalten",
+    "scanReceipt": "Beleg scannen",
+    "addedBy": "hinzugefügt von {{name}}",
+    "you": "Sie",
+    "emptyAll": "Ihre Einkaufsliste ist leer.",
+    "emptyShop": "Noch nichts für dieses Geschäft.",
+    "emptyHint": "Tippen Sie auf +, um den ersten Artikel hinzuzufügen.",
+    "noShop": "Kein Geschäft",
+    "by": "bis {{date}}"
+  },
+  "addItem": {
+    "addTitle": "Artikel hinzufügen",
+    "editTitle": "Artikel bearbeiten",
+    "itemLabel": "Artikel *",
+    "itemPlaceholder": "z. B. Milch",
+    "quantity": "Menge",
+    "shop": "Geschäft",
+    "needBy": "Benötigt bis (optional)",
+    "datePlaceholder": "JJJJ-MM-TT",
+    "notes": "Notizen (optional)",
+    "notesPlaceholder": "z. B. die Bio-Variante",
+    "added": "„{{name}}“ hinzugefügt ✓",
+    "errName": "Artikelname ist erforderlich.",
+    "errDate": "Datum muss JJJJ-MM-TT sein oder leer bleiben.",
+    "errQty": "Menge muss eine positive Zahl sein oder leer bleiben."
+  },
+  "manageShops": {
+    "title": "Geschäfte verwalten",
+    "addPlaceholder": "Geschäft hinzufügen (z. B. Aldi)",
+    "remove": "Entfernen",
+    "removeTitle": "Geschäft entfernen",
+    "removeMsg": "„{{name}}“ entfernen? Zugeordnete Artikel bleiben in der Liste, verlieren aber die Zuordnung.",
+    "empty": "Noch keine Geschäfte. Oben eines hinzufügen."
+  },
+  "receiptReview": {
+    "title": "Gescannte Artikel prüfen",
+    "couldNotRead": "Dieser Beleg konnte nicht gelesen werden.",
+    "tryClearer": "Versuchen Sie ein klareres Foto oder fügen Sie Artikel manuell hinzu.",
+    "addManually": "Manuell hinzufügen",
+    "shop": "Geschäft",
+    "none": "Keines",
+    "itemsSelected": "Artikel ({{count}} ausgewählt)",
+    "addN": "{{count}} hinzufügen"
+  },
+  "quickAddShop": {
+    "title": "Zur Einkaufsliste hinzufügen",
+    "shopOptional": "Geschäft (optional)",
+    "any": "Beliebig",
+    "item": "Artikel",
+    "placeholder": "Artikel eingeben, Enter drücken",
+    "quickItems": "Schnellartikel",
+    "addedNow": "Gerade hinzugefügt ({{count}})"
+  },
   "spending": {
     "title": "Ausgaben",
     "insights": "Einblicke",

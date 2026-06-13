@@ -54,7 +54,9 @@
       "Bash(curl -s -o /tmp/fh_b8.js -w '%{http_code}' 'http://localhost:8081/node_modules/expo/AppEntry.bundle?platform=web&dev=true&hot=false&lazy=true&transform.engine=hermes&transform.routerRoot=src%2Fapp&unstable_transformProfile=hermes-stable' --max-time 300)",
       "Bash(curl -s -o /tmp/fhd.js -w '%{http_code}' 'http://localhost:8081/node_modules/expo/AppEntry.bundle?platform=web&dev=true&hot=false&lazy=true&transform.engine=hermes&transform.routerRoot=src%2Fapp&unstable_transformProfile=hermes-stable' --max-time 300)",
       "Bash(find \"C:\\\\\\\\dev\\\\\\\\BillsToTest\" -iname \"*191*\")",
-      "Bash(find \"C:\\\\\\\\dev\\\\\\\\BillsToTest\" -iname \"*.pdf\")"
+      "Bash(find \"C:\\\\\\\\dev\\\\\\\\BillsToTest\" -iname \"*.pdf\")",
+      "PowerShell(npx jest __tests__/i18n/locales.test.ts 2>&1 | Select-Object -Last 25)",
+      "PowerShell(git *)"
     ]
   }
 }

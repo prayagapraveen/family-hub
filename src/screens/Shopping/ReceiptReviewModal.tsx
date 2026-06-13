@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, Modal, Pressable, ScrollView, TextInput as RNTextInput, Platform } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import type { Shop, QuantityUnit } from '../../types/shopping';
 import { UNIT_OPTIONS } from '../../types/shopping';
 import type { ExtractedReceipt } from '../../types/receipt';
@@ -35,6 +36,7 @@ interface Props {
 const UNIT_CYCLE: (QuantityUnit | null)[] = [null, ...UNIT_OPTIONS];
 
 export default function ReceiptReviewModal({ visible, receipt, shops, onClose, onImport, onAddManually }: Props) {
+  const { t } = useTranslation();
   const [rows, setRows] = useState<Row[]>([]);
   const [shopId, setShopId] = useState<string | null>(null);
   const [createShop, setCreateShop] = useState<string | null>(null);
@@ -87,21 +89,21 @@ export default function ReceiptReviewModal({ visible, receipt, shops, onClose, o
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <Pressable style={styles.backdrop} onPress={onClose}>
         <Pressable style={styles.card} onPress={(e) => e.stopPropagation()}>
-          <Text style={styles.heading}>Review scanned items</Text>
+          <Text style={styles.heading}>{t('receiptReview.title')}</Text>
 
           {isEmpty ? (
             <View style={styles.emptyBox}>
-              <Text style={styles.emptyText}>Couldn’t read this receipt.</Text>
-              <Text style={styles.emptyHint}>Try a clearer photo, or add items manually.</Text>
+              <Text style={styles.emptyText}>{t('receiptReview.couldNotRead')}</Text>
+              <Text style={styles.emptyHint}>{t('receiptReview.tryClearer')}</Text>
               <View style={styles.emptyActions}>
-                <Button title="Close" onPress={onClose} variant="outline" />
-                <Button title="Add manually" onPress={onAddManually} />
+                <Button title={t('common.close')} onPress={onClose} variant="outline" />
+                <Button title={t('receiptReview.addManually')} onPress={onAddManually} />
               </View>
             </View>
           ) : (
             <>
               {/* Shop selector */}
-              <Text style={styles.label}>Shop</Text>
+              <Text style={styles.label}>{t('receiptReview.shop')}</Text>
               <View style={styles.chipsRow}>
                 <Pressable
                   style={[styles.shopChip, shopId === null && !createShop && styles.shopChipActive]}
@@ -110,7 +112,7 @@ export default function ReceiptReviewModal({ visible, receipt, shops, onClose, o
                     setCreateShop(null);
                   }}
                 >
-                  <Text style={[styles.shopChipText, shopId === null && !createShop && styles.shopChipTextActive]}>None</Text>
+                  <Text style={[styles.shopChipText, shopId === null && !createShop && styles.shopChipTextActive]}>{t('receiptReview.none')}</Text>
                 </Pressable>
                 {shops.map((s) => (
                   <Pressable
@@ -132,7 +134,7 @@ export default function ReceiptReviewModal({ visible, receipt, shops, onClose, o
               </View>
 
               {/* Items */}
-              <Text style={styles.label}>Items ({checkedCount} selected)</Text>
+              <Text style={styles.label}>{t('receiptReview.itemsSelected', { count: checkedCount })}</Text>
               <ScrollView style={styles.rows} contentContainerStyle={{ paddingBottom: spacing.sm }}>
                 {rows.map((r, i) => (
                   <View key={i} style={styles.row}>
@@ -148,19 +150,19 @@ export default function ReceiptReviewModal({ visible, receipt, shops, onClose, o
                     <RNTextInput
                       style={[styles.input, styles.nameInput]}
                       value={r.name}
-                      onChangeText={(t) => setRow(i, { name: t })}
-                      placeholder="Item"
+                      onChangeText={(v) => setRow(i, { name: v })}
+                      placeholder={t('billReview.itemPlaceholder')}
                       placeholderTextColor={colors.textDisabled}
                     />
                     <RNTextInput
                       style={[styles.input, styles.qtyInput]}
                       value={r.quantity}
-                      onChangeText={(t) => setRow(i, { quantity: t })}
+                      onChangeText={(v) => setRow(i, { quantity: v })}
                       placeholder="—"
                       placeholderTextColor={colors.textDisabled}
                       keyboardType="numeric"
                     />
-                    <Pressable style={styles.unitPill} onPress={() => cycleUnit(i)} accessibilityLabel="Cycle unit">
+                    <Pressable style={styles.unitPill} onPress={() => cycleUnit(i)} accessibilityLabel={t('addItem.quantity')}>
                       <Text style={styles.unitText}>{r.unit ?? '—'}</Text>
                     </Pressable>
                   </View>
@@ -169,10 +171,10 @@ export default function ReceiptReviewModal({ visible, receipt, shops, onClose, o
 
               <View style={styles.actions}>
                 <View style={styles.actionItem}>
-                  <Button title="Cancel" onPress={onClose} variant="outline" fullWidth />
+                  <Button title={t('common.cancel')} onPress={onClose} variant="outline" fullWidth />
                 </View>
                 <View style={styles.actionItem}>
-                  <Button title={`Add ${checkedCount}`} onPress={submit} fullWidth disabled={checkedCount === 0} />
+                  <Button title={t('receiptReview.addN', { count: checkedCount })} onPress={submit} fullWidth disabled={checkedCount === 0} />
                 </View>
               </View>
             </>

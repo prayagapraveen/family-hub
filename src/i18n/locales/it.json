@@ -38,6 +38,61 @@
     "title": "Lingua",
     "subtitle": "Scegli la lingua dell'app"
   },
+  "shoppingList": {
+    "all": "Tutti",
+    "manage": "Gestisci",
+    "scanReceipt": "Scansiona scontrino",
+    "addedBy": "aggiunto da {{name}}",
+    "you": "Tu",
+    "emptyAll": "La tua lista della spesa è vuota.",
+    "emptyShop": "Ancora niente per questo negozio.",
+    "emptyHint": "Tocca + per aggiungere il primo articolo.",
+    "noShop": "Nessun negozio",
+    "by": "entro {{date}}"
+  },
+  "addItem": {
+    "addTitle": "Aggiungi articolo",
+    "editTitle": "Modifica articolo",
+    "itemLabel": "Articolo *",
+    "itemPlaceholder": "es. Latte",
+    "quantity": "Quantità",
+    "shop": "Negozio",
+    "needBy": "Serve entro (facoltativo)",
+    "datePlaceholder": "AAAA-MM-GG",
+    "notes": "Note (facoltativo)",
+    "notesPlaceholder": "es. quello biologico",
+    "added": "Aggiunto «{{name}}» ✓",
+    "errName": "Il nome dell'articolo è obbligatorio.",
+    "errDate": "La data deve essere AAAA-MM-GG oppure lascia vuoto.",
+    "errQty": "La quantità deve essere un numero positivo oppure lascia vuoto."
+  },
+  "manageShops": {
+    "title": "Gestisci negozi",
+    "addPlaceholder": "Aggiungi un negozio (es. Aldi)",
+    "remove": "Rimuovi",
+    "removeTitle": "Rimuovi negozio",
+    "removeMsg": "Rimuovere «{{name}}»? Gli articoli associati restano nella lista ma perdono l'associazione.",
+    "empty": "Ancora nessun negozio. Aggiungine uno sopra."
+  },
+  "receiptReview": {
+    "title": "Controlla gli articoli scansionati",
+    "couldNotRead": "Impossibile leggere questo scontrino.",
+    "tryClearer": "Prova una foto più nitida o aggiungi gli articoli manualmente.",
+    "addManually": "Aggiungi manualmente",
+    "shop": "Negozio",
+    "none": "Nessuno",
+    "itemsSelected": "Articoli ({{count}} selezionati)",
+    "addN": "Aggiungi {{count}}"
+  },
+  "quickAddShop": {
+    "title": "Aggiungi alla lista della spesa",
+    "shopOptional": "Negozio (facoltativo)",
+    "any": "Qualsiasi",
+    "item": "Articolo",
+    "placeholder": "Digita un articolo, premi Invio",
+    "quickItems": "Articoli rapidi",
+    "addedNow": "Aggiunti ora ({{count}})"
+  },
   "spending": {
     "title": "Spese",
     "insights": "Analisi",

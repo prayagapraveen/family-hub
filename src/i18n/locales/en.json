@@ -38,6 +38,61 @@
     "title": "Language",
     "subtitle": "Choose the app language"
   },
+  "shoppingList": {
+    "all": "All",
+    "manage": "Manage",
+    "scanReceipt": "Scan receipt",
+    "addedBy": "added by {{name}}",
+    "you": "You",
+    "emptyAll": "Your shopping list is empty.",
+    "emptyShop": "Nothing for this shop yet.",
+    "emptyHint": "Tap + to add the first item.",
+    "noShop": "No shop",
+    "by": "by {{date}}"
+  },
+  "addItem": {
+    "addTitle": "Add item",
+    "editTitle": "Edit item",
+    "itemLabel": "Item *",
+    "itemPlaceholder": "e.g. Milk",
+    "quantity": "Quantity",
+    "shop": "Shop",
+    "needBy": "Need by (optional)",
+    "datePlaceholder": "YYYY-MM-DD",
+    "notes": "Notes (optional)",
+    "notesPlaceholder": "e.g. the organic one",
+    "added": "Added “{{name}}” ✓",
+    "errName": "Item name is required.",
+    "errDate": "Need-by date must be YYYY-MM-DD, or leave it empty.",
+    "errQty": "Quantity must be a positive number, or leave it empty."
+  },
+  "manageShops": {
+    "title": "Manage shops",
+    "addPlaceholder": "Add a shop (e.g. Aldi)",
+    "remove": "Remove",
+    "removeTitle": "Remove shop",
+    "removeMsg": "Remove \"{{name}}\"? Items tagged to it stay on the list but become untagged.",
+    "empty": "No shops yet. Add one above."
+  },
+  "receiptReview": {
+    "title": "Review scanned items",
+    "couldNotRead": "Couldn’t read this receipt.",
+    "tryClearer": "Try a clearer photo, or add items manually.",
+    "addManually": "Add manually",
+    "shop": "Shop",
+    "none": "None",
+    "itemsSelected": "Items ({{count}} selected)",
+    "addN": "Add {{count}}"
+  },
+  "quickAddShop": {
+    "title": "Add to shopping list",
+    "shopOptional": "Shop (optional)",
+    "any": "Any",
+    "item": "Item",
+    "placeholder": "Type an item, press Enter",
+    "quickItems": "Quick items",
+    "addedNow": "Added now ({{count}})"
+  },
   "spending": {
     "title": "Spending",
     "insights": "Insights",

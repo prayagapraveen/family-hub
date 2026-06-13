@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, Modal, Pressable, ScrollView, TextInput as RNTextInput, Platform, Alert } from 'react-native';
+import { View, Text, StyleSheet, Modal, Pressable, ScrollView, TextInput as RNTextInput, Platform } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import type { Shop } from '../../types/shopping';
 import Button from '../../components/common/Button';
+import { confirmDestructive } from '../../utils/confirm';
 import { colors } from '../../theme/colors';
 import { spacing, borderRadius } from '../../theme/spacing';
 import { typography } from '../../theme/typography';
@@ -17,6 +19,7 @@ interface Props {
 }
 
 export default function ManageShopsModal({ visible, onClose, shops, onAdd, onRename, onRemove }: Props) {
+  const { t } = useTranslation();
   const [newName, setNewName] = useState('');
   const [drafts, setDrafts] = useState<Record<string, string>>({});
 
@@ -33,13 +36,11 @@ export default function ManageShopsModal({ visible, onClose, shops, onAdd, onRen
   };
 
   const confirmRemove = (shop: Shop) => {
-    Alert.alert(
-      'Remove shop',
-      `Remove "${shop.name}"? Items tagged to it stay on the list but become untagged.`,
-      [
-        { text: 'Keep', style: 'cancel' },
-        { text: 'Remove', style: 'destructive', onPress: () => onRemove(shop) },
-      ],
+    confirmDestructive(
+      t('manageShops.removeTitle'),
+      t('manageShops.removeMsg', { name: shop.name }),
+      () => onRemove(shop),
+      t('manageShops.remove'),
     );
   };
 
@@ -48,20 +49,20 @@ export default function ManageShopsModal({ visible, onClose, shops, onAdd, onRen
       <Pressable style={styles.backdrop} onPress={onClose}>
         <Pressable style={styles.card} onPress={(e) => e.stopPropagation()}>
           <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-            <Text style={styles.heading}>Manage shops</Text>
+            <Text style={styles.heading}>{t('manageShops.title')}</Text>
 
             <View style={styles.addRow}>
               <RNTextInput
                 style={[styles.input, { flex: 1 }]}
                 value={newName}
                 onChangeText={setNewName}
-                placeholder="Add a shop (e.g. Aldi)"
+                placeholder={t('manageShops.addPlaceholder')}
                 placeholderTextColor={colors.textDisabled}
                 maxLength={40}
                 onSubmitEditing={add}
-                accessibilityLabel="New shop name"
+                accessibilityLabel={t('manageShops.addPlaceholder')}
               />
-              <Button title="Add" onPress={add} size="sm" />
+              <Button title={t('common.add')} onPress={add} size="sm" />
             </View>
 
             {shops.map((shop) => (
@@ -69,27 +70,27 @@ export default function ManageShopsModal({ visible, onClose, shops, onAdd, onRen
                 <RNTextInput
                   style={[styles.input, { flex: 1 }]}
                   value={drafts[shop.id] ?? shop.name}
-                  onChangeText={(t) => setDrafts((d) => ({ ...d, [shop.id]: t }))}
+                  onChangeText={(v) => setDrafts((d) => ({ ...d, [shop.id]: v }))}
                   onBlur={() => commitRename(shop)}
                   onSubmitEditing={() => commitRename(shop)}
                   maxLength={40}
-                  accessibilityLabel={`Shop ${shop.name}`}
+                  accessibilityLabel={shop.name}
                 />
                 <Pressable
                   onPress={() => confirmRemove(shop)}
                   accessibilityRole="button"
-                  accessibilityLabel={`Remove ${shop.name}`}
+                  accessibilityLabel={t('manageShops.remove')}
                   style={styles.removeBtn}
                 >
-                  <Text style={styles.removeText}>Remove</Text>
+                  <Text style={styles.removeText}>{t('manageShops.remove')}</Text>
                 </Pressable>
               </View>
             ))}
 
-            {shops.length === 0 ? <Text style={styles.empty}>No shops yet. Add one above.</Text> : null}
+            {shops.length === 0 ? <Text style={styles.empty}>{t('manageShops.empty')}</Text> : null}
 
             <View style={styles.doneRow}>
-              <Button title="Done" onPress={onClose} variant="outline" fullWidth />
+              <Button title={t('common.done')} onPress={onClose} variant="outline" fullWidth />
             </View>
           </ScrollView>
         </Pressable>

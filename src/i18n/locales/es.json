@@ -38,6 +38,61 @@
     "title": "Idioma",
     "subtitle": "Elige el idioma de la app"
   },
+  "shoppingList": {
+    "all": "Todos",
+    "manage": "Gestionar",
+    "scanReceipt": "Escanear recibo",
+    "addedBy": "añadido por {{name}}",
+    "you": "Tú",
+    "emptyAll": "Tu lista de la compra está vacía.",
+    "emptyShop": "Nada para esta tienda todavía.",
+    "emptyHint": "Toca + para añadir el primer artículo.",
+    "noShop": "Sin tienda",
+    "by": "para el {{date}}"
+  },
+  "addItem": {
+    "addTitle": "Añadir artículo",
+    "editTitle": "Editar artículo",
+    "itemLabel": "Artículo *",
+    "itemPlaceholder": "p. ej. Leche",
+    "quantity": "Cantidad",
+    "shop": "Tienda",
+    "needBy": "Necesario antes de (opcional)",
+    "datePlaceholder": "AAAA-MM-DD",
+    "notes": "Notas (opcional)",
+    "notesPlaceholder": "p. ej. el orgánico",
+    "added": "Añadido «{{name}}» ✓",
+    "errName": "El nombre del artículo es obligatorio.",
+    "errDate": "La fecha debe ser AAAA-MM-DD, o déjala vacía.",
+    "errQty": "La cantidad debe ser un número positivo, o déjala vacía."
+  },
+  "manageShops": {
+    "title": "Gestionar tiendas",
+    "addPlaceholder": "Añadir una tienda (p. ej. Aldi)",
+    "remove": "Quitar",
+    "removeTitle": "Quitar tienda",
+    "removeMsg": "¿Quitar «{{name}}»? Los artículos asociados permanecen en la lista pero pierden la asociación.",
+    "empty": "Aún no hay tiendas. Añade una arriba."
+  },
+  "receiptReview": {
+    "title": "Revisar artículos escaneados",
+    "couldNotRead": "No se pudo leer este recibo.",
+    "tryClearer": "Prueba con una foto más nítida o añade los artículos manualmente.",
+    "addManually": "Añadir manualmente",
+    "shop": "Tienda",
+    "none": "Ninguna",
+    "itemsSelected": "Artículos ({{count}} seleccionados)",
+    "addN": "Añadir {{count}}"
+  },
+  "quickAddShop": {
+    "title": "Añadir a la lista de la compra",
+    "shopOptional": "Tienda (opcional)",
+    "any": "Cualquiera",
+    "item": "Artículo",
+    "placeholder": "Escribe un artículo, pulsa Intro",
+    "quickItems": "Artículos rápidos",
+    "addedNow": "Añadidos ahora ({{count}})"
+  },
   "spending": {
     "title": "Gastos",
     "insights": "Análisis",
