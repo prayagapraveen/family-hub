@@ -25,6 +25,7 @@ export interface PricePoint {
 export interface FlaggedBill {
   billId: string;
   storeName: string;
+  date: string;
   total: number;
   average: number; // the store's prior average this exceeded
 }
@@ -55,8 +56,12 @@ function aggregateItems(bills: Bill[]): Map<string, TopItem> {
     for (const it of b.items) {
       const key = it.normalizedName || normalizeTitle(it.name);
       const cur = map.get(key) ?? { name: it.name, normalizedName: key, total: 0, count: 0 };
+      // `count` = units bought: sum the integer quantity (Menge) when present,
+      // else one per occurrence (weight/volume items count as a single buy).
+      const units =
+        typeof it.quantity === 'number' && Number.isInteger(it.quantity) && it.quantity > 0 ? it.quantity : 1;
       cur.total += typeof it.price === 'number' ? it.price : 0;
-      cur.count += 1;
+      cur.count += units;
       map.set(key, cur);
     }
   }
@@ -109,7 +114,7 @@ export function flagHighBills(
     if (prior.length < minPrior) continue;
     const average = prior.reduce((s, o) => s + o.total, 0) / prior.length;
     if (average > 0 && b.total > factor * average) {
-      flagged.push({ billId: b.id, storeName: b.storeName, total: b.total, average });
+      flagged.push({ billId: b.id, storeName: b.storeName, date: b.purchasedAt, total: b.total, average });
     }
   }
   return flagged;

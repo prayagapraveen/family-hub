@@ -70,6 +70,13 @@ describe('topCosts / topRepeated', () => {
     expect(top[0].name).toBe('Milk');
     expect(top[0].count).toBe(3);
   });
+
+  it('counts the quantity (Menge) toward units bought', () => {
+    const qtyItem: BillItem = { name: 'Joghurt Nature', normalizedName: 'joghurt nature', quantity: 4, unit: null, price: 12.4 };
+    const top = topRepeated([bill({ id: 'y', purchasedAt: '2026-06-12', total: 12.4, items: [qtyItem] })], 5);
+    expect(top[0].count).toBe(4); // 4 yogurts, not 1 line
+    expect(top[0].total).toBe(12.4);
+  });
 });
 
 describe('priceHistory', () => {
