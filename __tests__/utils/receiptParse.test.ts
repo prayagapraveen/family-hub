@@ -103,6 +103,37 @@ describe('parseReceiptText', () => {
     expect(total).toBe(4.45);
   });
 
+  it('drops Zwischentotal and Cumulus bonus points (over-total validation)', () => {
+    const text = [
+      'GENOSSENSCHAFT MIGROS ZÜRICH',
+      'MM Seebach',
+      'Artikelbezeichnung Menge Preis Gespart Total #',
+      'Bio Fairtrade Ingwer 0.140 7.50 1.05 1',
+      'Bio Vollmilch 3.9%Fett 1 2.00 2.00 1',
+      'Joghurt Nature 3 3.10 9.30 1',
+      'Oreo Original 4x44g 1 3.95 3.95 1',
+      'Nakd Berry Delight 1 1.95 1.95 1',
+      'Zwischentotal 20.15',
+      'Cumulus Bonuspunkte',
+      ' +3xPkt.Ges.Sort. 60.45',
+      'Total CHF 20.15',
+      'Visa 20.15',
+      '12.05.2026 18:45',
+    ].join('\n');
+    const { items, total, date } = parseReceiptText(text);
+    expect(total).toBe(20.15);
+    expect(date).toBe('2026-05-12');
+    expect(items.map((i) => i.name)).toEqual([
+      'Bio Fairtrade Ingwer',
+      'Bio Vollmilch 3.9%Fett',
+      'Joghurt Nature',
+      'Oreo Original 4x44g',
+      'Nakd Berry Delight',
+    ]);
+    // No bonus-points line leaked in and nothing exceeds the total.
+    expect(items.every((i) => i.price == null || i.price <= total!)).toBe(true);
+  });
+
   it('does not drop items that merely contain payment-ish substrings', () => {
     const names = parseReceiptText('Mars Bar 1.50\nFondue 8.90\nTeller 12.00').items.map((i) => i.name);
     expect(names).toEqual(['Mars Bar', 'Fondue', 'Teller']);

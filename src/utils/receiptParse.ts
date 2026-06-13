@@ -27,6 +27,7 @@ const NON_ITEM_WORDS = new Set([
   'maestro', 'twint', 'balance', 'due', 'loyalty', 'points', 'punkte', 'punktestand', 'cumulus',
   'erhaltene', 'eft', 'buchung', 'rabatt', 'discount', 'rounding', 'rundung', 'thank', 'danke',
   'merci', 'receipt', 'quittung', 'beleg', 'tel', 'datum', 'uhr', 'cashier', 'kasse', 'filiale',
+  'zwischentotal', 'bonuspunkte', 'bonus', 'pkt',
 ]);
 // Substrings that mark a non-item line regardless of tokenization (URLs).
 const NON_ITEM_SUBSTR = ['http', 'www'];
@@ -76,7 +77,9 @@ function detectDate(lines: string[]): string | null {
   return null;
 }
 // Quantity + unit anywhere in the line, e.g. "1.230 kg", "0,5 L", "500 ml".
-const QTY_UNIT = /(\d+(?:[.,]\d+)?)\s*(kg|g|gr|ml|lt|ltr|l|stk|stck|pcs|pc|pkg|pk|pack)\b/i;
+// The number must start at a token boundary so pack sizes inside a product name
+// (e.g. "Oreo 4x44g") are not mistaken for a quantity.
+const QTY_UNIT = /(?:^|\s)(\d+(?:[.,]\d+)?)\s*(kg|g|gr|ml|lt|ltr|l|stk|stck|pcs|pc|pkg|pk|pack)\b/i;
 // Leading multiplier, e.g. "2 x Milk", "3x Eggs".
 const LEADING_MULTIPLIER = /^(\d+)\s*[x×*]\s*(\S.*)$/i;
 
@@ -112,6 +115,7 @@ const toNumber = (s: string): number => parseFloat(s.replace(',', '.'));
 function isNonItem(line: string): boolean {
   if (PRICE_ONLY.test(line)) return true;
   if (!HAS_LETTER.test(line)) return true; // digits/punctuation only
+  if (line.trim().startsWith('+')) return true; // bonus/points additions ("+3xPkt…")
   if (MASKED_CARD.test(line) || LONG_DIGITS.test(line)) return true; // card/reference/barcode
   const lower = line.toLowerCase();
   if (NON_ITEM_SUBSTR.some((s) => lower.includes(s))) return true;
@@ -238,7 +242,7 @@ export function parseReceiptText(text: string): ExtractedReceipt {
   let stopIndex = lines.length;
   for (let i = 0; i < lines.length; i++) {
     const tokens = lines[i].toLowerCase().split(/[^a-zà-ÿ]+/).filter(Boolean);
-    if (tokens.includes('subtotal') || tokens.includes('zwischensumme')) continue;
+    if (tokens.includes('subtotal') || tokens.includes('zwischensumme') || tokens.includes('zwischentotal')) continue;
     if (tokens.some((t) => TOTAL_WORDS.has(t)) && AMOUNT.test(lines[i])) {
       stopIndex = i;
       break;
@@ -258,5 +262,11 @@ export function parseReceiptText(text: string): ExtractedReceipt {
     if (item && (item.price == null || item.price > 0)) items.push(item);
   });
 
-  return { shopName, items, total: detectTotal(lines), date: detectDate(lines) };
+  const total = detectTotal(lines);
+  // Validation: no single item can cost more than the whole bill — drops
+  // mis-read lines like bonus points ("+3xPkt … 60.45" on a 20.15 bill).
+  const validItems =
+    total != null ? items.filter((it) => it.price == null || it.price <= total + 0.001) : items;
+
+  return { shopName, items: validItems, total, date: detectDate(lines) };
 }
