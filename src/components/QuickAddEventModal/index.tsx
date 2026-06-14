@@ -24,9 +24,6 @@ import { typography } from '../../theme/typography';
 import { shadows } from '../../theme/shadows';
 import { ATTENDEE_ALL, ATTENDEE_SELF } from '../../utils/constants';
 import { resolveAttendee } from '../../utils/attendees';
-import { QuickAddShoppingPanel } from './QuickAddShoppingPanel';
-
-type QuickAddMode = 'appointment' | 'shop';
 
 interface QuickAddEventModalProps {
   visible: boolean;
@@ -79,7 +76,6 @@ export function QuickAddEventModal({
   const members = useAppSelector((state) => state.family.members);
   const presets = useAppSelector((state) => state.titlePresets.presets);
 
-  const [mode, setMode] = useState<QuickAddMode>('appointment');
   const [title, setTitle] = useState('');
   const [detail, setDetail] = useState('');
   const [activePresetId, setActivePresetId] = useState<string | null>(null);
@@ -97,7 +93,6 @@ export function QuickAddEventModal({
   // Reset whenever the modal opens. Defaults derive from latest props.
   useEffect(() => {
     if (!visible) return;
-    setMode('appointment');
     setTitle('');
     setDetail('');
     setActivePresetId(null);
@@ -219,30 +214,6 @@ export function QuickAddEventModal({
           accessibilityRole="button"
         />
         <View style={sheetStyle}>
-          <View style={styles.modeToggle}>
-            {([
-              { key: 'appointment', label: t('quickAddEvent.modeAppointment') },
-              { key: 'shop', label: t('quickAddEvent.modeShop') },
-            ] as { key: QuickAddMode; label: string }[]).map((opt) => {
-              const active = mode === opt.key;
-              return (
-                <Pressable
-                  key={opt.key}
-                  onPress={() => setMode(opt.key)}
-                  style={[styles.modeBtn, active && styles.modeBtnActive]}
-                  accessibilityRole="button"
-                  accessibilityState={active ? { selected: true } : {}}
-                >
-                  <Text style={[styles.modeBtnText, active && styles.modeBtnTextActive]}>{opt.label}</Text>
-                </Pressable>
-              );
-            })}
-          </View>
-
-          {mode === 'shop' ? (
-            <QuickAddShoppingPanel onClose={onClose} />
-          ) : (
-          <>
           <View style={styles.header}>
             <View style={styles.headerTopRow}>
               <Text style={styles.headerTitle}>{t('quickAddEvent.newAppointmentFor')}</Text>
@@ -430,8 +401,6 @@ export function QuickAddEventModal({
             <View style={{ flex: 1 }} />
             <Button title={t('common.save')} onPress={handleSave} loading={submitting} disabled={submitting} />
           </View>
-          </>
-          )}
         </View>
       </KeyboardAvoidingView>
     </Modal>
@@ -468,22 +437,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
   },
-  modeToggle: {
-    flexDirection: 'row',
-    gap: spacing.xs,
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.md,
-  },
-  modeBtn: {
-    flex: 1,
-    alignItems: 'center',
-    paddingVertical: spacing.sm,
-    borderRadius: borderRadius.md,
-    backgroundColor: colors.surfaceVariant,
-  },
-  modeBtnActive: { backgroundColor: colors.primary },
-  modeBtnText: { ...typography.subtitle2, color: colors.textSecondary },
-  modeBtnTextActive: { color: colors.textOnPrimary },
   header: {
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.md,
