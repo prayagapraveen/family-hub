@@ -495,6 +495,9 @@
     "group_greens": "Verdure a foglia",
     "group_fruits": "Frutta",
     "group_vegetables": "Verdura",
+    "group_pulses": "Legumi",
+    "group_dairy": "Latticini",
+    "group_oil": "Olio",
     "group_junk": "Snack / dolci",
     "group_otherFood": "Altri alimentari"
   },

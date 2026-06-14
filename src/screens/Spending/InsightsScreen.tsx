@@ -17,7 +17,7 @@ import {
   type TopItem,
 } from '../../utils/spendingInsights';
 import { ResponsiveContainer } from '../../components/ResponsiveContainer';
-import { categorizeSpend, FOOD_GROUPS } from '../../utils/itemCategory';
+import { categorizeSpend, categorizeFoodItems, FOOD_GROUPS, type FoodGroup } from '../../utils/itemCategory';
 import { translateItemName } from '../../utils/billDictionary';
 import type { Language } from '../../i18n';
 import { format, parse, parseISO } from 'date-fns';
@@ -106,6 +106,7 @@ export default function InsightsScreen() {
   }, [bills, scope, cutoff7, cutoff30]);
 
   const categorySpend = useMemo(() => categorizeSpend(scopedBills), [scopedBills]);
+  const foodItems = useMemo(() => categorizeFoodItems(scopedBills), [scopedBills]);
   const costs = useMemo(() => topCosts(scopedBills, 5), [scopedBills]);
   const repeated = useMemo(() => topRepeated(scopedBills, 5), [scopedBills]);
   const histories = useMemo(() => {
@@ -149,6 +150,40 @@ export default function InsightsScreen() {
     );
   };
 
+  // Expandable food group: shows its items × times purchased when open.
+  const foodGroupRow = (g: FoodGroup) => {
+    const key = `cat:${g}`;
+    const open = expanded.has(key);
+    const amount = categorySpend.foodGroups[g];
+    const pct = categorySpend.food > 0 ? Math.round((amount / categorySpend.food) * 100) : 0;
+    const items = foodItems[g];
+    return (
+      <View key={g}>
+        <Pressable style={styles.catLine} onPress={() => toggle(key)} accessibilityRole="button">
+          <View style={styles.catLineHead}>
+            <Text style={styles.spendLabel} numberOfLines={1}>{open ? '▾ ' : '▸ '}{t(`insights.group_${g}`)}</Text>
+            <Text style={styles.spendValueSm}>{money(amount)} · {pct}%</Text>
+          </View>
+          <View style={styles.barTrack}><View style={[styles.barFill, { width: `${pct}%` }]} /></View>
+        </Pressable>
+        {open ? (
+          <View style={styles.history}>
+            {items.length ? (
+              items.map((it) => (
+                <View key={it.normalizedName} style={styles.histRow}>
+                  <Text style={styles.histLeft} numberOfLines={1}>{it.name} · ×{it.count}</Text>
+                  <Text style={styles.histPrice}>{money(it.total)}</Text>
+                </View>
+              ))
+            ) : (
+              <Text style={styles.histEmpty}>{t('insights.noItemsYet')}</Text>
+            )}
+          </View>
+        ) : null}
+      </View>
+    );
+  };
+
   const categoriesView = (
     <>
       <Card title={t('insights.foodVsNonFood')}>
@@ -166,9 +201,7 @@ export default function InsightsScreen() {
       </Card>
       {categorySpend.food > 0 ? (
         <Card title={t('insights.foodBreakdown')}>
-          {FOOD_GROUPS.filter((g) => categorySpend.foodGroups[g] > 0).map((g) =>
-            catRow(g, t(`insights.group_${g}`), categorySpend.foodGroups[g], categorySpend.food),
-          )}
+          {FOOD_GROUPS.filter((g) => categorySpend.foodGroups[g] > 0).map((g) => foodGroupRow(g))}
         </Card>
       ) : null}
     </>

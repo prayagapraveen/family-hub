@@ -1,4 +1,4 @@
-import { classifyItem, categorizeSpend, isFood } from '../../src/utils/itemCategory';
+import { classifyItem, categorizeSpend, categorizeFoodItems, isFood } from '../../src/utils/itemCategory';
 import type { Bill, BillItem } from '../../src/types/bill';
 
 const item = (name: string, price: number | null): BillItem => ({
@@ -29,7 +29,10 @@ describe('classifyItem', () => {
     expect(classifyItem('Rüebli')).toBe('vegetables');
     expect(classifyItem('Kopfsalat')).toBe('greens');
     expect(classifyItem('Schokolade')).toBe('junk');
-    expect(classifyItem('M-Classic Milch')).toBe('otherFood');
+    expect(classifyItem('M-Classic Milch')).toBe('dairy');
+    expect(classifyItem('Olivenöl')).toBe('oil');
+    expect(classifyItem('Linsen')).toBe('pulses');
+    expect(classifyItem('Brot')).toBe('otherFood');
   });
 
   it('classifies non-food and unknown', () => {
@@ -63,5 +66,17 @@ describe('categorizeSpend', () => {
     const c = categorizeSpend([bill([item('Apfel', null), item('Banane', 2)])]);
     expect(c.total).toBe(2);
     expect(c.foodGroups.fruits).toBe(2);
+  });
+});
+
+describe('categorizeFoodItems', () => {
+  it('aggregates items per food group with quantity-aware counts', () => {
+    const yog = (): BillItem => ({ name: 'Jogurt', normalizedName: 'jogurt', quantity: 4, unit: null, price: 8 });
+    const apple = (): BillItem => ({ name: 'Apfel', normalizedName: 'apfel', quantity: 1, unit: null, price: 3 });
+    const groups = categorizeFoodItems([bill([yog(), apple()]), bill([apple()])]);
+    const fruits = groups.fruits;
+    expect(fruits[0]).toMatchObject({ normalizedName: 'apfel', count: 2, total: 6 });
+    // yogurt is "dairy" with quantity counted as 4
+    expect(groups.dairy.find((i) => i.normalizedName === 'jogurt')).toMatchObject({ count: 4, total: 8 });
   });
 });

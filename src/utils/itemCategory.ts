@@ -7,10 +7,27 @@ import { normalizeTitle } from './defaultEmojis';
 // items fall to 'unknown' and are reported as a separate "uncategorised" slice
 // rather than silently dropped.
 
-export type FoodGroup = 'greens' | 'fruits' | 'vegetables' | 'junk' | 'otherFood';
+export type FoodGroup =
+  | 'greens'
+  | 'fruits'
+  | 'vegetables'
+  | 'pulses'
+  | 'dairy'
+  | 'oil'
+  | 'junk'
+  | 'otherFood';
 export type ItemCategory = FoodGroup | 'nonFood' | 'unknown';
 
-export const FOOD_GROUPS: FoodGroup[] = ['greens', 'fruits', 'vegetables', 'junk', 'otherFood'];
+export const FOOD_GROUPS: FoodGroup[] = [
+  'greens',
+  'fruits',
+  'vegetables',
+  'pulses',
+  'dairy',
+  'oil',
+  'junk',
+  'otherFood',
+];
 
 // Substring keywords (matched against the normalized name). Order of CHECK below
 // sets precedence when a name could match more than one group.
@@ -39,13 +56,26 @@ const KEYWORDS: Record<Exclude<ItemCategory, 'unknown'>, string[]> = {
     'mais', 'mushroom', 'pilz', 'champignon', 'garlic', 'knoblauch', 'aubergine', 'eggplant', 'gemüse',
     'gemuese', 'vegetable', 'lauch', 'leek', 'sellerie', 'radish', 'rettich', 'fenchel',
   ],
+  dairy: [
+    'milk', 'milch', 'cheese', 'käse', 'kaese', 'butter', 'yogurt', 'yoghurt', 'joghurt', 'jogurt',
+    'yaourt', 'cream', 'sahne', 'rahm', 'quark', 'mozzarella', 'parmesan', 'kefir', 'curd', 'ricotta',
+    'feta', 'mascarpone',
+  ],
+  oil: [
+    'oil', 'öl', 'oel', 'olivenöl', 'olivenoel', 'olive oil', 'sunflower oil', 'sonnenblumenöl',
+    'rapeseed oil', 'rapsöl', 'rapsoel', 'coconut oil', 'kokosöl', 'ghee',
+  ],
+  pulses: [
+    'lentil', 'linse', 'chickpea', 'kichererbse', 'kidney bean', 'kidneybohne', 'black bean',
+    'legume', 'hülsenfrüchte', 'huelsenfruechte', 'dal', 'dhal', 'soy', 'soja', 'tofu', 'edamame',
+    'kichererbsen',
+  ],
   otherFood: [
-    'milk', 'milch', 'bread', 'brot', 'brötli', 'broetli', 'egg', 'eier', 'cheese', 'käse', 'kaese',
-    'butter', 'yogurt', 'joghurt', 'jogurt', 'yaourt', 'meat', 'fleisch', 'chicken', 'poulet',
+    'bread', 'brot', 'brötli', 'broetli', 'egg', 'eier', 'meat', 'fleisch', 'chicken', 'poulet',
     'hähnchen', 'haehnchen', 'beef', 'rind', 'pork', 'schwein', 'fish', 'fisch', 'pasta', 'nudel',
-    'spaghetti', 'rice', 'reis', 'flour', 'mehl', 'sugar', 'zucker', 'oil', 'öl', 'oel', 'coffee',
+    'spaghetti', 'rice', 'reis', 'flour', 'mehl', 'sugar', 'zucker', 'coffee',
     'kaffee', 'tea', 'tee', 'water', 'wasser', 'juice', 'saft', 'ham', 'schinken', 'sausage', 'wurst',
-    'cream', 'sahne', 'rahm', 'honey', 'honig', 'salt', 'salz', 'flakes', 'müesli', 'muesli', 'cereal',
+    'honey', 'honig', 'salt', 'salz', 'flakes', 'müesli', 'muesli', 'cereal',
   ],
   nonFood: [
     'soap', 'seife', 'shampoo', 'detergent', 'waschmittel', 'spülmittel', 'spuelmittel', 'paper',
@@ -57,7 +87,17 @@ const KEYWORDS: Record<Exclude<ItemCategory, 'unknown'>, string[]> = {
 };
 
 // Precedence: junk and greens before the broader fruit/veg/food buckets.
-const CHECK: Exclude<ItemCategory, 'unknown'>[] = ['junk', 'greens', 'fruits', 'vegetables', 'nonFood', 'otherFood'];
+const CHECK: Exclude<ItemCategory, 'unknown'>[] = [
+  'junk',
+  'greens',
+  'fruits',
+  'pulses',
+  'vegetables',
+  'oil',
+  'dairy',
+  'nonFood',
+  'otherFood',
+];
 
 /** Classify a scanned item name into a spend category (substring, case-insensitive). */
 export function classifyItem(name: string): ItemCategory {
@@ -79,6 +119,49 @@ export interface CategorySpend {
   foodGroups: Record<FoodGroup, number>;
 }
 
+export interface CategoryItem {
+  name: string; // display name (first seen)
+  normalizedName: string;
+  count: number; // times purchased (quantity-aware, like "most bought")
+  total: number; // cumulative spend
+}
+
+/**
+ * Items within each food group, aggregated by normalized name. `count` is
+ * quantity-aware (a line of qty 4 counts as 4) to match the "most bought" view.
+ * Sorted by count, then spend, descending.
+ */
+export function categorizeFoodItems(bills: Bill[]): Record<FoodGroup, CategoryItem[]> {
+  const maps: Record<FoodGroup, Map<string, CategoryItem>> = {
+    greens: new Map(),
+    fruits: new Map(),
+    vegetables: new Map(),
+    pulses: new Map(),
+    dairy: new Map(),
+    oil: new Map(),
+    junk: new Map(),
+    otherFood: new Map(),
+  };
+  for (const bill of bills) {
+    for (const it of bill.items) {
+      const cat = classifyItem(it.name);
+      if (cat === 'nonFood' || cat === 'unknown') continue;
+      const key = it.normalizedName || normalizeTitle(it.name);
+      const units = Number.isInteger(it.quantity) && (it.quantity as number) > 0 ? (it.quantity as number) : 1;
+      const m = maps[cat];
+      const cur = m.get(key) ?? { name: it.name, normalizedName: key, count: 0, total: 0 };
+      cur.count += units;
+      cur.total += typeof it.price === 'number' && it.price > 0 ? it.price : 0;
+      m.set(key, cur);
+    }
+  }
+  const out = {} as Record<FoodGroup, CategoryItem[]>;
+  for (const g of FOOD_GROUPS) {
+    out[g] = [...maps[g].values()].sort((a, b) => b.count - a.count || b.total - a.total);
+  }
+  return out;
+}
+
 /** Sum item prices into food / non-food / unknown and the food sub-groups. */
 export function categorizeSpend(bills: Bill[]): CategorySpend {
   const out: CategorySpend = {
@@ -86,7 +169,7 @@ export function categorizeSpend(bills: Bill[]): CategorySpend {
     nonFood: 0,
     unknown: 0,
     total: 0,
-    foodGroups: { greens: 0, fruits: 0, vegetables: 0, junk: 0, otherFood: 0 },
+    foodGroups: { greens: 0, fruits: 0, vegetables: 0, pulses: 0, dairy: 0, oil: 0, junk: 0, otherFood: 0 },
   };
   for (const bill of bills) {
     for (const it of bill.items) {

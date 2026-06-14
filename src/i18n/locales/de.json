@@ -495,6 +495,9 @@
     "group_greens": "Blattgemüse",
     "group_fruits": "Obst",
     "group_vegetables": "Gemüse",
+    "group_pulses": "Hülsenfrüchte",
+    "group_dairy": "Milchprodukte",
+    "group_oil": "Öl",
     "group_junk": "Snacks / Süsses",
     "group_otherFood": "Sonstige Lebensmittel"
   },
