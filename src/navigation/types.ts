@@ -12,6 +12,9 @@ export type CalendarStackParamList = {
   EventDetail: { eventId: string };
   CreateEvent: { date?: string };
   EditEvent: { eventId: string };
+  Pickups: undefined;
+  AddEditPickup: { pickupId?: string; template?: string } | undefined;
+  PickupDetail: { pickupId: string };
 };
 
 export type FamilyStackParamList = {

@@ -21,11 +21,22 @@ import { spacing, borderRadius } from '../../theme/spacing';
 import { typography } from '../../theme/typography';
 import { shadows } from '../../theme/shadows';
 import { resolveAttendee } from '../../utils/attendees';
+import { selectSortedPickups } from '../../store/slices/pickupSlice';
+import { locationLabel } from '../../utils/mapLink';
 
 type ListNav = NativeStackNavigationProp<CalendarStackParamList>;
 
 interface ListViewProps {
   onAddPress?: () => void;
+}
+
+interface PickupRow {
+  id: string;
+  name: string;
+  assigneeMemberId: string;
+  location: string;
+  status: string;
+  direction: string;
 }
 
 interface RowEvent {
@@ -36,6 +47,7 @@ interface RowEvent {
   familyMemberId: string;
   thingsToBring?: string;
   externalAttendee?: string;
+  pickup?: PickupRow; // when set, this row is a pickup, not an event
 }
 
 interface DateSection {
@@ -56,6 +68,7 @@ export default function ListView({ onAddPress }: ListViewProps = {}) {
   const members = useAppSelector((state) => state.family.members);
   const userDisplayName = useAppSelector((state) => state.auth.user?.displayName);
   const filterMemberIds = useAppSelector((state) => state.calendar.filterMemberIds);
+  const pickups = useAppSelector(selectSortedPickups);
 
   const [rangeDays, setRangeDays] = useState(DEFAULT_RANGE_DAYS);
 
@@ -78,7 +91,6 @@ export default function ListView({ onAddPress }: ListViewProps = {}) {
         .map((id) => events[id])
         .filter((e): e is NonNullable<typeof e> => Boolean(e))
         .filter((e) => filterMemberIds.length === 0 || filterMemberIds.includes(e.familyMemberId))
-        .sort((a, b) => new Date(a.startTime).getTime() - new Date(b.startTime).getTime())
         .map((e) => ({
           id: e.id,
           title: e.title,
@@ -88,13 +100,37 @@ export default function ListView({ onAddPress }: ListViewProps = {}) {
           thingsToBring: (e as { thingsToBring?: string }).thingsToBring,
           externalAttendee: (e as { externalAttendee?: string }).externalAttendee,
         }));
-      if (dayEvents.length > 0) {
-        out.push({ title: formatDateHeader(day), date: day, data: dayEvents });
+
+      // Merge pickups scheduled this day (respecting the member filter on the assignee).
+      const dayPickups: RowEvent[] = pickups
+        .filter((p) => p.date === key)
+        .filter((p) => filterMemberIds.length === 0 || filterMemberIds.includes(p.assigneeMemberId))
+        .map((p) => ({
+          id: `pickup:${p.id}`,
+          title: p.name,
+          startTime: `${p.date}T${p.time || '00:00'}:00`,
+          endTime: `${p.date}T${p.time || '00:00'}:00`,
+          familyMemberId: p.assigneeMemberId,
+          pickup: {
+            id: p.id,
+            name: p.name,
+            assigneeMemberId: p.assigneeMemberId,
+            location: locationLabel(p.location),
+            status: p.status,
+            direction: p.direction,
+          },
+        }));
+
+      const dayRows = [...dayEvents, ...dayPickups].sort(
+        (a, b) => new Date(a.startTime).getTime() - new Date(b.startTime).getTime(),
+      );
+      if (dayRows.length > 0) {
+        out.push({ title: formatDateHeader(day), date: day, data: dayRows });
       }
     }
     return out;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [eventsByDate, events, filterMemberIds, rangeDays, locale]);
+  }, [eventsByDate, events, pickups, filterMemberIds, rangeDays, locale]);
 
   const handleRowPress = (eventId: string) => {
     navigation.navigate('EventDetail', { eventId });
@@ -154,6 +190,33 @@ export default function ListView({ onAddPress }: ListViewProps = {}) {
           );
           const start = new Date(item.startTime);
           const sameDayAsHeader = isSameDay(start, section.date);
+
+          // Pickup row variant (badged, tap → pickup detail).
+          if (item.pickup) {
+            const p = item.pickup;
+            const done = p.status === 'done';
+            return (
+              <Pressable
+                onPress={() => navigation.navigate('PickupDetail', { pickupId: p.id })}
+                style={({ hovered }: { hovered?: boolean }) => [styles.row, hovered && styles.rowHover]}
+                accessibilityRole="button"
+                accessibilityLabel={`${p.name} · ${attendee.name}`}
+              >
+                <View style={styles.timeCol}>
+                  <Text style={styles.timeText}>{p.direction === 'drop' ? '↗️' : '↙️'} {sameDayAsHeader ? format(start, 'h:mm a', { locale }) : format(start, 'MMM d', { locale })}</Text>
+                </View>
+                <View style={styles.bodyCol}>
+                  <Text style={[styles.title, done && { color: colors.textMuted, textDecorationLine: 'line-through' }]} numberOfLines={1}>
+                    {t('pickups.rowBadge')} · {p.name}
+                  </Text>
+                  <Text style={styles.memberName} numberOfLines={1}>
+                    {attendee.name}{p.location ? ` · 📍 ${p.location}` : ''}
+                  </Text>
+                </View>
+              </Pressable>
+            );
+          }
+
           return (
             <Pressable
               onPress={() => handleRowPress(item.id)}
