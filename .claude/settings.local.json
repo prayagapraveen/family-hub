@@ -81,7 +81,8 @@
       "PowerShell(npx tsc --noEmit 2>&1 | Select-String -Pattern \"error TS\" | Where-Object { $_ -notmatch \"hovered|sceneContainerStyle\" }; Write-Output \"--- count ---\"; \\(npx tsc --noEmit 2>&1 | Select-String -Pattern \"error TS\" | Measure-Object\\).Count2)",
       "PowerShell(npx jest __tests__/i18n/locales.test.ts __tests__/utils/itemCategory.test.ts 2>&1 | Select-String -Pattern \"Tests:|Test Suites:|✕|missing|extra\"; Write-Output \"--- tsc new errors ---\"; npx tsc --noEmit 2>&1 | Select-String -Pattern \"error TS\" | Where-Object { $_ -notmatch \"hovered|sceneContainerStyle\" })",
       "PowerShell(npx tsc --noEmit 2>&1 | Select-String -Pattern \"error TS\" | Where-Object { $_ -notmatch \"hovered|sceneContainerStyle\" }; Write-Output \"--- HEAD ---\"; git log --oneline -3)",
-      "PowerShell(npx jest __tests__/utils/itemCategory.test.ts __tests__/i18n/locales.test.ts 2>&1 | Select-String -Pattern \"Tests:|Test Suites:|✕|missing|extra\"; Write-Output \"--- tsc ---\"; npx tsc --noEmit 2>&1 | Select-String -Pattern \"error TS\" | Where-Object { $_ -notmatch \"hovered|sceneContainerStyle\" })"
+      "PowerShell(npx jest __tests__/utils/itemCategory.test.ts __tests__/i18n/locales.test.ts 2>&1 | Select-String -Pattern \"Tests:|Test Suites:|✕|missing|extra\"; Write-Output \"--- tsc ---\"; npx tsc --noEmit 2>&1 | Select-String -Pattern \"error TS\" | Where-Object { $_ -notmatch \"hovered|sceneContainerStyle\" })",
+      "PowerShell(npx tsc --noEmit 2>&1 | Select-String -Pattern \"error TS\" | Where-Object { $_ -notmatch \"hovered|sceneContainerStyle\" })"
     ]
   }
 }

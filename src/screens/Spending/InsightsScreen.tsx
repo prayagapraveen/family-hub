@@ -169,12 +169,22 @@ export default function InsightsScreen() {
         {open ? (
           <View style={styles.history}>
             {items.length ? (
-              items.map((it) => (
-                <View key={it.normalizedName} style={styles.histRow}>
-                  <Text style={styles.histLeft} numberOfLines={1}>{(it.labelKey ? t(it.labelKey) : it.name)} · ×{it.count}</Text>
-                  <Text style={styles.histPrice}>{money(it.total)}</Text>
-                </View>
-              ))
+              items.map((it) => {
+                // Commodity rows are already in the user's language via labelKey.
+                // Per-item rows keep the original name; add a translation beneath
+                // it (same dictionary + setting as the Buying view).
+                const label = it.labelKey ? t(it.labelKey) : it.name;
+                const tr = it.labelKey || !translateItems ? null : translateItemName(it.name, lang);
+                return (
+                  <View key={it.normalizedName} style={styles.histRow}>
+                    <View style={styles.histLeftCol}>
+                      <Text style={styles.histLeft} numberOfLines={1}>{label} · ×{it.count}</Text>
+                      {tr ? <Text style={styles.histTranslation} numberOfLines={1}>{tr.text}</Text> : null}
+                    </View>
+                    <Text style={styles.histPrice}>{money(it.total)}</Text>
+                  </View>
+                );
+              })
             ) : (
               <Text style={styles.histEmpty}>{t('insights.noItemsYet')}</Text>
             )}
@@ -421,7 +431,9 @@ const styles = StyleSheet.create({
   itemSub: { ...typography.caption, color: colors.textMuted, marginTop: 1 },
   history: { paddingLeft: spacing.lg, paddingBottom: spacing.sm, borderLeftWidth: 2, borderLeftColor: colors.divider, marginLeft: spacing.xs },
   histRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 3 },
-  histLeft: { ...typography.caption, color: colors.textSecondary, flex: 1 },
+  histLeft: { ...typography.caption, color: colors.textSecondary },
+  histLeftCol: { flex: 1 },
+  histTranslation: { ...typography.caption, color: colors.textMuted, fontStyle: 'italic', fontSize: 11 },
   histPrice: { ...typography.caption, color: colors.text, fontWeight: '600' },
   histEmpty: { ...typography.caption, color: colors.textMuted },
   up: { color: colors.error },
