@@ -27,6 +27,8 @@ import { choreCompletionService } from '../services/firebase/choreCompletionServ
 import { rewardService } from '../services/firebase/rewardService';
 import { setPickups, resetPickups } from '../store/slices/pickupSlice';
 import { pickupService } from '../services/firebase/pickupService';
+import { setWishes, resetWishes } from '../store/slices/wishSlice';
+import { wishService } from '../services/firebase/wishService';
 import { familyService } from '../services/firebase/familyService';
 import { memberService } from '../services/firebase/memberService';
 import { invitationService } from '../services/firebase/invitationService';
@@ -102,6 +104,7 @@ export function AppInitializer() {
       dispatch(resetBills());
       dispatch(resetChores());
       dispatch(resetPickups());
+      dispatch(resetWishes());
       return;
     }
 
@@ -151,6 +154,9 @@ export function AppInitializer() {
     const unsubPickups = pickupService.subscribePickups(familyId, (rows) => {
       dispatch(setPickups(rows));
     });
+    const unsubWishes = wishService.subscribeWishes(familyId, (rows) => {
+      dispatch(setWishes(rows));
+    });
 
     return () => {
       unsubFamily();
@@ -165,6 +171,7 @@ export function AppInitializer() {
       unsubRewards();
       unsubRedemptions();
       unsubPickups();
+      unsubWishes();
     };
   }, [dispatch, familyId]);
 

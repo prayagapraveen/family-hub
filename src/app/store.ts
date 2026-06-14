@@ -11,6 +11,7 @@ import shopsReducer from '../store/slices/shopsSlice';
 import billReducer from '../store/slices/billSlice';
 import choreReducer from '../store/slices/choreSlice';
 import pickupReducer from '../store/slices/pickupSlice';
+import wishReducer from '../store/slices/wishSlice';
 
 export const store = configureStore({
   reducer: {
@@ -26,6 +27,7 @@ export const store = configureStore({
     bills: billReducer,
     chores: choreReducer,
     pickups: pickupReducer,
+    wishes: wishReducer,
   },
 });
 

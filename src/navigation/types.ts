@@ -20,6 +20,11 @@ export type PickupsStackParamList = {
   PickupDetail: { pickupId: string };
 };
 
+export type WishlistStackParamList = {
+  WishlistMain: undefined;
+  AddEditWish: { wishId?: string } | undefined;
+};
+
 export type FamilyStackParamList = {
   FamilyList: undefined;
   AddFamilyMember: undefined;
@@ -65,6 +70,7 @@ export type MainTabParamList = {
   ShoppingTab: NavigatorScreenParams<ShoppingStackParamList>;
   SpendingTab: NavigatorScreenParams<SpendingStackParamList>;
   PickupsTab: NavigatorScreenParams<PickupsStackParamList>;
+  WishlistTab: NavigatorScreenParams<WishlistStackParamList>;
   ChoresTab: NavigatorScreenParams<ChoresStackParamList>;
   FamilyTab: NavigatorScreenParams<FamilyStackParamList>;
   SettingsTab: NavigatorScreenParams<SettingsStackParamList>;

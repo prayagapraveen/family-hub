@@ -83,7 +83,10 @@
       "PowerShell(npx tsc --noEmit 2>&1 | Select-String -Pattern \"error TS\" | Where-Object { $_ -notmatch \"hovered|sceneContainerStyle\" }; Write-Output \"--- HEAD ---\"; git log --oneline -3)",
       "PowerShell(npx jest __tests__/utils/itemCategory.test.ts __tests__/i18n/locales.test.ts 2>&1 | Select-String -Pattern \"Tests:|Test Suites:|✕|missing|extra\"; Write-Output \"--- tsc ---\"; npx tsc --noEmit 2>&1 | Select-String -Pattern \"error TS\" | Where-Object { $_ -notmatch \"hovered|sceneContainerStyle\" })",
       "PowerShell(npx tsc --noEmit 2>&1 | Select-String -Pattern \"error TS\" | Where-Object { $_ -notmatch \"hovered|sceneContainerStyle\" })",
-      "PowerShell(npx tsc --noEmit 2>&1 | Select-String -Pattern \"error TS\" | Where-Object { $_ -notmatch \"hovered|sceneContainerStyle\" }2)"
+      "PowerShell(npx tsc --noEmit 2>&1 | Select-String -Pattern \"error TS\" | Where-Object { $_ -notmatch \"hovered|sceneContainerStyle\" }2)",
+      "PowerShell(npx tsc --noEmit 2>&1 | Select-String -Pattern \"error TS\" | Where-Object { $_ -notmatch \"hovered|sceneContainerStyle\" }; Write-Output \"--- jest ---\"; npx jest __tests__/i18n/locales.test.ts __tests__/utils/wishlist.test.ts 2>&1 | Select-String -Pattern \"Tests:|Test Suites:|✕|missing|extra\")",
+      "Bash(sed -i 's/^- \\\\[ \\\\]/- [x]/' openspec/changes/add-wishlist/tasks.md)",
+      "Bash(sed -i 's/^- \\\\[x\\\\] 5.4 Manual/- [ ] 5.4 Manual/' openspec/changes/add-wishlist/tasks.md)"
     ]
   }
 }
