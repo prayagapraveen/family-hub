@@ -74,9 +74,18 @@ describe('categorizeFoodItems', () => {
     const yog = (): BillItem => ({ name: 'Jogurt', normalizedName: 'jogurt', quantity: 4, unit: null, price: 8 });
     const apple = (): BillItem => ({ name: 'Apfel', normalizedName: 'apfel', quantity: 1, unit: null, price: 3 });
     const groups = categorizeFoodItems([bill([yog(), apple()]), bill([apple()])]);
-    const fruits = groups.fruits;
-    expect(fruits[0]).toMatchObject({ normalizedName: 'apfel', count: 2, total: 6 });
-    // yogurt is "dairy" with quantity counted as 4
-    expect(groups.dairy.find((i) => i.normalizedName === 'jogurt')).toMatchObject({ count: 4, total: 8 });
+    // produce stays per-item (commodity falls back to the item name)
+    expect(groups.fruits[0]).toMatchObject({ normalizedName: 'apfel', count: 2, total: 6, labelKey: null });
+    // yogurt rolls up to the 'yogurt' commodity (label localized in the UI)
+    const y = groups.dairy.find((i) => i.normalizedName === 'yogurt');
+    expect(y).toMatchObject({ count: 4, total: 8, labelKey: 'commodity.yogurt' });
+  });
+
+  it('merges different brands of the same staple into one commodity', () => {
+    const oilA = (): BillItem => ({ name: 'M-Classic Olivenöl', normalizedName: 'm-classic olivenöl', quantity: 1, unit: null, price: 9 });
+    const oilB = (): BillItem => ({ name: 'Coop Sonnenblumenöl', normalizedName: 'coop sonnenblumenöl', quantity: 1, unit: null, price: 6 });
+    const groups = categorizeFoodItems([bill([oilA(), oilB()])]);
+    expect(groups.oil).toHaveLength(1);
+    expect(groups.oil[0]).toMatchObject({ normalizedName: 'oil', count: 2, total: 15, labelKey: 'commodity.oil' });
   });
 });

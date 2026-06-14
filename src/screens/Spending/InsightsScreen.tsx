@@ -171,7 +171,7 @@ export default function InsightsScreen() {
             {items.length ? (
               items.map((it) => (
                 <View key={it.normalizedName} style={styles.histRow}>
-                  <Text style={styles.histLeft} numberOfLines={1}>{it.name} · ×{it.count}</Text>
+                  <Text style={styles.histLeft} numberOfLines={1}>{(it.labelKey ? t(it.labelKey) : it.name)} · ×{it.count}</Text>
                   <Text style={styles.histPrice}>{money(it.total)}</Text>
                 </View>
               ))

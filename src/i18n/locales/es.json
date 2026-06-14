@@ -364,6 +364,26 @@
     "allRounder": "Todoterreno",
     "centurion": "Centurión"
   },
+  "commodity": {
+    "yogurt": "Yogur",
+    "cheese": "Queso",
+    "butter": "Mantequilla",
+    "cream": "Nata",
+    "milk": "Leche",
+    "oil": "Aceite",
+    "bread": "Pan",
+    "rice": "Arroz",
+    "pasta": "Pasta",
+    "eggs": "Huevos",
+    "coffee": "Café",
+    "tea": "Té",
+    "sugar": "Azúcar",
+    "flour": "Harina",
+    "juice": "Zumo",
+    "water": "Agua",
+    "ham": "Jamón",
+    "sausage": "Salchicha"
+  },
   "calendar": {
     "tabDay": "Día",
     "tabWeek": "Semana",

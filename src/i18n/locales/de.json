@@ -364,6 +364,26 @@
     "allRounder": "Allrounder",
     "centurion": "Zenturio"
   },
+  "commodity": {
+    "yogurt": "Joghurt",
+    "cheese": "Käse",
+    "butter": "Butter",
+    "cream": "Sahne",
+    "milk": "Milch",
+    "oil": "Öl",
+    "bread": "Brot",
+    "rice": "Reis",
+    "pasta": "Nudeln",
+    "eggs": "Eier",
+    "coffee": "Kaffee",
+    "tea": "Tee",
+    "sugar": "Zucker",
+    "flour": "Mehl",
+    "juice": "Saft",
+    "water": "Wasser",
+    "ham": "Schinken",
+    "sausage": "Wurst"
+  },
   "calendar": {
     "tabDay": "Tag",
     "tabWeek": "Woche",

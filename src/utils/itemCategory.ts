@@ -99,6 +99,50 @@ const CHECK: Exclude<ItemCategory, 'unknown'>[] = [
   'otherFood',
 ];
 
+// Commodities: brand-fragmented staples that should merge across brands inside
+// the food-group breakdown (so "2 brands of oil" show as one "Oil" subtotal).
+// Produce is intentionally absent — different fruits/veg stay as separate items.
+interface Commodity {
+  key: string;
+  labelKey: string; // i18n key (commodity.*)
+  keywords: string[];
+}
+
+const COMMODITIES: Commodity[] = [
+  { key: 'yogurt', labelKey: 'commodity.yogurt', keywords: ['yogurt', 'yoghurt', 'joghurt', 'jogurt', 'yaourt'] },
+  { key: 'cheese', labelKey: 'commodity.cheese', keywords: ['cheese', 'käse', 'kaese', 'mozzarella', 'parmesan', 'feta', 'ricotta', 'mascarpone'] },
+  { key: 'butter', labelKey: 'commodity.butter', keywords: ['butter'] },
+  { key: 'cream', labelKey: 'commodity.cream', keywords: ['cream', 'sahne', 'rahm', 'quark', 'kefir'] },
+  { key: 'milk', labelKey: 'commodity.milk', keywords: ['milk', 'milch'] },
+  { key: 'oil', labelKey: 'commodity.oil', keywords: ['oil', 'öl', 'oel'] },
+  { key: 'bread', labelKey: 'commodity.bread', keywords: ['bread', 'brot', 'brötli', 'broetli'] },
+  { key: 'rice', labelKey: 'commodity.rice', keywords: ['rice', 'reis'] },
+  { key: 'pasta', labelKey: 'commodity.pasta', keywords: ['pasta', 'nudel', 'spaghetti'] },
+  { key: 'eggs', labelKey: 'commodity.eggs', keywords: ['egg', 'eier'] },
+  { key: 'coffee', labelKey: 'commodity.coffee', keywords: ['coffee', 'kaffee'] },
+  { key: 'tea', labelKey: 'commodity.tea', keywords: ['tea', 'tee'] },
+  { key: 'sugar', labelKey: 'commodity.sugar', keywords: ['sugar', 'zucker'] },
+  { key: 'flour', labelKey: 'commodity.flour', keywords: ['flour', 'mehl'] },
+  { key: 'juice', labelKey: 'commodity.juice', keywords: ['juice', 'saft'] },
+  { key: 'water', labelKey: 'commodity.water', keywords: ['water', 'wasser'] },
+  { key: 'ham', labelKey: 'commodity.ham', keywords: ['ham', 'schinken'] },
+  { key: 'sausage', labelKey: 'commodity.sausage', keywords: ['sausage', 'wurst'] },
+];
+
+/**
+ * The commodity an item rolls up to for the food-group breakdown. Brand-merged
+ * staples return a stable key + i18n label; everything else falls back to its
+ * own normalized name (label null → display the original item name), so distinct
+ * produce stays distinct.
+ */
+export function commodityOf(name: string): { key: string; labelKey: string | null } {
+  const n = normalizeTitle(name);
+  for (const c of COMMODITIES) {
+    if (c.keywords.some((kw) => n.includes(kw))) return { key: c.key, labelKey: c.labelKey };
+  }
+  return { key: n, labelKey: null };
+}
+
 /** Classify a scanned item name into a spend category (substring, case-insensitive). */
 export function classifyItem(name: string): ItemCategory {
   const n = normalizeTitle(name);
@@ -120,8 +164,9 @@ export interface CategorySpend {
 }
 
 export interface CategoryItem {
-  name: string; // display name (first seen)
-  normalizedName: string;
+  name: string; // display name (first-seen original item name)
+  normalizedName: string; // commodity key, or the item's normalized name
+  labelKey: string | null; // i18n key when merged into a commodity, else null
   count: number; // times purchased (quantity-aware, like "most bought")
   total: number; // cumulative spend
 }
@@ -146,10 +191,11 @@ export function categorizeFoodItems(bills: Bill[]): Record<FoodGroup, CategoryIt
     for (const it of bill.items) {
       const cat = classifyItem(it.name);
       if (cat === 'nonFood' || cat === 'unknown') continue;
-      const key = it.normalizedName || normalizeTitle(it.name);
+      // Roll brand variants of a staple up to a commodity; produce stays per-item.
+      const { key, labelKey } = commodityOf(it.name);
       const units = Number.isInteger(it.quantity) && (it.quantity as number) > 0 ? (it.quantity as number) : 1;
       const m = maps[cat];
-      const cur = m.get(key) ?? { name: it.name, normalizedName: key, count: 0, total: 0 };
+      const cur = m.get(key) ?? { name: it.name, normalizedName: key, labelKey, count: 0, total: 0 };
       cur.count += units;
       cur.total += typeof it.price === 'number' && it.price > 0 ? it.price : 0;
       m.set(key, cur);

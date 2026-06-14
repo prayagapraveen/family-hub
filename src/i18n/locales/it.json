@@ -364,6 +364,26 @@
     "allRounder": "Tuttofare",
     "centurion": "Centurione"
   },
+  "commodity": {
+    "yogurt": "Yogurt",
+    "cheese": "Formaggio",
+    "butter": "Burro",
+    "cream": "Panna",
+    "milk": "Latte",
+    "oil": "Olio",
+    "bread": "Pane",
+    "rice": "Riso",
+    "pasta": "Pasta",
+    "eggs": "Uova",
+    "coffee": "Caffè",
+    "tea": "Tè",
+    "sugar": "Zucchero",
+    "flour": "Farina",
+    "juice": "Succo",
+    "water": "Acqua",
+    "ham": "Prosciutto",
+    "sausage": "Salsiccia"
+  },
   "calendar": {
     "tabDay": "Giorno",
     "tabWeek": "Settimana",

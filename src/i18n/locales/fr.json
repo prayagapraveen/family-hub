@@ -364,6 +364,26 @@
     "allRounder": "Polyvalent",
     "centurion": "Centurion"
   },
+  "commodity": {
+    "yogurt": "Yaourt",
+    "cheese": "Fromage",
+    "butter": "Beurre",
+    "cream": "Crème",
+    "milk": "Lait",
+    "oil": "Huile",
+    "bread": "Pain",
+    "rice": "Riz",
+    "pasta": "Pâtes",
+    "eggs": "Œufs",
+    "coffee": "Café",
+    "tea": "Thé",
+    "sugar": "Sucre",
+    "flour": "Farine",
+    "juice": "Jus",
+    "water": "Eau",
+    "ham": "Jambon",
+    "sausage": "Saucisse"
+  },
   "calendar": {
     "tabDay": "Jour",
     "tabWeek": "Semaine",

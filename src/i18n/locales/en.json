@@ -364,6 +364,26 @@
     "allRounder": "All-Rounder",
     "centurion": "Centurion"
   },
+  "commodity": {
+    "yogurt": "Yogurt",
+    "cheese": "Cheese",
+    "butter": "Butter",
+    "cream": "Cream",
+    "milk": "Milk",
+    "oil": "Oil",
+    "bread": "Bread",
+    "rice": "Rice",
+    "pasta": "Pasta",
+    "eggs": "Eggs",
+    "coffee": "Coffee",
+    "tea": "Tea",
+    "sugar": "Sugar",
+    "flour": "Flour",
+    "juice": "Juice",
+    "water": "Water",
+    "ham": "Ham",
+    "sausage": "Sausage"
+  },
   "calendar": {
     "tabDay": "Day",
     "tabWeek": "Week",
