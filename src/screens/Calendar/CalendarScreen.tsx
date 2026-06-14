@@ -32,7 +32,8 @@ const VIEW_TABS: ViewType[] = ['day', 'week', 'month', 'list'];
 export default function CalendarScreen() {
   const { t } = useTranslation();
   const locale = getDateFnsLocale();
-  const navigation = useNavigation<CalendarNav>();
+  // navigation kept for potential future deep-link push (not currently used)
+  useNavigation<CalendarNav>();
   const dispatch = useAppDispatch();
   const { selectedDate, viewType } = useAppSelector((state) => state.calendar);
 
@@ -95,9 +96,6 @@ export default function CalendarScreen() {
               </Text>
             </TouchableOpacity>
           ))}
-          <TouchableOpacity style={styles.pickupsBtn} onPress={() => navigation.navigate('Pickups')} accessibilityLabel={t('pickups.title')}>
-            <Text style={styles.pickupsText}>🚗 {t('pickups.title')}</Text>
-          </TouchableOpacity>
           <TouchableOpacity style={styles.todayBtn} onPress={() => dispatch(goToToday())}>
             <Text style={styles.todayText}>{t('calendar.today')}</Text>
           </TouchableOpacity>
@@ -142,9 +140,7 @@ const styles = StyleSheet.create({
   activeTab: { backgroundColor: colors.primary },
   tabText: { ...typography.subtitle2, color: colors.textSecondary },
   activeTabText: { color: colors.textOnPrimary },
-  pickupsBtn: { marginLeft: 'auto', paddingHorizontal: spacing.md, paddingVertical: 6, borderRadius: borderRadius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
-  pickupsText: { ...typography.subtitle2, color: colors.primary },
-  todayBtn: { marginLeft: spacing.xs, paddingHorizontal: spacing.md, paddingVertical: 6, borderRadius: borderRadius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
+  todayBtn: { marginLeft: 'auto', paddingHorizontal: spacing.md, paddingVertical: 6, borderRadius: borderRadius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
   todayText: { ...typography.subtitle2, color: colors.primary },
   content: { flex: 1 },
   fab: {

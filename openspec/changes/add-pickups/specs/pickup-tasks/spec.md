@@ -33,12 +33,12 @@ The system SHALL support statuses pending, done, and missed. A member SHALL be a
 - **WHEN** a pickup's date/time has passed and it is still pending
 - **THEN** it may be surfaced as missed (informational, never punitive)
 
-### Requirement: Pickups appear in the calendar list
-The system SHALL surface pickups in the chronological calendar List view alongside events, clearly distinguishable, showing the time, assignee, and location; and SHALL provide a dedicated Pickups screen grouped by day.
+### Requirement: Dedicated Pickups section
+The system SHALL provide a dedicated Pickups section (a top-level tab) listing pickups grouped by day, each showing the time, assignee, and location, with an upcoming/all filter.
 
-#### Scenario: Shown in the list
+#### Scenario: Shown in the pickups list
 - **WHEN** a pickup is scheduled for an upcoming day
-- **THEN** it appears in the List view for that day, marked as a pickup with its assignee and location
+- **THEN** it appears under that day in the Pickups list with its assignee and location
 
 ### Requirement: Quick templates and recent locations
 The system SHALL offer quick-start templates (e.g. School / Airport / Grocery pickup) and SHALL suggest recently used locations when creating a pickup.

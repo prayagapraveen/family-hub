@@ -12,7 +12,10 @@ export type CalendarStackParamList = {
   EventDetail: { eventId: string };
   CreateEvent: { date?: string };
   EditEvent: { eventId: string };
-  Pickups: undefined;
+};
+
+export type PickupsStackParamList = {
+  PickupsMain: undefined;
   AddEditPickup: { pickupId?: string; template?: string } | undefined;
   PickupDetail: { pickupId: string };
 };
@@ -61,6 +64,7 @@ export type MainTabParamList = {
   CalendarTab: NavigatorScreenParams<CalendarStackParamList>;
   ShoppingTab: NavigatorScreenParams<ShoppingStackParamList>;
   SpendingTab: NavigatorScreenParams<SpendingStackParamList>;
+  PickupsTab: NavigatorScreenParams<PickupsStackParamList>;
   ChoresTab: NavigatorScreenParams<ChoresStackParamList>;
   FamilyTab: NavigatorScreenParams<FamilyStackParamList>;
   SettingsTab: NavigatorScreenParams<SettingsStackParamList>;

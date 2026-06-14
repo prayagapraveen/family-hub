@@ -3,7 +3,7 @@ import { View, Text, StyleSheet, SectionList, Pressable, ScrollView } from 'reac
 import { useTranslation } from 'react-i18next';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import type { CalendarStackParamList } from '../../navigation/types';
+import type { PickupsStackParamList } from '../../navigation/types';
 import { useAppSelector } from '../../store/hooks';
 import { selectMemberNameMap } from '../../store/slices/familySlice';
 import { selectSortedPickups } from '../../store/slices/pickupSlice';
@@ -18,7 +18,7 @@ import { spacing, borderRadius } from '../../theme/spacing';
 import { typography } from '../../theme/typography';
 import { shadows } from '../../theme/shadows';
 
-type Nav = NativeStackNavigationProp<CalendarStackParamList, 'Pickups'>;
+type Nav = NativeStackNavigationProp<PickupsStackParamList, 'PickupsMain'>;
 
 const todayIso = () => new Date().toISOString().slice(0, 10);
 

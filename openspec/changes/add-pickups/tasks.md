@@ -11,14 +11,14 @@
 
 ## 3. Navigation & screens
 
-- [x] 3.1 Add `Pickups`, `AddEditPickup`, `PickupDetail` to `CalendarStackParamList` + `CalendarStackNavigator`; add a "Pickups" entry on the Calendar screen header
+- [x] 3.1 `PickupsStackNavigator` (PickupsMain/AddEditPickup/PickupDetail) + a `PickupsTab` in `MainTabNavigator` (own top-level tab, parallel to Shopping/Spending)
 - [x] 3.2 Pickups list screen: grouped by day, each row shows time · name · assignee · 📍location chip · status; filter pending/done; FAB + templates on empty
 - [x] 3.3 Add/Edit pickup screen: name*, date*, time, assignee picker, subject (member or text), label, direction toggle, reminder-minutes (stored only), notes; location field with manual entry + paste-link (calls `parseMapLink`) + recent-location suggestions
 - [x] 3.4 Pickup detail: what/when/where/who at a glance; tap location → `Linking.openURL(navUrl(...))`; mark done / edit / delete (`confirmDestructive`)
 
 ## 4. Calendar list integration
 
-- [x] 4.1 Merge upcoming pickups into `ListView`'s chronological feed (badged as pickups, with assignee + location), tapping → PickupDetail
+- [~] 4.1 ~~Merge pickups into `ListView`~~ — dropped: Pickups is now its own tab with its own day-grouped list, so the calendar List-view merge was removed to keep the sections cleanly separated.
 
 ## 5. Localization & roadmap
 

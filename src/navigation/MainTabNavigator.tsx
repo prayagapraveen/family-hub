@@ -5,6 +5,7 @@ import type { MainTabParamList } from './types';
 import { CalendarStackNavigator } from './CalendarStackNavigator';
 import { ShoppingStackNavigator } from './ShoppingStackNavigator';
 import { SpendingStackNavigator } from './SpendingStackNavigator';
+import { PickupsStackNavigator } from './PickupsStackNavigator';
 import { ChoresStackNavigator } from './ChoresStackNavigator';
 import { FamilyStackNavigator } from './FamilyStackNavigator';
 import { SettingsStackNavigator } from './SettingsStackNavigator';
@@ -39,6 +40,8 @@ export function MainTabNavigator() {
         options={{ tabBarLabel: t('tabs.shopping'), tabBarIcon: ({ color }) => <Text style={{ fontSize: 20, color }}>🛒</Text> }} />
       <Tab.Screen name="SpendingTab" component={SpendingStackNavigator}
         options={{ tabBarLabel: t('tabs.spending'), tabBarIcon: ({ color }) => <Text style={{ fontSize: 20, color }}>💸</Text> }} />
+      <Tab.Screen name="PickupsTab" component={PickupsStackNavigator}
+        options={{ tabBarLabel: t('pickups.title'), tabBarIcon: ({ color }) => <Text style={{ fontSize: 20, color }}>🚗</Text> }} />
       <Tab.Screen name="ChoresTab" component={ChoresStackNavigator}
         options={{ tabBarLabel: t('tabs.chores'), tabBarIcon: ({ color }) => <Text style={{ fontSize: 20, color }}>🧹</Text> }} />
       <Tab.Screen name="FamilyTab" component={FamilyStackNavigator}

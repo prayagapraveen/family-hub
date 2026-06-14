@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import type { RouteProp } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import type { CalendarStackParamList } from '../../navigation/types';
+import type { PickupsStackParamList } from '../../navigation/types';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
 import { selectFamilyId, selectMemberNameMap } from '../../store/slices/familySlice';
 import { selectPickups, setPickupStatus, deletePickup } from '../../store/slices/pickupSlice';
@@ -19,8 +19,8 @@ import { colors } from '../../theme/colors';
 import { spacing, borderRadius } from '../../theme/spacing';
 import { typography } from '../../theme/typography';
 
-type Nav = NativeStackNavigationProp<CalendarStackParamList, 'PickupDetail'>;
-type Rt = RouteProp<CalendarStackParamList, 'PickupDetail'>;
+type Nav = NativeStackNavigationProp<PickupsStackParamList, 'PickupDetail'>;
+type Rt = RouteProp<PickupsStackParamList, 'PickupDetail'>;
 
 export default function PickupDetailScreen() {
   const { t } = useTranslation();

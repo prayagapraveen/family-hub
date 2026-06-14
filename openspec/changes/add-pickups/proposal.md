@@ -14,7 +14,7 @@
 - **Pickup task**: name, date, time (optional), **one assignee** (a family member), label/category, **structured location**, notes, and **status** (pending / done / missed) — plus an optional **subject** ("for whom/what"). Each pickup is a **single instance**, so you assign whoever's convenient that time (Dad today, Mum next time) — no recurring series to manage.
 - **Structured location**: `{ name, address?, lat?, lng?, mapLink? }`, entered by (a) typing a name/address, or (b) **pasting a Google/Apple Maps link** — from which we extract coordinates when present in the URL (offline, no geocoding).
 - **One-tap navigate**: tapping a pickup's location opens the device's maps app/site (built from coords, address, or the pasted link).
-- **Where it lives**: a **Pickups list** screen (grouped by day, with status) reached from the Calendar header, and pickup items shown in the Calendar **List view** alongside events — *no new tab* (the bar already has six). The calendar integration adds **pickups only** — shopping is not surfaced in the calendar.
+- **Where it lives**: a **dedicated Pickups tab** (side rail / bottom bar), parallel to Shopping/Spending — its own day-grouped list with an upcoming/all filter.
 - **Quick templates** (School / Airport / Grocery pickup) and **recently-used locations** suggested on create.
 - **Reminders**: a per-task "remind X before" preference is **stored only** for now; **firing** (real lead-time push) depends on the not-yet-built server scheduler and is **deferred** — captured in `docs/pickups-roadmap.md`.
 

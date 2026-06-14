@@ -67,7 +67,7 @@ Persist `reminderMinutes` and show it; when the app is open we may raise a local
 Additive: new collection + new screens reachable from Calendar; covered by the existing family catch-all rule. Deploy = ship the web build (no rules change strictly needed). Rollback = hide the Pickups entry / revert; data is isolated. No existing feature changes beyond a Calendar header entry and a List-view merge.
 
 ## Resolved (per product owner)
-- **Placement** — Calendar-integrated (header entry + List view); **no new tab**; **no shopping** added to the calendar. ✓
+- **Placement** — **dedicated top-level tab** (side rail / bottom bar), parallel to Shopping/Spending. (Superseded the earlier calendar-integrated plan at the owner's request: it's its own `PickupsStackNavigator` + `PickupsTab`; no calendar header button and no List-view merge.) ✓
 - **Drop vs pickup** — keep the simple `direction` toggle. ✓
 - **Recurrence** — **dropped** for MVP (overkill); single-instance pickups, assignee chosen per pickup. Recurrence deferred (roadmap). ✓
 - **Reminders** — **stored only** for MVP; firing deferred until the server scheduler exists, logged in `docs/pickups-roadmap.md`. ✓

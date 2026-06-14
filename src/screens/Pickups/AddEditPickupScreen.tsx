@@ -3,7 +3,7 @@ import { View, Text, StyleSheet, ScrollView, Pressable, TextInput as RNTextInput
 import { useTranslation } from 'react-i18next';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import type { RouteProp } from '@react-navigation/native';
-import type { CalendarStackParamList } from '../../navigation/types';
+import type { PickupsStackParamList } from '../../navigation/types';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
 import { selectFamilyId, selectMembers } from '../../store/slices/familySlice';
 import { selectPickups, addPickup, updatePickup } from '../../store/slices/pickupSlice';
@@ -18,7 +18,7 @@ import { colors } from '../../theme/colors';
 import { spacing, borderRadius } from '../../theme/spacing';
 import { typography } from '../../theme/typography';
 
-type Rt = RouteProp<CalendarStackParamList, 'AddEditPickup'>;
+type Rt = RouteProp<PickupsStackParamList, 'AddEditPickup'>;
 const REMINDER_CHOICES = [null, 15, 30, 60];
 
 const Chip = ({ label, active, onPress }: { label: string; active: boolean; onPress: () => void }) => (
