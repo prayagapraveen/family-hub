@@ -17,6 +17,7 @@ import {
   type TopItem,
 } from '../../utils/spendingInsights';
 import { ResponsiveContainer } from '../../components/ResponsiveContainer';
+import { categorizeSpend, FOOD_GROUPS } from '../../utils/itemCategory';
 import { translateItemName } from '../../utils/billDictionary';
 import type { Language } from '../../i18n';
 import { format, parse, parseISO } from 'date-fns';
@@ -81,6 +82,7 @@ export default function InsightsScreen() {
   const translateItems = useAppSelector((s) => s.settings.translateBillItems);
   const lang = i18n.language as Language;
   const [scope, setScope] = useState<'last7' | 'last30' | 'overall'>('last30');
+  const [viewMode, setViewMode] = useState<'buying' | 'categories'>('buying');
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
 
   const todayIso = new Date().toISOString().slice(0, 10);
@@ -103,6 +105,7 @@ export default function InsightsScreen() {
     return bills;
   }, [bills, scope, cutoff7, cutoff30]);
 
+  const categorySpend = useMemo(() => categorizeSpend(scopedBills), [scopedBills]);
   const costs = useMemo(() => topCosts(scopedBills, 5), [scopedBills]);
   const repeated = useMemo(() => topRepeated(scopedBills, 5), [scopedBills]);
   const histories = useMemo(() => {
@@ -129,6 +132,47 @@ export default function InsightsScreen() {
       </View>
     );
   }
+
+  // A labelled spend row with a proportion bar (used by the Categories view).
+  const catRow = (key: string, label: string, amount: number, base: number) => {
+    const pct = base > 0 ? Math.round((amount / base) * 100) : 0;
+    return (
+      <View key={key} style={styles.catLine}>
+        <View style={styles.catLineHead}>
+          <Text style={styles.spendLabel} numberOfLines={1}>{label}</Text>
+          <Text style={styles.spendValueSm}>{money(amount)} · {pct}%</Text>
+        </View>
+        <View style={styles.barTrack}>
+          <View style={[styles.barFill, { width: `${pct}%` }]} />
+        </View>
+      </View>
+    );
+  };
+
+  const categoriesView = (
+    <>
+      <Card title={t('insights.foodVsNonFood')}>
+        {categorySpend.total === 0 ? (
+          <Text style={styles.histEmpty}>{t('insights.noItemsScope', { scope: scopeLabel })}</Text>
+        ) : (
+          <>
+            {catRow('food', t('insights.food'), categorySpend.food, categorySpend.total)}
+            {catRow('nonFood', t('insights.nonFood'), categorySpend.nonFood, categorySpend.total)}
+            {categorySpend.unknown > 0
+              ? catRow('unknown', t('insights.uncategorized'), categorySpend.unknown, categorySpend.total)
+              : null}
+          </>
+        )}
+      </Card>
+      {categorySpend.food > 0 ? (
+        <Card title={t('insights.foodBreakdown')}>
+          {FOOD_GROUPS.filter((g) => categorySpend.foodGroups[g] > 0).map((g) =>
+            catRow(g, t(`insights.group_${g}`), categorySpend.foodGroups[g], categorySpend.food),
+          )}
+        </Card>
+      ) : null}
+    </>
+  );
 
   const expandableItem = (it: TopItem) => {
     const hist = histories[it.normalizedName] ?? [];
@@ -181,6 +225,24 @@ export default function InsightsScreen() {
             </Text>
           </View>
 
+          {/* Buying (how/when) vs Categories (what) */}
+          <View style={styles.modeRow}>
+            {(['buying', 'categories'] as const).map((m) => {
+              const active = viewMode === m;
+              return (
+                <Pressable
+                  key={m}
+                  style={[styles.modeBtn, active && styles.modeBtnActive]}
+                  onPress={() => setViewMode(m)}
+                  accessibilityRole="button"
+                  accessibilityState={active ? { selected: true } : {}}
+                >
+                  <Text style={[styles.modeText, active && styles.modeTextActive]}>{t(`insights.mode_${m}`)}</Text>
+                </Pressable>
+              );
+            })}
+          </View>
+
           {/* Summary tiles — tap to scope the breakdown */}
           <View style={styles.tiles}>
             {([
@@ -205,7 +267,9 @@ export default function InsightsScreen() {
             })}
           </View>
 
-          {scope === 'overall' ? (
+          {viewMode === 'categories' ? (
+            categoriesView
+          ) : scope === 'overall' ? (
             <>
               {/* Trends first */}
               <View style={styles.trendRow}>
@@ -289,6 +353,15 @@ const styles = StyleSheet.create({
   header: { marginBottom: spacing.md },
   title: { ...typography.h1, color: colors.text },
   subtitle: { ...typography.body2, color: colors.textSecondary, marginTop: 2 },
+  modeRow: { flexDirection: 'row', gap: spacing.xs, marginBottom: spacing.md },
+  modeBtn: { flex: 1, alignItems: 'center', paddingVertical: spacing.sm, borderRadius: borderRadius.md, backgroundColor: colors.surfaceVariant },
+  modeBtnActive: { backgroundColor: colors.primary },
+  modeText: { ...typography.subtitle2, color: colors.textSecondary },
+  modeTextActive: { color: colors.textOnPrimary },
+  catLine: { marginBottom: spacing.sm },
+  catLineHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 },
+  barTrack: { height: 10, borderRadius: 5, backgroundColor: colors.surfaceVariant, overflow: 'hidden' },
+  barFill: { height: 10, borderRadius: 5, backgroundColor: colors.primary },
   tiles: { flexDirection: 'row', gap: spacing.sm, marginBottom: spacing.md },
   tile: { flex: 1, backgroundColor: colors.surface, borderRadius: borderRadius.lg, borderWidth: 1, borderColor: colors.border, padding: spacing.md, alignItems: 'center', ...shadows.xs },
   tileActive: { backgroundColor: colors.primary, borderColor: colors.primary },

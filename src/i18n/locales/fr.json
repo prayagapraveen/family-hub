@@ -484,7 +484,19 @@
     "noItemsScope": "Aucun article sur {{scope}}.",
     "noSpendYet": "Aucune dépense.",
     "noItemsYet": "Aucun article.",
-    "noPriceHistory": "Aucun historique de prix."
+    "noPriceHistory": "Aucun historique de prix.",
+    "mode_buying": "Achats",
+    "mode_categories": "Catégories",
+    "foodVsNonFood": "Alimentaire vs non-alimentaire",
+    "food": "Alimentaire",
+    "nonFood": "Non-alimentaire",
+    "uncategorized": "Non catégorisé",
+    "foodBreakdown": "Répartition alimentaire",
+    "group_greens": "Légumes verts",
+    "group_fruits": "Fruits",
+    "group_vegetables": "Légumes",
+    "group_junk": "Snacks / sucreries",
+    "group_otherFood": "Autres aliments"
   },
   "billDetail": {
     "noItems": "Aucun article détaillé.",

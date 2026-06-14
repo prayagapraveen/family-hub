@@ -484,7 +484,19 @@
     "noItemsScope": "Sin artículos en {{scope}}.",
     "noSpendYet": "Aún sin gastos.",
     "noItemsYet": "Aún sin artículos.",
-    "noPriceHistory": "Sin historial de precios."
+    "noPriceHistory": "Sin historial de precios.",
+    "mode_buying": "Compras",
+    "mode_categories": "Categorías",
+    "foodVsNonFood": "Alimentación vs no alimentación",
+    "food": "Alimentación",
+    "nonFood": "No alimentación",
+    "uncategorized": "Sin categorizar",
+    "foodBreakdown": "Desglose de alimentación",
+    "group_greens": "Verduras de hoja",
+    "group_fruits": "Frutas",
+    "group_vegetables": "Verduras",
+    "group_junk": "Snacks / dulces",
+    "group_otherFood": "Otros alimentos"
   },
   "billDetail": {
     "noItems": "Sin líneas detalladas.",

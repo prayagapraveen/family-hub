@@ -484,7 +484,19 @@
     "noItemsScope": "No items recorded {{scope}}.",
     "noSpendYet": "No spend yet.",
     "noItemsYet": "No items yet.",
-    "noPriceHistory": "No price history."
+    "noPriceHistory": "No price history.",
+    "mode_buying": "Buying",
+    "mode_categories": "Categories",
+    "foodVsNonFood": "Food vs non-food",
+    "food": "Food",
+    "nonFood": "Non-food",
+    "uncategorized": "Uncategorized",
+    "foodBreakdown": "Food breakdown",
+    "group_greens": "Greens",
+    "group_fruits": "Fruits",
+    "group_vegetables": "Vegetables",
+    "group_junk": "Junk / treats",
+    "group_otherFood": "Other food"
   },
   "billDetail": {
     "noItems": "No itemized lines.",
