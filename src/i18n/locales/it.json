@@ -435,6 +435,8 @@
   "wishlist": {
     "title": "Desideri",
     "addWish": "Aggiungi desiderio",
+    "dashboard": "Bacheca",
+    "addedHint": "«{{wish}}» aggiunto ✓",
     "deleteWish": "Elimina desiderio",
     "filterAll": "Tutti",
     "person": "Desiderio di chi",

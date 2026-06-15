@@ -435,6 +435,8 @@
   "wishlist": {
     "title": "Souhaits",
     "addWish": "Ajouter un souhait",
+    "dashboard": "Tableau de bord",
+    "addedHint": "« {{wish}} » ajouté ✓",
     "deleteWish": "Supprimer le souhait",
     "filterAll": "Tous",
     "person": "Souhait de qui",

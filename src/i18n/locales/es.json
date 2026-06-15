@@ -435,6 +435,8 @@
   "wishlist": {
     "title": "Deseos",
     "addWish": "Añadir deseo",
+    "dashboard": "Panel",
+    "addedHint": "«{{wish}}» añadido ✓",
     "deleteWish": "Eliminar deseo",
     "filterAll": "Todos",
     "person": "Deseo de quién",

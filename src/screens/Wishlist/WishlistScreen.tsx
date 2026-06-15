@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { View, Text, StyleSheet, FlatList, Pressable, ScrollView, Linking } from 'react-native';
+import { View, Text, StyleSheet, FlatList, Pressable, ScrollView, Linking, KeyboardAvoidingView, Platform } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -14,6 +14,7 @@ import { resolveAttendee } from '../../utils/attendees';
 import { ATTENDEE_ALL } from '../../utils/constants';
 import MemberAvatar from '../../components/MemberAvatar';
 import { ResponsiveContainer } from '../../components/ResponsiveContainer';
+import WishForm from './WishForm';
 import { colors } from '../../theme/colors';
 import { spacing, borderRadius } from '../../theme/spacing';
 import { typography } from '../../theme/typography';
@@ -44,6 +45,7 @@ export default function WishlistScreen() {
   const members = useAppSelector(selectMembers);
   const wishes = useAppSelector(selectWishes);
 
+  const [mode, setMode] = useState<'add' | 'board'>('add');
   const [personFilter, setPersonFilter] = useState<string | null>(null);
   const [categoryFilter, setCategoryFilter] = useState<WishCategory | null>(null);
   const [sort, setSort] = useState<WishSort>('added');
@@ -125,6 +127,22 @@ export default function WishlistScreen() {
 
   return (
     <View style={styles.container}>
+      {/* Add / Dashboard toggle — defaults to Add for fast logging */}
+      <View style={styles.modeRow}>
+        {(['add', 'board'] as const).map((m) => (
+          <Pressable key={m} style={[styles.modeBtn, mode === m && styles.modeActive]} onPress={() => setMode(m)} accessibilityRole="button" accessibilityState={mode === m ? { selected: true } : {}}>
+            <Text style={[styles.modeText, mode === m && styles.modeTextActive]}>{m === 'add' ? `➕ ${t('wishlist.addWish')}` : `📋 ${t('wishlist.dashboard')}`}</Text>
+          </Pressable>
+        ))}
+      </View>
+
+      {mode === 'add' ? (
+        <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+          <ResponsiveContainer>
+            <WishForm />
+          </ResponsiveContainer>
+        </KeyboardAvoidingView>
+      ) : (
       <ResponsiveContainer maxWidth={760}>
         {/* Category filter — the visual hero */}
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.catRow}>
@@ -179,17 +197,21 @@ export default function WishlistScreen() {
           }
         />
       </ResponsiveContainer>
-
-      <Pressable style={styles.fab} onPress={() => navigation.navigate('AddEditWish')} accessibilityLabel={t('wishlist.addWish')} accessibilityRole="button">
-        <Text style={styles.fabText}>+</Text>
-      </Pressable>
+      )}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background },
+  flex: { flex: 1 },
   muted: { ...typography.body1, color: colors.textSecondary },
+
+  modeRow: { flexDirection: 'row', gap: spacing.xs, paddingHorizontal: spacing.lg, paddingTop: spacing.md },
+  modeBtn: { flex: 1, alignItems: 'center', paddingVertical: spacing.sm, borderRadius: borderRadius.md, backgroundColor: colors.surfaceVariant },
+  modeActive: { backgroundColor: colors.primary },
+  modeText: { ...typography.subtitle2, color: colors.textSecondary, fontWeight: '700' },
+  modeTextActive: { color: colors.textOnPrimary },
 
   catRow: { flexDirection: 'row', gap: spacing.xs, paddingHorizontal: spacing.lg, paddingTop: spacing.md },
   catChip: { paddingHorizontal: spacing.md, paddingVertical: 7, borderRadius: borderRadius.full, backgroundColor: colors.surfaceVariant },
@@ -235,6 +257,4 @@ const styles = StyleSheet.create({
 
   empty: { alignItems: 'center', paddingTop: spacing.xxl, gap: spacing.sm },
   emptyEmoji: { fontSize: 44 },
-  fab: { position: 'absolute', bottom: spacing.xl, right: spacing.xl, width: 56, height: 56, borderRadius: borderRadius.full, backgroundColor: colors.primary, justifyContent: 'center', alignItems: 'center', ...shadows.md },
-  fabText: { fontSize: 28, color: colors.textOnPrimary, lineHeight: 30, fontWeight: '300' },
 });
