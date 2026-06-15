@@ -7,8 +7,8 @@ import type { WishlistStackParamList } from '../../navigation/types';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
 import { selectFamilyId, selectMembers } from '../../store/slices/familySlice';
 import { selectWishes, setWishStatus, toggleWishVote } from '../../store/slices/wishSlice';
-import type { Wish, WishCategory, WishStatus } from '../../types/wish';
-import { WISH_CATEGORIES, WISH_STATUSES, CATEGORY_EMOJI, STATUS_EMOJI } from '../../types/wish';
+import type { Wish, WishCategory, WishStatus, WishPriority } from '../../types/wish';
+import { WISH_CATEGORIES, CATEGORY_EMOJI, STATUS_EMOJI } from '../../types/wish';
 import { filterAndSortWishes, voteCount, hasVoted, type WishSort } from '../../utils/wishlist';
 import { resolveAttendee } from '../../utils/attendees';
 import { ATTENDEE_ALL } from '../../utils/constants';
@@ -22,6 +22,17 @@ import { shadows } from '../../theme/shadows';
 type Nav = NativeStackNavigationProp<WishlistStackParamList, 'WishlistMain'>;
 const SORTS: WishSort[] = ['added', 'priority', 'due'];
 const nextStatus: Record<WishStatus, WishStatus> = { new: 'planned', planned: 'done', done: 'dropped', dropped: 'new' };
+
+// Per-category accent colours (kept local — purely cosmetic).
+const CATEGORY_COLOR: Record<WishCategory, string> = {
+  vacation: '#0EA5E9',
+  gift: '#EC4899',
+  meals: '#F59E0B',
+  weekend: '#22C55E',
+  general: '#64748B',
+};
+const PRIORITY_COLOR: Record<WishPriority, string> = { high: '#EF4444', medium: '#F59E0B', low: '#94A3B8' };
+const STATUS_COLOR: Record<WishStatus, string> = { new: '#F59E0B', planned: '#3B82F6', done: '#22C55E', dropped: '#94A3B8' };
 
 export default function WishlistScreen() {
   const { t } = useTranslation();
@@ -59,42 +70,54 @@ export default function WishlistScreen() {
     const voted = hasVoted(item, currentUid);
     const canEdit = item.createdBy === currentUid;
     const closed = item.status === 'done' || item.status === 'dropped';
+    const accent = CATEGORY_COLOR[item.category];
+    const catLabel = item.category === 'meals' && item.mealType ? t(`wishlist.meal_${item.mealType}`) : t(`wishlist.cat_${item.category}`);
+    const statusColor = STATUS_COLOR[item.status];
     return (
-      <View style={styles.row}>
-        <View style={styles.rowTop}>
-          <Text style={styles.catEmoji}>{CATEGORY_EMOJI[item.category]}</Text>
-          <Text style={[styles.wishText, closed && styles.wishClosed]} numberOfLines={2}>{item.wish}</Text>
-          {canEdit ? (
-            <Pressable onPress={() => navigation.navigate('AddEditWish', { wishId: item.id })} hitSlop={8} accessibilityLabel={t('common.edit')}>
-              <Text style={styles.editText}>✎</Text>
+      <View style={[styles.card, closed && styles.cardClosed]}>
+        <View style={[styles.accent, { backgroundColor: accent }]} />
+        <View style={styles.cardBody}>
+          <View style={styles.cardTop}>
+            <View style={[styles.catPill, { backgroundColor: accent + '22' }]}>
+              <Text style={[styles.catPillText, { color: accent }]}>{CATEGORY_EMOJI[item.category]} {catLabel}</Text>
+            </View>
+            {item.priority ? <View style={[styles.prioDot, { backgroundColor: PRIORITY_COLOR[item.priority] }]} /> : null}
+            <View style={{ flex: 1 }} />
+            {canEdit ? (
+              <Pressable onPress={() => navigation.navigate('AddEditWish', { wishId: item.id })} hitSlop={8} accessibilityLabel={t('common.edit')}>
+                <Text style={styles.editText}>✎</Text>
+              </Pressable>
+            ) : null}
+          </View>
+
+          <Text style={[styles.wishText, closed && styles.wishClosed]} numberOfLines={3}>{item.wish}</Text>
+
+          <View style={styles.metaRow}>
+            <MemberAvatar name={person.name} color={person.color} emoji={person.emoji} size="small" />
+            <Text style={styles.personName} numberOfLines={1}>{person.name}</Text>
+            {item.link ? (
+              <Pressable onPress={() => Linking.openURL(item.link as string).catch(() => undefined)} hitSlop={6}>
+                <Text style={styles.link}>🔗</Text>
+              </Pressable>
+            ) : null}
+          </View>
+
+          <View style={styles.footer}>
+            <Pressable
+              style={[styles.statusPill, { backgroundColor: statusColor + '22' }]}
+              onPress={() => dispatch(setWishStatus({ familyId, wishId: item.id, status: nextStatus[item.status], byUid: currentUid }))}
+              accessibilityLabel={t(`wishlist.status_${item.status}`)}
+            >
+              <Text style={[styles.statusText, { color: statusColor }]}>{STATUS_EMOJI[item.status]} {t(`wishlist.status_${item.status}`)}</Text>
             </Pressable>
-          ) : null}
-        </View>
-        <View style={styles.metaRow}>
-          {person.emoji ? <Text style={styles.personEmoji}>{person.emoji}</Text> : <View style={[styles.personDot, { backgroundColor: person.color }]} />}
-          <Text style={styles.personName}>{person.name}</Text>
-          {item.priority ? <Text style={styles.priority}>· {t(`wishlist.priority_${item.priority}`)}</Text> : null}
-          {item.link ? (
-            <Pressable onPress={() => Linking.openURL(item.link as string).catch(() => undefined)} hitSlop={6}>
-              <Text style={styles.link}> · 🔗</Text>
+            <Pressable
+              style={[styles.voteBtn, voted && styles.voteBtnOn]}
+              onPress={() => dispatch(toggleWishVote({ familyId, wishId: item.id, uid: currentUid }))}
+              accessibilityLabel={t('wishlist.vote')}
+            >
+              <Text style={[styles.voteText, voted && styles.voteTextOn]}>{voted ? '❤️' : '🤍'}{votes > 0 ? `  ${votes}` : ''}</Text>
             </Pressable>
-          ) : null}
-        </View>
-        <View style={styles.actionRow}>
-          <Pressable
-            style={styles.statusChip}
-            onPress={() => dispatch(setWishStatus({ familyId, wishId: item.id, status: nextStatus[item.status], byUid: currentUid }))}
-            accessibilityLabel={t(`wishlist.status_${item.status}`)}
-          >
-            <Text style={styles.statusText}>{STATUS_EMOJI[item.status]} {t(`wishlist.status_${item.status}`)}</Text>
-          </Pressable>
-          <Pressable
-            style={[styles.voteBtn, voted && styles.voteBtnOn]}
-            onPress={() => dispatch(toggleWishVote({ familyId, wishId: item.id, uid: currentUid }))}
-            accessibilityLabel={t('wishlist.vote')}
-          >
-            <Text style={[styles.voteText, voted && styles.voteTextOn]}>{voted ? '❤️' : '🤍'} {votes}</Text>
-          </Pressable>
+          </View>
         </View>
       </View>
     );
@@ -103,34 +126,43 @@ export default function WishlistScreen() {
   return (
     <View style={styles.container}>
       <ResponsiveContainer maxWidth={760}>
-        {/* Person filter */}
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
-          {personChips.map((c) => (
-            <Pressable key={c.id ?? 'all'} style={[styles.chip, personFilter === c.id && styles.chipActive]} onPress={() => setPersonFilter(c.id)}>
-              <Text style={[styles.chipText, personFilter === c.id && styles.chipTextActive]}>{c.label}</Text>
-            </Pressable>
-          ))}
-        </ScrollView>
-        {/* Category filter */}
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
-          <Pressable style={[styles.chip, categoryFilter === null && styles.chipActive]} onPress={() => setCategoryFilter(null)}>
-            <Text style={[styles.chipText, categoryFilter === null && styles.chipTextActive]}>{t('wishlist.filterAll')}</Text>
+        {/* Category filter — the visual hero */}
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.catRow}>
+          <Pressable style={[styles.catChip, categoryFilter === null && styles.catChipAllActive]} onPress={() => setCategoryFilter(null)}>
+            <Text style={[styles.catChipText, categoryFilter === null && styles.catChipTextActive]}>{t('wishlist.filterAll')}</Text>
           </Pressable>
-          {WISH_CATEGORIES.map((c) => (
-            <Pressable key={c} style={[styles.chip, categoryFilter === c && styles.chipActive]} onPress={() => setCategoryFilter(categoryFilter === c ? null : c)}>
-              <Text style={[styles.chipText, categoryFilter === c && styles.chipTextActive]}>{CATEGORY_EMOJI[c]} {t(`wishlist.cat_${c}`)}</Text>
+          {WISH_CATEGORIES.map((c) => {
+            const active = categoryFilter === c;
+            return (
+              <Pressable
+                key={c}
+                style={[styles.catChip, active && { backgroundColor: CATEGORY_COLOR[c] }]}
+                onPress={() => setCategoryFilter(active ? null : c)}
+              >
+                <Text style={[styles.catChipText, active && styles.catChipTextActive]}>{CATEGORY_EMOJI[c]} {t(`wishlist.cat_${c}`)}</Text>
+              </Pressable>
+            );
+          })}
+        </ScrollView>
+
+        {/* Person filter */}
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.personRow}>
+          {personChips.map((c) => (
+            <Pressable key={c.id ?? 'all'} style={[styles.personChip, personFilter === c.id && styles.personChipActive]} onPress={() => setPersonFilter(c.id)}>
+              <Text style={[styles.personChipText, personFilter === c.id && styles.personChipTextActive]}>{c.label}</Text>
             </Pressable>
           ))}
         </ScrollView>
-        {/* Sort + show-closed */}
+
+        {/* Sort + show-done */}
         <View style={styles.controlRow}>
           {SORTS.map((s) => (
             <Pressable key={s} style={[styles.sortChip, sort === s && styles.sortActive]} onPress={() => setSort(s)}>
               <Text style={[styles.sortText, sort === s && styles.sortTextActive]}>{t(`wishlist.sort_${s}`)}</Text>
             </Pressable>
           ))}
-          <Pressable style={[styles.sortChip, showClosed && styles.sortActive, styles.showClosed]} onPress={() => setShowClosed((v) => !v)}>
-            <Text style={[styles.sortText, showClosed && styles.sortTextActive]}>{t('wishlist.showClosed')}</Text>
+          <Pressable style={[styles.sortChip, styles.showClosed, showClosed && styles.sortActive]} onPress={() => setShowClosed((v) => !v)}>
+            <Text style={[styles.sortText, showClosed && styles.sortTextActive]}>{showClosed ? '☑' : '☐'} {t('wishlist.showClosed')}</Text>
           </Pressable>
         </View>
 
@@ -158,39 +190,51 @@ export default function WishlistScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background },
   muted: { ...typography.body1, color: colors.textSecondary },
-  chipRow: { flexDirection: 'row', gap: spacing.xs, paddingHorizontal: spacing.lg, paddingTop: spacing.sm },
-  chip: { paddingHorizontal: spacing.md, paddingVertical: 6, borderRadius: borderRadius.full, backgroundColor: colors.surfaceVariant },
-  chipActive: { backgroundColor: colors.primary },
-  chipText: { ...typography.caption, color: colors.textSecondary, fontWeight: '600' },
-  chipTextActive: { color: colors.textOnPrimary },
+
+  catRow: { flexDirection: 'row', gap: spacing.xs, paddingHorizontal: spacing.lg, paddingTop: spacing.md },
+  catChip: { paddingHorizontal: spacing.md, paddingVertical: 7, borderRadius: borderRadius.full, backgroundColor: colors.surfaceVariant },
+  catChipAllActive: { backgroundColor: colors.text },
+  catChipText: { ...typography.subtitle2, color: colors.textSecondary, fontWeight: '600' },
+  catChipTextActive: { color: '#fff' },
+
+  personRow: { flexDirection: 'row', gap: spacing.xs, paddingHorizontal: spacing.lg, paddingTop: spacing.sm },
+  personChip: { paddingHorizontal: spacing.md, paddingVertical: 5, borderRadius: borderRadius.full, borderWidth: 1, borderColor: colors.border },
+  personChipActive: { backgroundColor: colors.primarySoft, borderColor: colors.primary },
+  personChipText: { ...typography.caption, color: colors.textSecondary, fontWeight: '600' },
+  personChipTextActive: { color: colors.primary },
+
   controlRow: { flexDirection: 'row', gap: spacing.xs, paddingHorizontal: spacing.lg, paddingVertical: spacing.sm, alignItems: 'center' },
-  sortChip: { paddingHorizontal: spacing.md, paddingVertical: 5, borderRadius: borderRadius.md, borderWidth: 1, borderColor: colors.border },
-  sortActive: { backgroundColor: colors.primarySoft, borderColor: colors.primary },
+  sortChip: { paddingHorizontal: spacing.md, paddingVertical: 5, borderRadius: borderRadius.md, backgroundColor: colors.surfaceVariant },
+  sortActive: { backgroundColor: colors.primarySoft },
   sortText: { ...typography.caption, color: colors.textSecondary },
   sortTextActive: { color: colors.primary, fontWeight: '700' },
   showClosed: { marginLeft: 'auto' },
-  list: { paddingHorizontal: spacing.lg, paddingBottom: 96, paddingTop: spacing.xs },
-  row: { backgroundColor: colors.surface, borderRadius: borderRadius.md, borderWidth: 1, borderColor: colors.border, padding: spacing.md, marginBottom: spacing.xs, ...shadows.xs },
-  rowTop: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
-  catEmoji: { fontSize: 18 },
-  wishText: { ...typography.subtitle1, color: colors.text, flex: 1 },
+
+  list: { paddingHorizontal: spacing.lg, paddingBottom: 96, paddingTop: spacing.xs, gap: spacing.sm },
+  card: { flexDirection: 'row', backgroundColor: colors.surface, borderRadius: borderRadius.lg, borderWidth: 1, borderColor: colors.border, overflow: 'hidden', ...shadows.sm },
+  cardClosed: { opacity: 0.7 },
+  accent: { width: 5 },
+  cardBody: { flex: 1, padding: spacing.md },
+  cardTop: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, marginBottom: spacing.xs },
+  catPill: { paddingHorizontal: spacing.sm, paddingVertical: 3, borderRadius: borderRadius.full },
+  catPillText: { ...typography.caption, fontWeight: '700' },
+  prioDot: { width: 8, height: 8, borderRadius: 4 },
+  editText: { ...typography.subtitle1, color: colors.textMuted },
+  wishText: { ...typography.h3, color: colors.text, marginBottom: spacing.sm },
   wishClosed: { color: colors.textMuted, textDecorationLine: 'line-through' },
-  editText: { ...typography.subtitle2, color: colors.textMuted },
-  metaRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: spacing.xs },
-  personEmoji: { fontSize: 14 },
-  personDot: { width: 10, height: 10, borderRadius: 5 },
-  personName: { ...typography.caption, color: colors.textSecondary },
-  priority: { ...typography.caption, color: colors.textSecondary },
-  link: { ...typography.caption, color: colors.primary },
-  actionRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: spacing.sm },
-  statusChip: { paddingHorizontal: spacing.sm, paddingVertical: 4, borderRadius: borderRadius.full, backgroundColor: colors.surfaceVariant },
-  statusText: { ...typography.caption, color: colors.textSecondary, fontWeight: '600' },
-  voteBtn: { paddingHorizontal: spacing.md, paddingVertical: 4, borderRadius: borderRadius.full, backgroundColor: colors.surfaceVariant },
-  voteBtnOn: { backgroundColor: colors.primarySoft },
+  metaRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, marginBottom: spacing.sm },
+  personName: { ...typography.caption, color: colors.textSecondary, flexShrink: 1 },
+  link: { ...typography.caption, marginLeft: 2 },
+  footer: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  statusPill: { paddingHorizontal: spacing.md, paddingVertical: 5, borderRadius: borderRadius.full },
+  statusText: { ...typography.caption, fontWeight: '700' },
+  voteBtn: { paddingHorizontal: spacing.md, paddingVertical: 5, borderRadius: borderRadius.full, backgroundColor: colors.surfaceVariant },
+  voteBtnOn: { backgroundColor: '#FCE7F3' },
   voteText: { ...typography.caption, color: colors.textSecondary, fontWeight: '700' },
-  voteTextOn: { color: colors.primary },
+  voteTextOn: { color: '#DB2777' },
+
   empty: { alignItems: 'center', paddingTop: spacing.xxl, gap: spacing.sm },
-  emptyEmoji: { fontSize: 40 },
+  emptyEmoji: { fontSize: 44 },
   fab: { position: 'absolute', bottom: spacing.xl, right: spacing.xl, width: 56, height: 56, borderRadius: borderRadius.full, backgroundColor: colors.primary, justifyContent: 'center', alignItems: 'center', ...shadows.md },
   fabText: { fontSize: 28, color: colors.textOnPrimary, lineHeight: 30, fontWeight: '300' },
 });

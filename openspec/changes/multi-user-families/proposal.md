@@ -1,3 +1,4 @@
+
 ## Why
 
 Family Hub today is single-account: every Firebase user owns their own private world. "Family members" are just records inside one account, not real users. That works for one parent tracking everyone's schedules, but it can't deliver the actual product promise — a household where **every adult signs in on their own phone and shares the same calendar, to-dos, and shopping list, in real time**.
