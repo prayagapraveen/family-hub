@@ -27,10 +27,15 @@ const NON_ITEM_WORDS = new Set([
   'maestro', 'twint', 'balance', 'due', 'loyalty', 'points', 'punkte', 'punktestand', 'cumulus',
   'erhaltene', 'eft', 'buchung', 'rabatt', 'discount', 'rounding', 'rundung', 'thank', 'danke',
   'merci', 'receipt', 'quittung', 'beleg', 'tel', 'datum', 'uhr', 'cashier', 'kasse', 'filiale',
-  'zwischentotal', 'bonuspunkte', 'bonus', 'pkt',
+  'zwischentotal', 'bonuspunkte', 'bonus', 'pkt', 'umsatz', 'umsatzsteuer',
 ]);
 // Substrings that mark a non-item line regardless of tokenization (URLs).
 const NON_ITEM_SUBSTR = ['http', 'www'];
+// A per-unit rate line (the weight × unit-price line under a weighed item),
+// e.g. "0,540 kg x EUR/kg", "1,348 kg x 0,99 EUR/kg", "Fr. 2.50/kg". The slash
+// immediately followed by a unit is the reliable signal; it never appears in a
+// real product name (e.g. Aldi's "A-Zink/A-Zink" has no unit after the slash).
+const RATE_LINE = /\/\s*(kg|g|gr|l|lt|ltr|ml|stk|stck|pcs|pc)\b/i;
 
 // A line that is only a price (optionally with currency), e.g. "12.50", "CHF -2,00".
 const PRICE_ONLY = /^\s*-?\s*(chf|fr\.?|eur|usd|\$|€)?\s*\d+[.,]\d{2}\s*(chf|fr\.?|eur|usd|\$|€)?\s*$/i;
@@ -116,6 +121,7 @@ function isNonItem(line: string): boolean {
   if (PRICE_ONLY.test(line)) return true;
   if (!HAS_LETTER.test(line)) return true; // digits/punctuation only
   if (line.trim().startsWith('+')) return true; // bonus/points additions ("+3xPkt…")
+  if (RATE_LINE.test(line)) return true; // per-unit rate line ("0,540 kg x EUR/kg")
   if (MASKED_CARD.test(line) || LONG_DIGITS.test(line)) return true; // card/reference/barcode
   const lower = line.toLowerCase();
   if (NON_ITEM_SUBSTR.some((s) => lower.includes(s))) return true;
@@ -142,8 +148,8 @@ function detectShop(lines: string[]): string | null {
 function cleanName(s: string): string {
   return s
     .replace(TRAILING_PRICE, '')
-    .replace(/[\s.,;:_-]+$/g, '')
-    .replace(/^[\s.,;:_-]+/g, '')
+    .replace(/[\s.,;:_·•*-]+$/g, '')
+    .replace(/^[\s.,;:_·•*-]+/g, '')
     .replace(/\s{2,}/g, ' ')
     .trim();
 }

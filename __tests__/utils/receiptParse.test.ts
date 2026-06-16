@@ -147,4 +147,70 @@ describe('parseReceiptText', () => {
   it('returns null shop when no known store is present', () => {
     expect(parseReceiptText('Cornershop\nApples 1.00').shopName).toBeNull();
   });
+
+  // Real Swiss/EU bill formats (transcribed from sample receipts).
+
+  it('parses a Coop columnar receipt (name + Menge/Preis/Aktion/Total)', () => {
+    const text = [
+      'coop',
+      'Zürich Manessehof',
+      'Artikel Menge Preis Aktion Total',
+      'Milchreis mit Beere 1 4.95 4.95 0',
+      'Auberginen 0.611 2.20 2.20 0',
+      'TOTAL CHF 55.15',
+    ].join('\n');
+    const { shopName, items, total } = parseReceiptText(text);
+    expect(shopName).toBe('COOP');
+    expect(total).toBe(55.15);
+    expect(items.map((i) => i.name)).toEqual(['Milchreis mit Beere', 'Auberginen']);
+    expect(items[0]).toEqual({ name: 'Milchreis mit Beere', quantity: 1, unit: null, price: 4.95 });
+  });
+
+  it('parses an Aldi Suisse receipt (leading SKU + trailing tax code)', () => {
+    const text = [
+      'ALDI SUISSE AG',
+      'CHF',
+      '501461 Hugo alkoholfrei 3.15 A',
+      '307561 Papier.tasche 110g 0.59 B',
+      '309165 Bio Feta 200g 2.95 A',
+      'Zwischensumme 54.19',
+      'Total-EFT CHF 54.19',
+    ].join('\n');
+    const { shopName, items } = parseReceiptText(text);
+    expect(shopName).toBe('Aldi');
+    expect(items.map((i) => i.name)).toEqual(['Hugo alkoholfrei', 'Papier.tasche', 'Bio Feta']);
+    expect(items[0]).toEqual({ name: 'Hugo alkoholfrei', quantity: null, unit: null, price: 3.15 });
+    expect(items[1]).toMatchObject({ name: 'Papier.tasche', quantity: 110, unit: 'g', price: 0.59 });
+  });
+
+  it('drops the UMSATZ turnover line on a Bio Mago receipt', () => {
+    const text = [
+      'Bio Mago GmbH',
+      '1 Lebensmittel ·1.95',
+      '1 Lebensmittel ·3.50',
+      'UMSATZ 2.6% ·5.31',
+      'MWST 2.6% ·0.14',
+      'TOTAL ·5.45',
+    ].join('\n');
+    const { items, total } = parseReceiptText(text);
+    expect(total).toBe(5.45);
+    expect(items.map((i) => i.name)).toEqual(['Lebensmittel', 'Lebensmittel']);
+    expect(items.every((i) => i.name !== 'UMSATZ')).toBe(true);
+  });
+
+  it('drops per-unit rate lines on a comma-decimal (Lidl) receipt', () => {
+    const text = [
+      'LIDL',
+      'TOMATE DE CACHO 0,80 B',
+      '0,540 kg x EUR/kg',
+      'ABACAXI 1,33 B',
+      '1,348 kg x 0,99 EUR/kg',
+      'Total 19,96',
+    ].join('\n');
+    const { shopName, items, total } = parseReceiptText(text);
+    expect(shopName).toBe('Lidl');
+    expect(total).toBe(19.96);
+    expect(items.map((i) => i.name)).toEqual(['TOMATE DE CACHO', 'ABACAXI']);
+    expect(items[0]).toEqual({ name: 'TOMATE DE CACHO', quantity: null, unit: null, price: 0.8 });
+  });
 });
