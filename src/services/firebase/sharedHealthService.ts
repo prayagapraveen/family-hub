@@ -2,10 +2,11 @@ import { collection, doc, setDoc, deleteDoc, onSnapshot, serverTimestamp, Unsubs
 import { db } from './app';
 import type { SharedHealthSnapshot } from '../../types/health';
 
-// Opt-in shared snapshots: sharedHealth/{familyId}/{ownerUid}. Family-readable,
-// owner-write (enforced by firestore.rules).
-const sharedCollection = (familyId: string) => collection(db, 'sharedHealth', familyId);
-const sharedDoc = (familyId: string, ownerUid: string) => doc(db, 'sharedHealth', familyId, ownerUid);
+// Opt-in shared snapshots: sharedHealth/{familyId}/members/{ownerUid}.
+// Family-readable, owner-write (enforced by firestore.rules). The `members`
+// level keeps document paths at an even segment count (Firestore requirement).
+const sharedCollection = (familyId: string) => collection(db, 'sharedHealth', familyId, 'members');
+const sharedDoc = (familyId: string, ownerUid: string) => doc(db, 'sharedHealth', familyId, 'members', ownerUid);
 
 const toSnapshot = (ownerUid: string, data: any): SharedHealthSnapshot => ({
   ownerUid,

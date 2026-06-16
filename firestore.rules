@@ -42,7 +42,7 @@ service cloud.firestore {
     // not apply: any family member may READ a member's shared snapshot, but
     // only the owner may WRITE it. Private (unshared) health stays under
     // users/{uid} and is never readable here.
-    match /sharedHealth/{familyId}/{ownerUid} {
+    match /sharedHealth/{familyId}/members/{ownerUid} {
       allow read: if isInFamily(familyId);
       allow write: if isInFamily(familyId) && request.auth.uid == ownerUid;
     }
