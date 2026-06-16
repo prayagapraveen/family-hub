@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 **Family Hub** is a **web app** (URL-accessible from any modern browser, on laptop or mobile) for family schedule and appointment management. The MVP focuses on a **Day Planner** for managing family appointments. Future sections will be added later.
 
-The app is built with React Native + Expo for Web (`react-native-web`), giving us a single codebase that renders in the browser.
+The app is built with React Native + Expo for Web (`react-native-web`), giving us a single codebase that renders in the browser. A future native **Android** build is planned from the same codebase — see `docs/android-migration-roadmap.md` for the web-only seams that need native replacements (receipt OCR → Google ML Kit, Web Push → native FCM, Google sign-in, Health Connect).
 
 Requirements document: `docs/FamilyHubProjectPrompt.txt`
 
