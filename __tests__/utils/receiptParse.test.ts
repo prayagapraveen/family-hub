@@ -156,14 +156,31 @@ describe('parseReceiptText', () => {
       'Zürich Manessehof',
       'Artikel Menge Preis Aktion Total',
       'Milchreis mit Beere 1 4.95 4.95 0',
+      'St.Galler Kalbsbrat 1 16.80 9.95 9.95 0 A', // discounted: paid 9.95, not 16.80
       'Auberginen 0.611 2.20 2.20 0',
+      'Peperoni farbig 500 1 2.25 2.25 0', // name ends in a number — keep it, Menge=1
+      'Bio Branche Milch 5 1 3.80 1.90 1.90 0 L', // trailing "0 L" is a tax column, not litres
       'TOTAL CHF 55.15',
     ].join('\n');
     const { shopName, items, total } = parseReceiptText(text);
     expect(shopName).toBe('COOP');
     expect(total).toBe(55.15);
-    expect(items.map((i) => i.name)).toEqual(['Milchreis mit Beere', 'Auberginen']);
+    expect(items.map((i) => i.name)).toEqual([
+      'Milchreis mit Beere',
+      'St.Galler Kalbsbrat',
+      'Auberginen',
+      'Peperoni farbig 500',
+      'Bio Branche Milch 5',
+    ]);
     expect(items[0]).toEqual({ name: 'Milchreis mit Beere', quantity: 1, unit: null, price: 4.95 });
+    // Discounted line: the paid Total column wins over the sticker price.
+    expect(items[1]).toMatchObject({ name: 'St.Galler Kalbsbrat', price: 9.95 });
+    // Weighed item: the weight lands in quantity, not the trailing "#" column.
+    expect(items[2]).toMatchObject({ name: 'Auberginen', quantity: 0.611, price: 2.2 });
+    // Name keeps its number; Menge column is the quantity.
+    expect(items[3]).toMatchObject({ name: 'Peperoni farbig 500', quantity: 1, price: 2.25 });
+    // No phantom "0 L" quantity from the tax column.
+    expect(items[4]).toEqual({ name: 'Bio Branche Milch 5', quantity: 1, unit: null, price: 1.9 });
   });
 
   it('parses an Aldi Suisse receipt (leading SKU + trailing tax code)', () => {
@@ -173,14 +190,17 @@ describe('parseReceiptText', () => {
       '501461 Hugo alkoholfrei 3.15 A',
       '307561 Papier.tasche 110g 0.59 B',
       '309165 Bio Feta 200g 2.95 A',
+      '280098 A-Zink/A-Zink 50 4.49 A', // no Menge column → "50" stays in the name
       'Zwischensumme 54.19',
       'Total-EFT CHF 54.19',
     ].join('\n');
     const { shopName, items } = parseReceiptText(text);
     expect(shopName).toBe('Aldi');
-    expect(items.map((i) => i.name)).toEqual(['Hugo alkoholfrei', 'Papier.tasche', 'Bio Feta']);
+    expect(items.map((i) => i.name)).toEqual(['Hugo alkoholfrei', 'Papier.tasche', 'Bio Feta', 'A-Zink/A-Zink 50']);
     expect(items[0]).toEqual({ name: 'Hugo alkoholfrei', quantity: null, unit: null, price: 3.15 });
     expect(items[1]).toMatchObject({ name: 'Papier.tasche', quantity: 110, unit: 'g', price: 0.59 });
+    // Single price column (no Total) → the trailing number is part of the name, not a quantity.
+    expect(items[3]).toEqual({ name: 'A-Zink/A-Zink 50', quantity: null, unit: null, price: 4.49 });
   });
 
   it('drops the UMSATZ turnover line on a Bio Mago receipt', () => {

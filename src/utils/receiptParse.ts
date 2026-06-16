@@ -53,6 +53,15 @@ const AMOUNT = /-?\d+[.,]\d{2}/;
 const AMOUNT_ALL = /-?\d+[.,]\d{2}/g;
 // A token that is purely a number (integer or decimal) — a numeric column.
 const PURE_NUMBER = /^-?\d+([.,]\d+)?$/;
+// A token shaped like a money amount (exactly 2 decimals), allowing a currency
+// or punctuation prefix, e.g. "4.95", "·1.95", "-0,04". Marks where the price
+// columns begin — unlike a plain number, which may be part of a product name
+// ("Peperoni farbig 500") or the Menge column.
+const MONEY_TOKEN = /^[^\d]*-?\d+[.,]\d{2}$/;
+// A bare leading quantity printed before the name, e.g. "1 Lebensmittel" on a
+// Bio Mago receipt. 1–3 digits then a non-digit word (longer runs are SKU codes
+// handled by LEADING_CODE).
+const LEADING_QTY = /^(\d{1,3})\s+(?=\D)/;
 // Keywords that label the grand total (excluding sub-totals).
 const TOTAL_WORDS = new Set(['total', 'summe', 'saldo', 'betrag', 'gesamt', 'gesamtbetrag', 'totale']);
 // Dates: European "07.05.2026" / "07/05/26" (day first) and ISO "2026-05-07".
@@ -171,9 +180,20 @@ function parseItemLine(raw: string): ExtractedItem | null {
     working = mult[2];
   }
 
-  // 2. Explicit weight/volume unit anywhere (e.g. "1.2 kg", "0,5 L").
+  // 1b. Bare leading quantity printed before the name (e.g. "1 Lebensmittel").
+  if (quantity == null) {
+    const lead = working.match(LEADING_QTY);
+    if (lead) {
+      quantity = toNumber(lead[1]);
+      working = working.slice(lead[0].length);
+    }
+  }
+
+  // 2. Explicit weight/volume unit anywhere (e.g. "1.2 kg", "0,5 L"). Ignore a
+  //    zero quantity — that is a "# 0 L"-style tax/count column (the "L" is a
+  //    Coop tax code, not litres), not a real measure.
   const um = working.match(QTY_UNIT);
-  if (um) {
+  if (um && toNumber(um[1]) > 0) {
     if (quantity == null) {
       quantity = toNumber(um[1]);
       unit = mapUnit(um[2]);
@@ -187,23 +207,32 @@ function parseItemLine(raw: string): ExtractedItem | null {
   const amounts = working.match(AMOUNT_ALL);
   if (amounts && amounts.length) price = toNumber(amounts[amounts.length - 1]);
 
-  // 4. Name = the text before the first numeric column.
+  // 4. Split the name from the trailing numeric columns. The price columns start
+  //    at the first money-shaped token ("4.95", "·1.95"); a product name may
+  //    itself contain plain numbers ("Peperoni farbig 500", "Bio Branche Milch 5"),
+  //    so we cut at the money column rather than at the first digit.
   const tokens = working.split(/\s+/).filter(Boolean);
-  let cut = tokens.length;
-  for (let i = 0; i < tokens.length; i++) {
-    if (PURE_NUMBER.test(tokens[i])) {
-      cut = i;
-      break;
+  const priceIdx = tokens.findIndex((t) => MONEY_TOKEN.test(t));
+  const moneyCount = tokens.filter((t) => MONEY_TOKEN.test(t)).length;
+  let name: string;
+  if (priceIdx > 0) {
+    // A Menge column (a plain integer or a weight like "0.611") may sit between
+    // the name and the first price — but only on a true columnar receipt, which
+    // shows at least two money columns (Preis + Total). Stores like Aldi print
+    // "NAME PRICE" with no Menge, so a trailing number there is part of the name.
+    let nameEnd = priceIdx;
+    const menge = tokens[priceIdx - 1];
+    if (priceIdx >= 2 && moneyCount >= 2 && PURE_NUMBER.test(menge)) {
+      if (quantity == null) quantity = toNumber(menge);
+      nameEnd = priceIdx - 1;
     }
+    name = tokens.slice(0, nameEnd).join(' ');
+  } else if (priceIdx === 0) {
+    name = '';
+  } else {
+    name = tokens.join(' '); // no price column (e.g. "Water" after the unit was stripped)
   }
-  let name = tokens.slice(0, cut).join(' ');
   if (!name) name = working.replace(/[\d.,%]+/g, ' ');
-
-  // 5. Quantity from the first integer in the numeric tail (the Menge column).
-  if (quantity == null) {
-    const firstInt = tokens.slice(cut).find((t) => /^\d+$/.test(t));
-    if (firstInt) quantity = Number(firstInt);
-  }
 
   name = cleanName(name);
   if (!HAS_LETTER.test(name) || name.length < 2) return null;
