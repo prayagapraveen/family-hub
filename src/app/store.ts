@@ -12,6 +12,7 @@ import billReducer from '../store/slices/billSlice';
 import choreReducer from '../store/slices/choreSlice';
 import pickupReducer from '../store/slices/pickupSlice';
 import wishReducer from '../store/slices/wishSlice';
+import healthReducer from '../store/slices/healthSlice';
 
 export const store = configureStore({
   reducer: {
@@ -28,6 +29,7 @@ export const store = configureStore({
     chores: choreReducer,
     pickups: pickupReducer,
     wishes: wishReducer,
+    health: healthReducer,
   },
 });
 

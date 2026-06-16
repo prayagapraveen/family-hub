@@ -25,6 +25,13 @@ export type WishlistStackParamList = {
   AddEditWish: { wishId?: string } | undefined;
 };
 
+export type HealthStackParamList = {
+  HealthMain: undefined;
+  LogHealthEntry: { entryId?: string; metricType?: 'weight' | 'bp' | 'sugar' } | undefined;
+  HealthProfile: undefined;
+  FamilyHealth: undefined;
+};
+
 export type FamilyStackParamList = {
   FamilyList: undefined;
   AddFamilyMember: undefined;
@@ -70,6 +77,7 @@ export type MainTabParamList = {
   ShoppingTab: NavigatorScreenParams<ShoppingStackParamList>;
   SpendingTab: NavigatorScreenParams<SpendingStackParamList>;
   PickupsTab: NavigatorScreenParams<PickupsStackParamList>;
+  HealthTab: NavigatorScreenParams<HealthStackParamList>;
   WishlistTab: NavigatorScreenParams<WishlistStackParamList>;
   ChoresTab: NavigatorScreenParams<ChoresStackParamList>;
   FamilyTab: NavigatorScreenParams<FamilyStackParamList>;

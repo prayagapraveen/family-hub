@@ -37,6 +37,16 @@ service cloud.firestore {
       allow read: if isSignedIn();
     }
 
+    // Opt-in shared health snapshots (Health tracker). Lives OUTSIDE
+    // /families/** on purpose, so the broad family read/write rule below does
+    // not apply: any family member may READ a member's shared snapshot, but
+    // only the owner may WRITE it. Private (unshared) health stays under
+    // users/{uid} and is never readable here.
+    match /sharedHealth/{familyId}/{ownerUid} {
+      allow read: if isInFamily(familyId);
+      allow write: if isInFamily(familyId) && request.auth.uid == ownerUid;
+    }
+
     // Family-scoped data.
     match /families/{familyId} {
       // The family doc itself.

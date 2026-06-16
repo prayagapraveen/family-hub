@@ -29,6 +29,17 @@ import { setPickups, resetPickups } from '../store/slices/pickupSlice';
 import { pickupService } from '../services/firebase/pickupService';
 import { setWishes, resetWishes } from '../store/slices/wishSlice';
 import { wishService } from '../services/firebase/wishService';
+import {
+  setHealthEntries,
+  setHealthMeta,
+  setSteps,
+  setSharedHealth,
+  resetHealthOwn,
+  resetHealthFamily,
+} from '../store/slices/healthSlice';
+import { healthService } from '../services/firebase/healthService';
+import { stepsService } from '../services/firebase/stepsService';
+import { sharedHealthService } from '../services/firebase/sharedHealthService';
 import { familyService } from '../services/firebase/familyService';
 import { memberService } from '../services/firebase/memberService';
 import { invitationService } from '../services/firebase/invitationService';
@@ -83,13 +94,21 @@ export function AppInitializer() {
     if (!userId) {
       dispatch(setUserDoc(null));
       dispatch(resetFamily());
+      dispatch(resetHealthOwn());
       return;
     }
     dispatch(loadUserDoc(userId));
     const unsub = userService.subscribeUserDoc(userId, (user) => {
       dispatch(setUserDoc(user));
     });
-    return unsub;
+    // Own private health metrics + profile/sharing prefs (owner-scoped).
+    const unsubHealth = healthService.subscribeEntries(userId, (rows) => dispatch(setHealthEntries(rows)));
+    const unsubHealthMeta = healthService.subscribeMeta(userId, (meta) => dispatch(setHealthMeta(meta)));
+    return () => {
+      unsub();
+      unsubHealth();
+      unsubHealthMeta();
+    };
   }, [dispatch, userId]);
 
   // Once we know the family, subscribe to family doc + members + invitations
@@ -105,6 +124,7 @@ export function AppInitializer() {
       dispatch(resetChores());
       dispatch(resetPickups());
       dispatch(resetWishes());
+      dispatch(resetHealthFamily());
       return;
     }
 
@@ -157,6 +177,8 @@ export function AppInitializer() {
     const unsubWishes = wishService.subscribeWishes(familyId, (rows) => {
       dispatch(setWishes(rows));
     });
+    const unsubSteps = stepsService.subscribeSteps(familyId, (rows) => dispatch(setSteps(rows)));
+    const unsubSharedHealth = sharedHealthService.subscribeFamily(familyId, (rows) => dispatch(setSharedHealth(rows)));
 
     return () => {
       unsubFamily();
@@ -172,6 +194,8 @@ export function AppInitializer() {
       unsubRedemptions();
       unsubPickups();
       unsubWishes();
+      unsubSteps();
+      unsubSharedHealth();
     };
   }, [dispatch, familyId]);
 
