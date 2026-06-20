@@ -6,6 +6,7 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { SettingsStackParamList } from '../../navigation/types';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
 import { signOut } from '../../store/slices/authSlice';
+import { selectFamily, selectMembers } from '../../store/slices/familySlice';
 import { updateDefaultView, updateTranslateBillItems } from '../../store/slices/settingsSlice';
 import { confirmDestructive } from '../../utils/confirm';
 import Button from '../../components/common/Button';
@@ -21,8 +22,13 @@ export default function SettingsScreen() {
   const navigation = useNavigation<SettingsNav>();
   const dispatch = useAppDispatch();
   const user = useAppSelector((state) => state.auth.user);
+  const family = useAppSelector(selectFamily);
+  const members = useAppSelector(selectMembers);
   const defaultView = useAppSelector((state) => state.settings.defaultCalendarView);
   const translateBillItems = useAppSelector((state) => state.settings.translateBillItems);
+
+  // Family lives off a sibling tab (FamilyTab), not the Settings stack.
+  const openFamily = () => navigation.getParent()?.navigate('FamilyTab' as never);
 
   const handleSignOut = () =>
     confirmDestructive(t('settings.signOut'), t('settings.signOutConfirm'), () => dispatch(signOut()), t('settings.signOut'));
@@ -51,6 +57,21 @@ export default function SettingsScreen() {
             <Text style={styles.profileEmail}>{user?.email || ''}</Text>
           </View>
         </View>
+      </View>
+
+      {/* Family */}
+      <View style={styles.section}>
+        <Text style={styles.sectionHeader}>{t('tabs.family')}</Text>
+        <TouchableOpacity style={styles.familyCard} onPress={openFamily} accessibilityRole="button">
+          <View style={styles.familyEmojiWrap}>
+            <Text style={styles.familyEmoji}>👨‍👩‍👧</Text>
+          </View>
+          <View style={styles.profileInfo}>
+            <Text style={styles.profileName} numberOfLines={1}>{family?.name || t('tabs.family')}</Text>
+            <Text style={styles.profileEmail}>{members.length} {t('family.members')}</Text>
+          </View>
+          <Text style={styles.chevron}>{'>'}</Text>
+        </TouchableOpacity>
       </View>
 
       {/* Preferences */}
@@ -108,9 +129,12 @@ const styles = StyleSheet.create({
   section: { marginBottom: spacing.xl },
   sectionHeader: { fontSize: 12, fontWeight: '600', color: colors.textSecondary, textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: spacing.sm },
   profileCard: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surface, borderRadius: 12, padding: spacing.md },
+  familyCard: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surface, borderRadius: 12, padding: spacing.md, minHeight: 48 },
+  familyEmojiWrap: { width: 48, height: 48, borderRadius: 24, backgroundColor: colors.surfaceVariant, justifyContent: 'center', alignItems: 'center' },
+  familyEmoji: { fontSize: 24 },
   avatar: { width: 48, height: 48, borderRadius: 24, backgroundColor: colors.primary, justifyContent: 'center', alignItems: 'center' },
   avatarText: { fontSize: 20, fontWeight: '700', color: colors.textOnPrimary },
-  profileInfo: { marginLeft: spacing.md },
+  profileInfo: { marginLeft: spacing.md, flex: 1 },
   profileName: { fontSize: 18, fontWeight: '600', color: colors.text },
   profileEmail: { fontSize: 14, color: colors.textSecondary, marginTop: 2 },
   navRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: colors.surface, borderRadius: 8, paddingHorizontal: spacing.md, paddingVertical: spacing.md, marginBottom: spacing.xs, minHeight: 48 },

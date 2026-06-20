@@ -50,8 +50,10 @@ export function MainTabNavigator() {
         options={{ tabBarLabel: t('wishlist.title'), tabBarIcon: ({ color }) => <Text style={{ fontSize: 20, color }}>⭐</Text> }} />
       <Tab.Screen name="ChoresTab" component={ChoresStackNavigator}
         options={{ tabBarLabel: t('tabs.chores'), tabBarIcon: ({ color }) => <Text style={{ fontSize: 20, color }}>🧹</Text> }} />
+      {/* Family is reached from the side-rail brand chip (desktop) and the
+          Settings → Family row, not a tab — but stays registered + navigable. */}
       <Tab.Screen name="FamilyTab" component={FamilyStackNavigator}
-        options={{ tabBarLabel: t('tabs.family'), tabBarIcon: ({ color }) => <Text style={{ fontSize: 20, color }}>👨‍👩‍👧</Text> }} />
+        options={{ tabBarLabel: t('tabs.family'), tabBarButton: () => null, tabBarIcon: ({ color }) => <Text style={{ fontSize: 20, color }}>👨‍👩‍👧</Text> }} />
       <Tab.Screen name="SettingsTab" component={SettingsStackNavigator}
         options={{ tabBarLabel: t('tabs.settings'), tabBarIcon: ({ color }) => <Text style={{ fontSize: 20, color }}>⚙️</Text> }} />
     </Tab.Navigator>

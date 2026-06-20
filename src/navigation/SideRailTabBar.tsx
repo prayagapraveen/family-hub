@@ -1,17 +1,45 @@
 import React from 'react';
 import { View, Text, Pressable, StyleSheet } from 'react-native';
 import type { BottomTabBarProps } from '@react-navigation/bottom-tabs';
+import { useTranslation } from 'react-i18next';
+import { useAppSelector } from '../store/hooks';
+import { selectFamily, selectMembers } from '../store/slices/familySlice';
 import { colors } from '../theme/colors';
 import { spacing } from '../theme/spacing';
 
 export const SIDE_RAIL_WIDTH = 240;
 
 export function SideRailTabBar({ state, descriptors, navigation }: BottomTabBarProps) {
+  const { t } = useTranslation();
+  const family = useAppSelector(selectFamily);
+  const members = useAppSelector(selectMembers);
+  const familyName = family?.name || t('tabs.family');
+  const familyFocused = state.routes[state.index]?.name === 'FamilyTab';
+
   return (
     <View style={styles.rail}>
-      <Text style={styles.brand}>Family Hub</Text>
+      <Text style={styles.appName}>Family Hub</Text>
+      {/* Brand chip = the current family; tap to manage it. */}
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={familyName}
+        accessibilityState={familyFocused ? { selected: true } : {}}
+        onPress={() => navigation.navigate('FamilyTab' as never)}
+        style={[styles.familyChip, familyFocused && styles.familyChipActive]}
+      >
+        <Text style={styles.familyEmoji}>👨‍👩‍👧</Text>
+        <View style={styles.familyInfo}>
+          <Text style={[styles.familyName, familyFocused && styles.familyNameActive]} numberOfLines={1}>
+            {familyName}
+          </Text>
+          <Text style={styles.familyMeta} numberOfLines={1}>
+            {members.length} {t('family.members')}
+          </Text>
+        </View>
+      </Pressable>
       <View style={styles.items}>
         {state.routes.map((route, index) => {
+          if (route.name === 'FamilyTab') return null; // shown as the brand chip above
           const { options } = descriptors[route.key];
           const label =
             options.tabBarLabel !== undefined
@@ -73,13 +101,28 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.lg,
     paddingHorizontal: spacing.md,
   },
-  brand: {
+  appName: {
     fontSize: 18,
     fontWeight: '700',
     color: colors.primary,
-    marginBottom: spacing.xl,
+    marginBottom: spacing.md,
     paddingHorizontal: spacing.sm,
   },
+  familyChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.sm,
+    borderRadius: 8,
+    marginBottom: spacing.lg,
+    minHeight: 48,
+  },
+  familyChipActive: { backgroundColor: colors.surfaceVariant },
+  familyEmoji: { fontSize: 22, marginRight: spacing.sm },
+  familyInfo: { flex: 1 },
+  familyName: { fontSize: 15, fontWeight: '700', color: colors.text },
+  familyNameActive: { color: colors.primary },
+  familyMeta: { fontSize: 12, color: colors.textMuted, marginTop: 1 },
   items: { flex: 1 },
   item: {
     flexDirection: 'row',
