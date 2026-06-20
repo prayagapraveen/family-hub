@@ -1,5 +1,9 @@
 import type { QuantityUnit } from './shopping';
 
+// Product quality tier, used for fair cross-store price comparison. Items are
+// only compared within the same tier.
+export type ProductTier = 'budget' | 'standard' | 'premium';
+
 // A priced line item on a stored bill. `normalizedName` (case/whitespace-
 // insensitive) is persisted so insights can group items with a cheap equality.
 export interface BillItem {
@@ -8,6 +12,9 @@ export interface BillItem {
   quantity: number | null;
   unit: QuantityUnit | null;
   price: number | null;
+  // Optional user-set tier override. When absent, the tier is inferred from the
+  // name (see utils/productTier). Additive + backward-compatible.
+  tier?: ProductTier | null;
 }
 
 // A paid bill, family-scoped. The receipt image is never stored — only this data.

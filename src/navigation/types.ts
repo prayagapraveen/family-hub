@@ -70,6 +70,7 @@ export type SpendingStackParamList = {
   SpendingMain: undefined;
   BillDetail: { billId: string };
   Insights: undefined;
+  PriceComparison: undefined;
 };
 
 export type MainTabParamList = {

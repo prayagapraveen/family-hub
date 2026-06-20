@@ -653,6 +653,39 @@
     "group_junk": "Snack / dolci",
     "group_otherFood": "Altri alimentari"
   },
+  "productTier": {
+    "budget": "Budget",
+    "standard": "Standard",
+    "premium": "Premium",
+    "lowConfidence": "auto"
+  },
+  "priceComparison": {
+    "title": "Confronta prezzi",
+    "subtitle": "Prezzo più basso e più alto registrato per lo stesso articolo, fascia e trimestre — tra i negozi in cui hai fatto acquisti.",
+    "entryTitle": "Confronta i prezzi tra negozi",
+    "entryHint": "Scopri dove un alimento base costava meno, in modo equo (stesso articolo, fascia e trimestre).",
+    "item": "Articolo",
+    "tier": "Fascia",
+    "period": "Trimestre",
+    "category": "Categoria",
+    "store": "Negozio",
+    "date": "Data",
+    "qty": "Qtà",
+    "price": "Prezzo",
+    "lowestRecorded": "Prezzo più basso registrato",
+    "highestRecorded": "Prezzo più alto registrato",
+    "summaryLine": "{{store}} — {{price}} — {{date}}",
+    "quarterLabel": "T{{quarter}} {{year}}",
+    "perKg": "al kg",
+    "perL": "al L",
+    "perPcs": "al pz",
+    "perPack": "a conf.",
+    "noBills": "Nessuno scontrino — scansiona scontrini pagati di più negozi per confrontare i prezzi.",
+    "noComparable": "Niente da confrontare per ora. Aggiungi lo stesso articolo da più di un negozio in un trimestre.",
+    "insufficient": "Dati insufficienti per il confronto — solo un negozio ha questo articolo in questo trimestre.",
+    "excludedNote_one": "{{count}} voce in un'unità diversa è stata esclusa.",
+    "excludedNote_other": "{{count}} voci in unità diverse sono state escluse."
+  },
   "billDetail": {
     "noItems": "Nessuna voce dettagliata.",
     "deleteMsg": "Rimuovere questo scontrino? Azione irreversibile."

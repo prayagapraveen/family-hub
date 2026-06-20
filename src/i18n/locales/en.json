@@ -653,6 +653,39 @@
     "group_junk": "Junk / treats",
     "group_otherFood": "Other food"
   },
+  "productTier": {
+    "budget": "Budget",
+    "standard": "Standard",
+    "premium": "Premium",
+    "lowConfidence": "auto"
+  },
+  "priceComparison": {
+    "title": "Compare prices",
+    "subtitle": "Lowest and highest recorded price for the same item, tier and quarter — across the stores you've shopped.",
+    "entryTitle": "Compare prices across stores",
+    "entryHint": "See where a staple was cheapest, fairly (same item, tier & quarter).",
+    "item": "Item",
+    "tier": "Tier",
+    "period": "Quarter",
+    "category": "Category",
+    "store": "Store",
+    "date": "Date",
+    "qty": "Qty",
+    "price": "Price",
+    "lowestRecorded": "Lowest recorded price",
+    "highestRecorded": "Highest recorded price",
+    "summaryLine": "{{store}} — {{price}} — {{date}}",
+    "quarterLabel": "Q{{quarter}} {{year}}",
+    "perKg": "per kg",
+    "perL": "per L",
+    "perPcs": "per pc",
+    "perPack": "per pack",
+    "noBills": "No bills yet — scan paid receipts from a few stores to compare prices.",
+    "noComparable": "Nothing to compare yet. Add the same item from more than one store in a quarter.",
+    "insufficient": "Not enough data to compare — only one store has this item this quarter.",
+    "excludedNote_one": "{{count}} entry in a different unit was left out.",
+    "excludedNote_other": "{{count}} entries in different units were left out."
+  },
   "billDetail": {
     "noItems": "No itemized lines.",
     "deleteMsg": "Remove this bill? This cannot be undone."

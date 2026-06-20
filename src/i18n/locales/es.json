@@ -653,6 +653,39 @@
     "group_junk": "Snacks / dulces",
     "group_otherFood": "Otros alimentos"
   },
+  "productTier": {
+    "budget": "Económico",
+    "standard": "Estándar",
+    "premium": "Premium",
+    "lowConfidence": "auto"
+  },
+  "priceComparison": {
+    "title": "Comparar precios",
+    "subtitle": "Precio más bajo y más alto registrado para el mismo artículo, gama y trimestre — entre las tiendas donde has comprado.",
+    "entryTitle": "Comparar precios entre tiendas",
+    "entryHint": "Mira dónde un básico fue más barato, de forma justa (mismo artículo, gama y trimestre).",
+    "item": "Artículo",
+    "tier": "Gama",
+    "period": "Trimestre",
+    "category": "Categoría",
+    "store": "Tienda",
+    "date": "Fecha",
+    "qty": "Cant.",
+    "price": "Precio",
+    "lowestRecorded": "Precio más bajo registrado",
+    "highestRecorded": "Precio más alto registrado",
+    "summaryLine": "{{store}} — {{price}} — {{date}}",
+    "quarterLabel": "T{{quarter}} {{year}}",
+    "perKg": "por kg",
+    "perL": "por L",
+    "perPcs": "por ud",
+    "perPack": "por paq.",
+    "noBills": "Aún no hay tickets — escanea recibos pagados de varias tiendas para comparar precios.",
+    "noComparable": "Nada que comparar todavía. Añade el mismo artículo desde más de una tienda en un trimestre.",
+    "insufficient": "No hay datos suficientes para comparar — solo una tienda tiene este artículo este trimestre.",
+    "excludedNote_one": "{{count}} entrada en otra unidad fue excluida.",
+    "excludedNote_other": "{{count}} entradas en otras unidades fueron excluidas."
+  },
   "billDetail": {
     "noItems": "Sin líneas detalladas.",
     "deleteMsg": "¿Eliminar este recibo? Esta acción es irreversible."

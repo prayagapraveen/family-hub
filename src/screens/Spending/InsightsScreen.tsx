@@ -268,6 +268,20 @@ export default function InsightsScreen() {
             </Text>
           </View>
 
+          {/* Cross-store fair price comparison */}
+          <Pressable
+            style={styles.compareCta}
+            onPress={() => navigation.navigate('PriceComparison')}
+            accessibilityRole="button"
+            accessibilityLabel={t('priceComparison.entryTitle')}
+          >
+            <View style={{ flex: 1 }}>
+              <Text style={styles.compareCtaTitle}>{t('priceComparison.entryTitle')}</Text>
+              <Text style={styles.compareCtaHint}>{t('priceComparison.entryHint')}</Text>
+            </View>
+            <Text style={styles.compareCtaArrow}>›</Text>
+          </Pressable>
+
           {/* Buying (how/when) vs Categories (what) */}
           <View style={styles.modeRow}>
             {(['buying', 'categories'] as const).map((m) => {
@@ -396,6 +410,20 @@ const styles = StyleSheet.create({
   header: { marginBottom: spacing.md },
   title: { ...typography.h1, color: colors.text },
   subtitle: { ...typography.body2, color: colors.textSecondary, marginTop: 2 },
+  compareCta: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    padding: spacing.md,
+    marginBottom: spacing.md,
+    borderRadius: borderRadius.md,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+  },
+  compareCtaTitle: { ...typography.subtitle1, color: colors.text },
+  compareCtaHint: { ...typography.caption, color: colors.textSecondary, marginTop: 2 },
+  compareCtaArrow: { ...typography.h2, color: colors.textMuted },
   modeRow: { flexDirection: 'row', gap: spacing.xs, marginBottom: spacing.md },
   modeBtn: { flex: 1, alignItems: 'center', paddingVertical: spacing.sm, borderRadius: borderRadius.md, backgroundColor: colors.surfaceVariant },
   modeBtnActive: { backgroundColor: colors.primary },

@@ -1,7 +1,7 @@
 import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
 import { billService } from '../../services/firebase/billService';
 import type { AddBillInput } from '../../services/firebase/billService';
-import type { Bill } from '../../types/bill';
+import type { Bill, BillItem } from '../../types/bill';
 
 interface BillState {
   bills: Bill[];
@@ -18,6 +18,21 @@ export const addBill = createAsyncThunk(
       return await billService.addBill(familyId, input, byUid);
     } catch (e: any) {
       return rejectWithValue(e?.message ?? 'Failed to save bill');
+    }
+  },
+);
+
+export const updateBillItems = createAsyncThunk(
+  'bills/updateItems',
+  async (
+    { familyId, byUid, billId, items }: { familyId: string; byUid: string; billId: string; items: BillItem[] },
+    { rejectWithValue },
+  ) => {
+    try {
+      await billService.updateBillItems(familyId, billId, items, byUid);
+      return { billId, items };
+    } catch (e: any) {
+      return rejectWithValue(e?.message ?? 'Failed to update bill');
     }
   },
 );

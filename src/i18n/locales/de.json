@@ -653,6 +653,39 @@
     "group_junk": "Snacks / Süsses",
     "group_otherFood": "Sonstige Lebensmittel"
   },
+  "productTier": {
+    "budget": "Budget",
+    "standard": "Standard",
+    "premium": "Premium",
+    "lowConfidence": "auto"
+  },
+  "priceComparison": {
+    "title": "Preise vergleichen",
+    "subtitle": "Niedrigster und höchster erfasster Preis für denselben Artikel, dieselbe Stufe und dasselbe Quartal — über die Läden, in denen du eingekauft hast.",
+    "entryTitle": "Preise über Läden vergleichen",
+    "entryHint": "Sieh, wo ein Grundnahrungsmittel am günstigsten war – fair (gleicher Artikel, Stufe & Quartal).",
+    "item": "Artikel",
+    "tier": "Stufe",
+    "period": "Quartal",
+    "category": "Kategorie",
+    "store": "Laden",
+    "date": "Datum",
+    "qty": "Menge",
+    "price": "Preis",
+    "lowestRecorded": "Niedrigster erfasster Preis",
+    "highestRecorded": "Höchster erfasster Preis",
+    "summaryLine": "{{store}} — {{price}} — {{date}}",
+    "quarterLabel": "Q{{quarter}} {{year}}",
+    "perKg": "pro kg",
+    "perL": "pro L",
+    "perPcs": "pro Stk",
+    "perPack": "pro Pack",
+    "noBills": "Noch keine Belege — scanne bezahlte Quittungen aus mehreren Läden, um Preise zu vergleichen.",
+    "noComparable": "Noch nichts zu vergleichen. Erfasse denselben Artikel aus mehr als einem Laden in einem Quartal.",
+    "insufficient": "Nicht genug Daten zum Vergleichen — nur ein Laden hat diesen Artikel in diesem Quartal.",
+    "excludedNote_one": "{{count}} Eintrag mit anderer Einheit wurde ausgelassen.",
+    "excludedNote_other": "{{count}} Einträge mit anderen Einheiten wurden ausgelassen."
+  },
   "billDetail": {
     "noItems": "Keine Einzelposten.",
     "deleteMsg": "Diesen Beleg entfernen? Dies kann nicht rückgängig gemacht werden."

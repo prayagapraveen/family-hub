@@ -3,6 +3,7 @@ import {
   doc,
   addDoc,
   deleteDoc,
+  updateDoc,
   getDocs,
   writeBatch,
   onSnapshot,
@@ -13,7 +14,7 @@ import {
 import { db } from './app';
 import type { Bill, BillItem } from '../../types/bill';
 import type { QuantityUnit } from '../../types/shopping';
-import { withAuthorship } from '../../utils/authorship';
+import { withAuthorship, withUpdate } from '../../utils/authorship';
 import { normalizeTitle } from '../../utils/defaultEmojis';
 
 const billsCollection = (familyId: string) => collection(db, 'families', familyId, 'bills');
@@ -76,6 +77,12 @@ export const billService = {
       ),
     );
     return ref.id;
+  },
+
+  // Replace the full items array (used to persist a per-item tier override).
+  // Firestore embeds items in the bill doc, so we write the whole array.
+  updateBillItems: async (familyId: string, billId: string, items: BillItem[], byUid: string): Promise<void> => {
+    await updateDoc(doc(billsCollection(familyId), billId), withUpdate({ items }, byUid));
   },
 
   deleteBill: async (familyId: string, billId: string): Promise<void> => {
